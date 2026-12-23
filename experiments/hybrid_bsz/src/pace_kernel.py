@@ -8,11 +8,14 @@ Under modes B and S (`lock_rotation=True`):
 
 Under profile '300s' (`BOLT_PROFILE=300s`):
   - Lowers pair clearance from 1.03 mm (resolution=4, effective ~1.050 mm) to
-    1.008 mm (quad_segs=8, effective ~1.013 mm) — recovering ~0.037 mm per seam
-    while keeping > 100x safety margin over 1.0001 mm.
+    1.005 mm (quad_segs=8, effective ~1.010 mm) — recovering ~0.040 mm per seam
+    while keeping ~100x safety margin over 1.0001 mm.
+  - Uses gradual Homotopy Continuation (`0.38%` length steps) instead of single-shot
+    affine crushing when excess > 0.5%, unlocking rescue in the 1.0% - 3.5% excess band.
 """
 import copy
 import ctypes
+import math
 import os
 from pathlib import Path
 import sys
@@ -79,12 +82,30 @@ def kernel_evaluate(function, offsets, vertices, radii, state, length, width, wa
 def resolve_padding_params(profile: str | None = None, clearance: float | None = None, resolution: int | None = None):
     prof = (profile or os.environ.get("BOLT_PROFILE") or "120s").strip().lower()
     if prof in ("300s", "300", "finals", "aggressive"):
-        default_clr, default_res = 1.006, 8
+        default_clr, default_res = 1.005, 8
     else:
         default_clr, default_res = 1.03, 4
     clr = float(default_clr if clearance is None else clearance)
     res = int(default_res if resolution is None else resolution)
     return clr, res
+
+
+def build_homotopy_schedule(extent: float, target_L: float, *, max_step_frac: float = 0.0038, max_stages: int = 8) -> list[float]:
+    """Build gradual box-length shrinking schedule `[L_1, L_2, ..., target_L]`.
+
+    For small excess (<= 0.5%), jumps directly to `target_L` in 1 stage.
+    For 0.5% - 4.5% excess, steps down by ~0.38% per stage so pieces slide past
+    each other smoothly instead of getting crushed into deep local-minimum overlap.
+    """
+    ext = float(extent)
+    L = float(target_L)
+    if ext <= L * 1.005:
+        return [L]
+    excess = (ext - L) / L
+    n_steps = max(2, min(int(max_stages), int(math.ceil(excess / max(1e-4, float(max_step_frac))))))
+    schedule = [ext - (ext - L) * (k / n_steps) for k in range(1, n_steps)]
+    schedule.append(L)
+    return schedule
 
 
 def optimize(
@@ -189,68 +210,102 @@ def optimize(
             ).bounds[2]
             for i in range(n)
         )
-        state[:, 0] *= min(1.0, L / max(extent, 1.0))
+        prof_name = (profile or os.environ.get("BOLT_PROFILE") or "120s").strip().lower()
+        use_homotopy = prof_name in ("300s", "300", "finals", "aggressive") and extent > L * 1.005
+        schedule = build_homotopy_schedule(extent, L) if use_homotopy else [L]
+        diag["homotopy_stages"] = len(schedule)
+
         if seed:
-            state[:, :2] += rng.normal(0, 0.6, (n, 2))
+            state[:, :2] += rng.normal(0, 0.5, (n, 2))
             if not lock_rotation:
-                state[:, 2] += rng.normal(0, 1.2, n)
+                state[:, 2] += rng.normal(0, 1.0, n)
+
         best_state, best_score = None, float("inf")
         weight = 10.0
         history = []
-        stale = 0
-        tick = time.perf_counter()
         diag["pace"] = {"stopped": False, "samples": history}
-        for tolerance in (1e-8, 1e-11, 1e-14):
+        prev_L = max(extent, L)
+
+        for stage_idx, L_curr in enumerate(schedule):
             check_deadline()
-            diag["attempts"] += 1
-
-            def evaluate(flat):
-                nonlocal best_score, best_state, stale, tick
-                check_deadline()
-                current = np.ascontiguousarray(flat.reshape(n, 3))
-                if lock_rotation:
-                    current[:, 2] = initial[:, 2]
-                shifted = current.copy()
-                shifted[:, :2] += allowance
-                value, gradient = _eval(
-                    offsets, vertices, radii, shifted, L + 2 * allowance, W + 2 * allowance, weight
-                )
-                diag["evaluations"] += 1
-                if not np.isfinite(value) or not np.all(np.isfinite(gradient)):
-                    raise ValueError("kernel returned nonfinite objective or gradient")
-                if lock_rotation:
-                    gradient = np.array(gradient, dtype=np.float64, copy=True)
-                    gradient[:, 2] = 0.0
-                if value < best_score:
-                    best_score, best_state = value, current.copy()
-                now = time.perf_counter()
-                if not history or now - tick >= 2.0:
-                    tick = now
-                    history.append((round(now - started, 3), float(best_score)))
-                    if len(history) >= 4 and best_score > 1e-6 and diag["evaluations"] >= 80:
-                        previous = history[-4][1]
-                        gain = (previous - best_score) / max(previous, 1e-12)
-                        stale = stale + 1 if gain < 0.01 else 0
-                        if stale >= 2 and deadline - now > 0.5:
-                            diag["pace"].update(
-                                stopped=True, gain6=float(gain), remaining=round(deadline - now, 3)
-                            )
-                            raise Deadline()
-                return value, gradient.ravel()
-
-            result = minimize(
-                evaluate,
-                state.ravel(),
-                jac=True,
-                method="L-BFGS-B",
-                options=dict(maxiter=350, maxls=25, ftol=tolerance, gtol=1e-7, maxcor=12),
-            )
-            state = result.x.reshape(n, 3).copy()
+            is_final = stage_idx == len(schedule) - 1
+            if prev_L > L_curr:
+                state[:, 0] *= float(L_curr) / float(prev_L)
+            prev_L = float(L_curr)
             if lock_rotation:
                 state[:, 2] = initial[:, 2]
-            diag["last_message"] = str(result.message)
-            if best_score < 1e-12:
+
+            stage_best_score = float("inf")
+            stage_best_state = state.copy()
+            stale = 0
+            tick = time.perf_counter()
+            tols = (1e-8, 1e-11, 1e-14) if is_final else (1e-7,)
+            max_it = 350 if is_final else 130
+
+            for tolerance in tols:
+                check_deadline()
+                diag["attempts"] += 1
+
+                def evaluate(flat):
+                    nonlocal best_score, best_state, stage_best_score, stage_best_state, stale, tick
+                    check_deadline()
+                    current = np.ascontiguousarray(flat.reshape(n, 3))
+                    if lock_rotation:
+                        current[:, 2] = initial[:, 2]
+                    shifted = current.copy()
+                    shifted[:, :2] += allowance
+                    value, gradient = _eval(
+                        offsets, vertices, radii, shifted, float(L_curr) + 2 * allowance, W + 2 * allowance, weight
+                    )
+                    diag["evaluations"] += 1
+                    if not np.isfinite(value) or not np.all(np.isfinite(gradient)):
+                        raise ValueError("kernel returned nonfinite objective or gradient")
+                    if lock_rotation:
+                        gradient = np.array(gradient, dtype=np.float64, copy=True)
+                        gradient[:, 2] = 0.0
+                    if value < stage_best_score:
+                        stage_best_score, stage_best_state = value, current.copy()
+                    if is_final and value < best_score:
+                        best_score, best_state = value, current.copy()
+                    now = time.perf_counter()
+                    if is_final and (not history or now - tick >= 2.0):
+                        tick = now
+                        history.append((round(now - started, 3), float(best_score)))
+                        if len(history) >= 4 and best_score > 1e-6 and diag["evaluations"] >= 80:
+                            previous = history[-4][1]
+                            gain = (previous - best_score) / max(previous, 1e-12)
+                            stale = stale + 1 if gain < 0.01 else 0
+                            if stale >= 2 and deadline - now > 0.5:
+                                diag["pace"].update(
+                                    stopped=True, gain6=float(gain), remaining=round(deadline - now, 3)
+                                )
+                                raise Deadline()
+                    return value, gradient.ravel()
+
+                result = minimize(
+                    evaluate,
+                    state.ravel(),
+                    jac=True,
+                    method="L-BFGS-B",
+                    options=dict(maxiter=max_it, maxls=25, ftol=tolerance, gtol=1e-7, maxcor=12),
+                )
+                state = stage_best_state.copy()
+                if lock_rotation:
+                    state[:, 2] = initial[:, 2]
+                diag["last_message"] = str(result.message)
+                if is_final and best_score < 1e-12:
+                    break
+                if (not is_final) and stage_best_score < 1e-5:
+                    break
+
+            # If an intermediate homotopy stage cannot relieve deep overlap, don't burn remaining budget
+            if (not is_final) and stage_best_score > 250.0:
+                best_state = state.copy()
+                best_score = float(stage_best_score)
                 break
+            if is_final and best_state is None:
+                best_state = stage_best_state.copy()
+                best_score = float(stage_best_score)
     except Deadline:
         diag["deadline"] = not diag.get("pace", {}).get("stopped", False)
     except (OSError, ValueError) as error:

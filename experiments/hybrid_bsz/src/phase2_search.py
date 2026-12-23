@@ -31,14 +31,15 @@ FIXED_BOX_MAX_EXCESS = 0.075
 BASIN_MAX_HOPS = 4
 
 
-def select_best_n1_candidate(
+def select_top_n1_candidates(
     candidates: list[dict[str, Any]],
     target_n: int,
     data: dict[str, Any],
-) -> dict[str, Any] | None:
-    """Pick the shortest valid exact-count `target_n` candidate across 2A and 2B."""
+    max_cands: int = 2,
+) -> list[dict[str, Any]]:
+    """Pick up to `max_cands` shortest valid exact-count `target_n` candidates across distinct sources."""
     expected = Counter({i: int(target_n) * int(p["quantity"]) for i, p in enumerate(data["pieces"])})
-    best: dict[str, Any] | None = None
+    valid: list[dict[str, Any]] = []
     for cand in candidates:
         if not isinstance(cand, dict):
             continue
@@ -50,9 +51,29 @@ def select_best_n1_candidate(
             continue
         if Counter(int(it["item_id"]) for it in items) != expected:
             continue
-        if best is None or length < float(best["length"]):
-            best = cand
-    return best
+        valid.append(cand)
+    valid.sort(key=lambda c: float(c["length"]))
+    chosen: list[dict[str, Any]] = []
+    seen_sources: set[str] = set()
+    for c in valid:
+        src = str(c.get("source") or f"idx_{len(chosen)}")
+        if src in seen_sources:
+            continue
+        seen_sources.add(src)
+        chosen.append(c)
+        if len(chosen) >= max_cands:
+            break
+    return chosen
+
+
+def select_best_n1_candidate(
+    candidates: list[dict[str, Any]],
+    target_n: int,
+    data: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Pick the shortest valid exact-count `target_n` candidate across 2A/ortho and 2B."""
+    top = select_top_n1_candidates(candidates, target_n, data, max_cands=1)
+    return top[0] if top else None
 
 
 def decide_phase2_plan(
@@ -374,7 +395,8 @@ def run_phase2(
         attempt_round += 1
         target = best_n + 1
         rem = deadline - time.perf_counter()
-        best_cand = select_best_n1_candidate(raw_cands, target, data)
+        top_cands = select_top_n1_candidates(raw_cands, target, data, max_cands=2)
+        best_cand = top_cands[0] if top_cands else None
         warm_items = copy.deepcopy(best_cand["items"]) if best_cand is not None else None
         warm_len = float(best_cand["length"]) if best_cand is not None else None
         plan = decide_phase2_plan(target, npk, warm_len, L, rem, milp_eligible=milp_eligible)
@@ -382,71 +404,88 @@ def run_phase2(
             {
                 "round": attempt_round,
                 "plan": plan,
-                "cand_source": best_cand.get("source") if best_cand else None,
+                "cand_sources": [c.get("source") for c in top_cands],
+                "cand_lengths": [round(float(c["length"]), 2) for c in top_cands],
             }
         )
 
-        # --- Stage 2.1: 3-CPU Tight-Gap L-BFGS-B (1.006 mm, quad_segs=8) + Basin Hopping ---
-        if plan["run_lbfgs_basin_hopping"] and warm_items is not None:
-            lbfgs_budget = min(24.0, max(10.0, (deadline - time.perf_counter()) * 0.45))
-            accepted, warm_items = _run_lbfgs_basin_hopping(
+        # --- Stage 2.1: 3-CPU Homotopy L-BFGS-B (`1.005 mm, quad_segs=8`) + Basin Hopping ---
+        # Tries top-2 distinct topologies (e.g. 2B_tile AND ortho_c2f/ortho_colgen)!
+        won_round = False
+        for c_idx, cand in enumerate(top_cands):
+            c_len = float(cand["length"])
+            if (c_len / L - 1.0) > LBFGS_MAX_EXCESS or (deadline - time.perf_counter()) < 10.0:
+                continue
+            lbfgs_budget = min(22.0 if c_idx == 0 else 16.0, max(10.0, (deadline - time.perf_counter()) * 0.40))
+            accepted, refined_items = _run_lbfgs_basin_hopping(
                 data,
-                warm_items,
+                copy.deepcopy(cand["items"]),
                 target,
                 deadline=min(deadline - 1.0, time.perf_counter() + lbfgs_budget),
-                seed=seed + 1400 + attempt_round * 37,
+                seed=seed + 1400 + attempt_round * 37 + c_idx * 113,
                 workers=workers,
                 mode=mode,
-                folder=workdir / f"r{attempt_round}_lbfgs",
+                folder=workdir / f"r{attempt_round}_c{c_idx}_lbfgs",
                 pi1=pi1,
                 st=st,
                 core=core,
                 bsz_checker=bsz_checker,
                 events=events,
+                max_hops=BASIN_MAX_HOPS if c_idx == 0 else 2,
             )
+            if c_idx == 0:
+                warm_items = refined_items
             if accepted is not None:
-                commit_solution(accepted, target, "phase2_lbfgs_basin")
+                commit_solution(accepted, target, f"phase2_homotopy_lbfgs_c{c_idx}")
                 raw_cands.clear()
-                continue
+                won_round = True
+                break
+        if won_round:
+            continue
 
         # --- Stage 2.2: Native Rust Fixed-Box L = 6,000 mm + ULT_WINDOWS=1 Overlap Min ---
-        if plan["run_rust_fixed_box"] and warm_items is not None and (deadline - time.perf_counter()) >= 12.0:
+        for c_idx, cand in enumerate(top_cands):
+            c_len = float(cand["length"])
+            if (c_len / L - 1.0) > FIXED_BOX_MAX_EXCESS or (deadline - time.perf_counter()) < 12.0:
+                continue
+            seed_items = warm_items if (c_idx == 0 and warm_items is not None) else copy.deepcopy(cand["items"])
             fb_sep = 1.0045 if mode == "Z" else 1.0055
-            fb_s = min(18.0, max(8.0, (deadline - time.perf_counter()) * 0.45))
+            fb_s = min(18.0 if c_idx == 0 else 14.0, max(8.0, (deadline - time.perf_counter()) * 0.42))
             fb_items, fb_len, fb_info = _run_rust_fixed_box_pass(
                 data,
-                warm_items,
+                seed_items,
                 target,
                 sep=fb_sep,
                 seconds=fb_s,
-                seed=seed + 2400 + attempt_round * 43,
+                seed=seed + 2400 + attempt_round * 43 + c_idx * 131,
                 workers=workers,
-                folder=workdir / f"r{attempt_round}_fixedbox",
+                folder=workdir / f"r{attempt_round}_c{c_idx}_fixedbox",
                 pi1=pi1,
                 st=st,
             )
-            ev = {"stage": "rust_fixed_box", "target": target, "sep": fb_sep, **fb_info}
+            ev = {"stage": f"rust_fixed_box_c{c_idx}", "target": target, "sep": fb_sep, **fb_info}
             events.append(ev)
             if fb_items is not None:
                 if fb_len <= L + 1e-6:
                     accepted, vinfo = _try_accept_items(
-                        data, fb_items, target, seed + 2500, deadline, mode, pi1, bsz_checker
+                        data, fb_items, target, seed + 2500 + c_idx, deadline, mode, pi1, bsz_checker
                     )
                     ev["verify"] = vinfo
                     if accepted is not None:
-                        commit_solution(accepted, target, "phase2_rust_fixed_box")
+                        commit_solution(accepted, target, f"phase2_rust_fixed_box_c{c_idx}")
                         raw_cands.clear()
-                        continue
-                elif (fb_len / L - 1.0) <= 0.03 and (deadline - time.perf_counter()) >= 10.0:
+                        won_round = True
+                        break
+                elif (fb_len / L - 1.0) <= 0.035 and (deadline - time.perf_counter()) >= 10.0:
                     accepted, _ = _run_lbfgs_basin_hopping(
                         data,
                         fb_items,
                         target,
                         deadline=min(deadline - 1.0, time.perf_counter() + 12.0),
-                        seed=seed + 2600,
+                        seed=seed + 2600 + c_idx,
                         workers=workers,
                         mode=mode,
-                        folder=workdir / f"r{attempt_round}_fb_lbfgs",
+                        folder=workdir / f"r{attempt_round}_c{c_idx}_fb_lbfgs",
                         pi1=pi1,
                         st=st,
                         core=core,
@@ -455,9 +494,12 @@ def run_phase2(
                         max_hops=1,
                     )
                     if accepted is not None:
-                        commit_solution(accepted, target, "phase2_fixedbox_lbfgs")
+                        commit_solution(accepted, target, f"phase2_fixedbox_lbfgs_c{c_idx}")
                         raw_cands.clear()
-                        continue
+                        won_round = True
+                        break
+        if won_round:
+            continue
 
         # --- Stage 2.3: Compensated Non-Homogeneous Tiles + Exact MILP ---
         if plan["run_compensated_milp"] and (deadline - time.perf_counter()) >= 18.0:

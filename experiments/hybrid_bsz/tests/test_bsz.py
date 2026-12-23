@@ -37,6 +37,7 @@ import compensated_milp as cmilp  # noqa: E402
 import eval_btc  # noqa: E402
 import lns_multiscale as lns_ms  # noqa: E402
 import orientation as ori  # noqa: E402
+import orthogonal_solver as ortho  # noqa: E402
 import pace_kernel  # noqa: E402
 import phase2_search  # noqa: E402
 import pipeline as frozen_core  # noqa: E402
@@ -436,7 +437,7 @@ def test_frozen_integrity_and_run_bsz_verify_only():
     assert res["status"] == "OK"
     assert res["frozen_verified"] is True
     assert res["frozen_files"] == 81
-    assert res["assembled_compiled"] == 16
+    assert res["assembled_compiled"] == 17
     assert run_bsz.resolve_profile("auto", 300.0) == "300s"
     assert run_bsz.resolve_profile("auto", 120.0) == "120s"
 
@@ -566,9 +567,12 @@ def test_pace_kernel_locks_rotation_in_b_and_s():
     )
     assert out_z is not None and diag_z["lock_rotation"] is False and diag_z["rotations"] > 0
 
-    # 300s profile tightens clearance and increases arc resolution (README Mũi 2)
+    # 300s profile tightens clearance and increases arc resolution + Homotopy schedule
     assert pace_kernel.resolve_padding_params(profile="120s") == (1.03, 4)
-    assert pace_kernel.resolve_padding_params(profile="300s") == (1.006, 8)
+    assert pace_kernel.resolve_padding_params(profile="300s") == (1.005, 8)
+    assert pace_kernel.build_homotopy_schedule(6020.0, 6000.0) == [6000.0]
+    sched = pace_kernel.build_homotopy_schedule(6180.0, 6000.0)
+    assert len(sched) >= 5 and sched[-1] == 6000.0 and all(a > b for a, b in zip(sched, sched[1:]))
 
 
 # ---------------------------------------------------------------------------
@@ -732,12 +736,12 @@ def test_sliding_window_lns_partition_and_window_doc():
 
 
 def test_audit_fixes_time_guard_adaptive_phase1_and_v1_300s_baseline():
-    # Wave 2: Strict 12s time-guard reserve on 300s + 232s Phase 1 floor protection
+    # Wave 3: Strict 12s time-guard reserve on 300s + 215s Phase 1 + ~73s 3-CPU Phase 2
     use_p2_s, p1_s, res_s = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=350, profile="300s", arm="H")
-    assert use_p2_s is True and p1_s == 231.84 and res_s == 12.0
+    assert use_p2_s is True and p1_s == 215.0 and res_s == 12.0
 
     use_p2_l, p1_l, res_l = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=650, profile="300s", arm="H")
-    assert use_p2_l is True and p1_l == 231.84 and res_l == 12.0
+    assert use_p2_l is True and p1_l == 215.0 and res_l == 12.0
 
     use_p2_120, p1_120, res_120 = run_bsz.choose_phase1_budget(120.0, est_pieces_n1=350, profile="120s", arm="H")
     assert use_p2_120 is False and p1_120 == 110.0 and res_120 == 10.0
@@ -789,4 +793,110 @@ def test_compensated_milp_and_pairwise_interlocking():
     prob_s = _sample_problem(mode="S", with_circle=True)
     comp_s = cmilp.select_compensation_spec(prob_s)
     assert comp_s is not None and comp_s["delta"] == 2 and comp_s["minus_vec"][comp_s["big_idx"]] >= 1
+
+
+def test_wave3_2b_edge_angles_exact_dp_and_top_k_pool():
+    from algorithms import sparrow_layout as sl
+    from algorithms import tile_layout as tl
+
+    # 1. edge_aligned_orientations adds slanted edge angles for tapered garments
+    tapered_prob = {
+        "L": 6000,
+        "W": 1500,
+        "pieces": [
+            {"id": "Taper", "quantity": 1, "vertices": [[0.0, 0.0], [500.0, 40.0], [480.0, 180.0], [0.0, 150.0]]}
+        ],
+    }
+    _, _, pieces = v2b_val.read_problem(tapered_prob)
+    base_ang = sl.aligned_orientations(pieces)["Taper"]
+    edge_ang = sl.edge_aligned_orientations(pieces)["Taper"]
+    assert len(edge_ang) > len(base_ang)
+
+    # 2. Chain.build tries variant=1 on FIRST tile when allow_flip=True (fixes G3 hardcode!)
+    class _FakeTile:
+        def __init__(self, extent, tag):
+            self.sets = 1
+            self.extent = extent
+            self.tag = tag
+
+    tA = _FakeTile(100.0, "A")
+    tB = _FakeTile(100.0, "B")
+    ch_flip = tl.Chain(allow_flip=True)
+    # Make (1 -> 0) much shorter than (0 -> 0) and (0 -> 1)!
+    ch_flip.cache[(id(tA), 0, id(tB), 0)] = 95.0
+    ch_flip.cache[(id(tA), 0, id(tB), 1)] = 92.0
+    ch_flip.cache[(id(tA), 1, id(tB), 0)] = 70.0
+    ch_flip.cache[(id(tA), 1, id(tB), 1)] = 88.0
+    used_f, offs_f, vars_f = ch_flip.build([tA, tB])
+    assert used_f == 170.0 and vars_f == [1, 0]
+
+    # Mode B (allow_flip=False) must stay [0, 0]
+    ch_no = tl.Chain(allow_flip=False)
+    ch_no.cache.update(ch_flip.cache)
+    used_n, _, vars_n = ch_no.build([tA, tB])
+    assert used_n == 195.0 and vars_n == [0, 0]
+
+    # 3. Chain.build_pool picks edge-complementary tile from top-K pool
+    tA2 = _FakeTile(102.0, "A2")  # slightly wider alone, but nests 25 mm deeper!
+    ch_flip.cache[(id(tA2), 0, id(tB), 0)] = 60.0
+    ch_flip.cache[(id(tA2), 0, id(tB), 1)] = 90.0
+    ch_flip.cache[(id(tA2), 1, id(tB), 0)] = 90.0
+    ch_flip.cache[(id(tA2), 1, id(tB), 1)] = 90.0
+    used_p, seq_p, _, vars_p = ch_flip.build_pool([1, 2], {1: [tA, tA2], 2: [tB]})
+    assert used_p == 160.0 and seq_p[0] is tA2 and vars_p == [0, 0]
+
+
+def test_wave3_orthogonal_compact_guests_edt_and_pure_bands():
+    # Problem with 1 large bodice (450x350) + 1 long thin sliver (400x12) + 1 compact small guest (35x35, qty=2)
+    prob = {
+        "L": 2000,
+        "W": 800,
+        "mode": "S",
+        "pieces": [
+            {"id": "Bodice", "quantity": 1, "vertices": [[0.0, 0.0], [450.0, 0.0], [450.0, 350.0], [0.0, 350.0]]},
+            {"id": "Sliver", "quantity": 1, "vertices": [[0.0, 0.0], [400.0, 0.0], [400.0, 12.0], [0.0, 12.0]]},
+            {"id": "Tab", "quantity": 2, "vertices": [[0.0, 0.0], [35.0, 0.0], [35.0, 35.0], [0.0, 35.0]]},
+        ],
+    }
+    large, guests = ortho.classify_compact_guests(prob)
+    # Sliver has aspect ~33 > 3.5 -> MUST stay in large skeleton; only Tab is compact guest!
+    assert large == [0, 1] and guests == [2]
+
+    # Pure-type bands planned for large bodice with target_n=20 (even count under S mode!)
+    bands = ortho.plan_pure_type_bands(prob, large, target_n=20)
+    assert len(bands) >= 1
+    tag, vec, is_sp = bands[0]
+    assert is_sp is True and vec[0] >= 6 and vec[0] % 2 == 0 and vec[1] == 0 and vec[2] == 0
+
+    # EDT cavity + tail overflow insertion for odd target_n=3 under S mode (k_fwd=2, k_rev=1 -> 4 fwd + 2 rev Tabs!)
+    skel = [
+        {"item_id": 0, "transformation": {"rotation": 0.0, "translation": [10.0, 10.0]}},
+        {"item_id": 0, "transformation": {"rotation": 0.0, "translation": [500.0, 10.0]}},
+        {"item_id": 0, "transformation": {"rotation": 180.0, "translation": [1450.0, 360.0]}},
+        {"item_id": 1, "transformation": {"rotation": 0.0, "translation": [10.0, 420.0]}},
+        {"item_id": 1, "transformation": {"rotation": 0.0, "translation": [500.0, 420.0]}},
+        {"item_id": 1, "transformation": {"rotation": 180.0, "translation": [1450.0, 432.0]}},
+    ]
+    full_items, end_len, info = ortho.insert_guests_edt_and_overflow(
+        prob, skel, {2: 6}, frozen_core, target_n=3, sep=1.010
+    )
+    assert len(full_items) == 12 and end_len <= 2000.0
+    assert info["cavities"] >= 1
+    raw_placed = [
+        {
+            "piece_id": prob["pieces"][it["item_id"]]["id"],
+            "vertices": frozen_core.transform(
+                prob["pieces"][it["item_id"]]["vertices"],
+                it["transformation"]["rotation"],
+                it["transformation"]["translation"],
+            ).tolist(),
+        }
+        for it in full_items
+    ]
+    out = ori.relabel_bsz(prob, raw_placed)
+    ok, verdict, audit = bsz_checker.check_bsz_with_margin(prob, out, mode="S")
+    assert ok is True, f"Wave 3 EDT S-mode output failed checker: {verdict.get('errors')} {audit}"
+    assert verdict["n"] == 3
+    assert sorted(verdict["kit_directions"].values()) == [0, 0, 1]
+
 

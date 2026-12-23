@@ -325,6 +325,40 @@ def aligned_orientations(pieces):
     return aligned
 
 
+def edge_aligned_orientations(pieces, max_extra_edges: int = 2):
+    """MRR-aligned angles PLUS angles aligning the longest edges horizontally (for tapered garments)."""
+    base = aligned_orientations(pieces)
+    for piece_id, piece in pieces.items():
+        if piece.radius or piece_id not in base:
+            continue
+        verts = piece.vertices
+        n_v = len(verts)
+        if n_v < 3:
+            continue
+        edges = []
+        for i in range(n_v):
+            x0, y0 = verts[i]
+            x1, y1 = verts[(i + 1) % n_v]
+            dx, dy = x1 - x0, y1 - y0
+            elen = math.hypot(dx, dy)
+            if elen > 1e-6:
+                ang = (-math.degrees(math.atan2(dy, dx))) % 180.0
+                edges.append((elen, ang))
+        edges.sort(reverse=True)
+        angles = list(base[piece_id])
+        added = 0
+        for _, ang in edges:
+            if added >= max_extra_edges:
+                break
+            # Add ang and ang+180 only if not within 2.5 deg of an existing angle
+            if all(min(abs((ang - a) % 360.0), 360.0 - abs((ang - a) % 360.0)) > 2.5 for a in angles):
+                angles.append(round(ang % 360.0, 3))
+                angles.append(round((ang + 180.0) % 360.0, 3))
+                added += 1
+        base[piece_id] = sorted(set(angles))
+    return base
+
+
 def search_strip(problem, count, ceiling, deadline, keep, *, known_count=lambda: 0, mode=None):
     length, width, pieces = read_problem(problem)
     spec = parse_orientation_spec(problem, cli_mode=mode)

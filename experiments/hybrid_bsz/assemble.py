@@ -53,6 +53,7 @@ def assemble(dest: Path, *, frozen_dir: Path = FROZEN_DIR, src_dir: Path = SRC_D
         ("compensated_milp.py", "compensated_milp.py"),
         ("hv_tile.py", "hv_tile.py"),
         ("lns_multiscale.py", "lns_multiscale.py"),
+        ("orthogonal_solver.py", "orthogonal_solver.py"),
         ("phase2_search.py", "phase2_search.py"),
         ("pace_kernel.py", "pace_kernel.py"),
         ("pace_kernel.py", "solver/parity_i1/analytic.py"),

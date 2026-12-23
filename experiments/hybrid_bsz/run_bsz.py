@@ -93,8 +93,10 @@ def choose_phase1_budget(
     if not use_two_phase:
         return False, usable, reserve_s
 
-    # Preserve V1-300s 2B strength (~80% of usable budget) + ~56s 3-CPU Phase 2 cascade
-    p1 = min(232.0, usable * 0.805)
+    # Wave 3 schedule: ~215s Phase 1 (2B+ on 2 CPUs + Orthogonal CPU-3 Solver with Shared Bus)
+    # + ~73s ALL-3-CPU Phase 2 (Homotopy L-BFGS-B + Rust Fixed-Box L=6000 on top-2 topologies)
+    # + strict 12s time-guard reserve (0 timeouts).
+    p1 = min(215.0, usable * 0.75)
     return True, round(p1, 2), reserve_s
 
 
@@ -197,6 +199,7 @@ def verify_all() -> dict[str, Any]:
             "compensated_milp.py",
             "hv_tile.py",
             "lns_multiscale.py",
+            "orthogonal_solver.py",
             "phase2_search.py",
             "pace_kernel.py",
             "solver/parity_i1/analytic.py",
@@ -303,13 +306,30 @@ def solve_bsz(
             cores_2a = cores
             cores_2b = cores
 
-        # ---------------- Phase 1: Parallel 2A + 2B ----------------
+        # ---------------- Phase 1: Parallel 2B+ (2 CPUs) + CPU-3 Orthogonal / 2A (1 CPU) ----------------
         phase1_end = min(search_hard_end, t0 + phase1_budget)
+        use_ortho_cpu3 = bool(
+            use_two_phase
+            and arm == "H"
+            and len(cores) >= 2
+            and not has_disk
+            and not heavy
+            and not small_kit
+            and float(data["L"]) >= float(data["W"])
+        )
+        nbest_2a = out_2a.with_suffix(".n_best")
+        nbest_2b = out_2b.with_suffix(".n_best")
         tile_proc = None
         if arm in ("H", "V"):
             tile_limit = phase1_end - 2.0
+            tile_cmd = [
+                sys.executable, "-B", "hv_tile.py",
+                str(inp_copy), str(out_2b), str(tile_limit), mode, prof,
+            ]
+            if use_ortho_cpu3:
+                tile_cmd.append(str(nbest_2a))
             tile_proc = _launch_proc(
-                [sys.executable, "-B", "hv_tile.py", str(inp_copy), str(out_2b), str(tile_limit), mode, prof],
+                tile_cmd,
                 cwd=root,
                 env=vinh_env,
                 log_path=log_dir / "branch_2b.log",
@@ -318,23 +338,46 @@ def solve_bsz(
 
         rc_2a: int | str | None = None
         if arm in ("H", "U"):
-            solve_budget = max(5.0, (phase1_end - time.monotonic()) - 1.5)
-            proc_2a = _launch_proc(
-                [
-                    sys.executable, "-B", str(root / "solver" / "solve.py"),
-                    "--input", str(inp_copy),
-                    "--output", str(out_2a),
-                    "--seed", str(seed),
-                    "--budget", str(solve_budget),
-                    "--threads", str(len(cores_2a)),
-                    "--early-exit-excess", c3_ex,
-                ],
-                cwd=root,
-                env=base_env,
-                log_path=log_dir / "branch_2a.log",
-                cores=cores_2a,
-            )
-            rc_2a = _join_proc(proc_2a, phase1_end - 0.5)
+            if use_ortho_cpu3:
+                ortho_report = root / "ortho_report.json"
+                proc_2a = _launch_proc(
+                    [
+                        sys.executable, "-B", "orthogonal_solver.py",
+                        "--root", str(root),
+                        "--input", str(inp_copy),
+                        "--output", str(out_2a),
+                        "--mode", mode,
+                        "--deadline", str(phase1_end - 2.0),
+                        "--seed", str(seed),
+                        "--workers", str(len(cores_2a)),
+                        "--peer-nbest", str(nbest_2b),
+                        "--workdir", str(root / "work_ortho"),
+                        "--report", str(ortho_report),
+                    ],
+                    cwd=root,
+                    env=vinh_env,
+                    log_path=log_dir / "branch_ortho_cpu3.log",
+                    cores=cores_2a,
+                )
+                rc_2a = _join_proc(proc_2a, phase1_end - 0.5)
+            else:
+                solve_budget = max(5.0, (phase1_end - time.monotonic()) - 1.5)
+                proc_2a = _launch_proc(
+                    [
+                        sys.executable, "-B", str(root / "solver" / "solve.py"),
+                        "--input", str(inp_copy),
+                        "--output", str(out_2a),
+                        "--seed", str(seed),
+                        "--budget", str(solve_budget),
+                        "--threads", str(len(cores_2a)),
+                        "--early-exit-excess", c3_ex,
+                    ],
+                    cwd=root,
+                    env=base_env,
+                    log_path=log_dir / "branch_2a.log",
+                    cores=cores_2a,
+                )
+                rc_2a = _join_proc(proc_2a, phase1_end - 0.5)
 
         rc_2b: int | str | None = None
         if tile_proc is not None:
@@ -351,7 +394,8 @@ def solve_bsz(
         if ok_2b and (not ok_2a or int(v_2b.get("n", 0)) > int(v_2a.get("n", 0))):
             winner, chosen_path, chosen_v, chosen_aud = "2B_tile", out_2b, v_2b, aud_2b
         elif ok_2a:
-            winner, chosen_path, chosen_v, chosen_aud = "2A_blocks", out_2a, v_2a, aud_2a
+            winner = "ortho_cpu3" if use_ortho_cpu3 else "2A_blocks"
+            chosen_path, chosen_v, chosen_aud = out_2a, v_2a, aud_2a
 
         phase1_n = int(chosen_v.get("n", 0))
         p1_hash = _file_sha256(chosen_path) if chosen_path is not None else None

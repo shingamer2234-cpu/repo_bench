@@ -20,7 +20,14 @@ except ImportError:  # pragma: no cover - Windows unit tests without Linux spyrr
 from shapely import Point, Polygon
 from shapely.affinity import translate
 
-from .sparrow_layout import _strip_instance, aligned_orientations, combine_tiles, export_sparrow, right_edge
+from .sparrow_layout import (
+    _strip_instance,
+    aligned_orientations,
+    combine_tiles,
+    edge_aligned_orientations,
+    export_sparrow,
+    right_edge,
+)
 from orientation import (
     FWD_SUFFIX,
     REV_SUFFIX,
@@ -55,26 +62,31 @@ if CAN_SQUEEZE:
 
 
 def resolve_tile_profile(profile: str | None = None) -> dict:
-    """Return profile parameters for '120s' (V1 baseline) or '300s' (Finals high-density)."""
+    """Return profile parameters for '120s' (V1 baseline) or '300s' (Wave 3 2B+ high-density)."""
     p = (profile or os.environ.get("BOLT_PROFILE") or "120s").strip().lower()
     if p in ("300s", "300", "finals", "aggressive"):
-        # Wave 2: preserve proven V1-300s 2B floor (ITEMS_PER_TILE=56, multi_run_min=1, aligned_orientations)
-        # while applying safe tight-gap relief & wider 3.5% squeeze reach!
+        # Wave 3 2B+: fixes E2E Gaps G1/G2/G3/G4:
+        #   - 2-phase tile construction (edge-aligned discrete -> continuous warm-start in Z)
+        #   - 2 independent 1-core workers in anytime 2-wave schedule (multi-k + multi-seed)
+        #   - top-4 edge-diverse tile pool per k + exact DP trying both 0/180 on first tile
+        #   - true periodic pitch selection + tight safe gaps + 4.5% squeeze reach
         return dict(
             name="300s",
             seam=1.016,
             separation=1.018,
-            squeeze_separation=1.010,
+            squeeze_separation=1.008,
             squeeze_relief=0.001,
-            squeeze_relief_max=0.008,  # min effective sep = 1.002 > 1.0001
+            squeeze_relief_max=0.006,  # min effective sep = 1.002 > 1.0001
             height_trim=0.02,
-            squeeze_reach=1.035,
+            squeeze_reach=1.045,
             squeeze_round=12,
             squeeze_stale_limit=2,
             items_per_tile=56,
-            multi_run_min=1,
-            allow_continuous_tile=False,
-            initial_share=0.55,
+            large_items_per_tile=88,
+            multi_run_min=2,
+            two_phase_continuous_tile=True,
+            top_k_per_size=4,
+            initial_share=0.52,
         )
     return dict(
         name="120s",
@@ -88,8 +100,10 @@ def resolve_tile_profile(profile: str | None = None) -> dict:
         squeeze_round=SQUEEZE_ROUND,
         squeeze_stale_limit=1,
         items_per_tile=ITEMS_PER_TILE,
+        large_items_per_tile=ITEMS_PER_TILE,
         multi_run_min=1,
-        allow_continuous_tile=False,
+        two_phase_continuous_tile=False,
+        top_k_per_size=1,
         initial_share=0.60,
     )
 
@@ -192,7 +206,7 @@ def _advance(left, left_variant, right, right_variant, *, seam: float = SEAM):
 
 
 class Chain:
-    """Ghép một dãy ô, chọn bản xoay cho từng ô để dãy ngắn nhất (tôn trọng allow_flip cho chế độ B)."""
+    """Ghép một dãy ô bằng quy hoạch động chính xác theo (ô, bản xoay 0°/180°), tôn trọng allow_flip cho B."""
 
     def __init__(self, *, allow_flip: bool = True, seam: float = SEAM):
         self.cache = {}
@@ -206,13 +220,59 @@ class Chain:
         return self.cache[key]
 
     def build(self, tiles):
-        offsets, variants = [0.0], [0]
+        """Exact shortest-path DP over all allowed orientations (including 180 deg on first tile)."""
+        if not tiles:
+            return 0.0, [], []
         allowed = (0, 1) if self.allow_flip else (0,)
-        for previous, tile in zip(tiles, tiles[1:]):
-            shift, variant = min((self.advance(previous, variants[-1], tile, v), v) for v in allowed)
-            offsets.append(offsets[-1] + shift)
-            variants.append(variant)
-        return offsets[-1] + tiles[-1].extent, offsets, variants
+        # dp[v] = (offset_of_last_tile, offsets_list, variants_list)
+        dp = {v: (0.0, [0.0], [v]) for v in allowed}
+        for prev_tile, tile in zip(tiles, tiles[1:]):
+            next_dp = {}
+            for v in allowed:
+                best_off = math.inf
+                best_prev = None
+                for pv, (poff, _, _) in dp.items():
+                    cand_off = poff + self.advance(prev_tile, pv, tile, v)
+                    if cand_off < best_off:
+                        best_off = cand_off
+                        best_prev = pv
+                _, poffs, pvars = dp[best_prev]
+                next_dp[v] = (best_off, poffs + [best_off], pvars + [v])
+            dp = next_dp
+        best_v = min(dp, key=lambda v: dp[v][0])
+        end_off, offsets, variants = dp[best_v]
+        return end_off + tiles[-1].extent, offsets, variants
+
+    def build_pool(self, order, pool_by_k):
+        """Exact DP choosing BOTH the best tile from top-K pool per `k` AND optimal 0/180 variant."""
+        if not order:
+            return 0.0, [], [], []
+        allowed = (0, 1) if self.allow_flip else (0,)
+        first_cands = pool_by_k[order[0]]
+        # State key: (tile_idx, variant) -> (offset, tiles_list, offsets_list, variants_list)
+        dp = {
+            (ti, v): (0.0, [t], [0.0], [v])
+            for ti, t in enumerate(first_cands)
+            for v in allowed
+        }
+        for pos in range(1, len(order)):
+            cur_cands = pool_by_k[order[pos]]
+            next_dp = {}
+            for ci, ct in enumerate(cur_cands):
+                for cv in allowed:
+                    best_off = math.inf
+                    best_key = None
+                    for pkey, (poff, ptiles, _, _) in dp.items():
+                        cand_off = poff + self.advance(ptiles[-1], pkey[1], ct, cv)
+                        if cand_off < best_off:
+                            best_off = cand_off
+                            best_key = pkey
+                    _, ptiles, poffs, pvars = dp[best_key]
+                    next_dp[(ci, cv)] = (best_off, ptiles + [ct], poffs + [best_off], pvars + [cv])
+            dp = next_dp
+        best_key = min(dp, key=lambda k: dp[k][0] + dp[k][1][-1].extent)
+        end_off, tiles_seq, offsets, variants = dp[best_key]
+        return end_off + tiles_seq[-1].extent, tiles_seq, offsets, variants
 
 
 def export_chain_as_sparrow_items(problem, tiles, offsets, variants) -> list[dict]:
@@ -255,7 +315,6 @@ def _solve_batch(problem, pieces, jobs, seconds, workers, deadline, *, spec: Ori
                 slot,
                 spec,
                 cfg,
-                bool(cfg["allow_continuous_tile"] and spec.mode == "Z" and (slot % 2 == 1)),
             ),
         )
         for slot, (sets, seed) in enumerate(jobs)
@@ -278,15 +337,20 @@ def _solve_one(
     slot,
     spec: OrientationSpec,
     cfg: dict,
-    continuous_z: bool = False,
 ):
     width = problem["W"]
     sep = cfg["separation"]
     htrim = cfg["height_trim"]
+    do_two_phase = bool(cfg.get("two_phase_continuous_tile", False) and spec.mode == "Z" and CAN_SQUEEZE and seconds >= 14)
+
     if spec.mode == "Z":
-        orientations = {pid: None for pid in pieces} if continuous_z else aligned_orientations(pieces)
+        orientations = edge_aligned_orientations(pieces) if cfg["name"] == "300s" else aligned_orientations(pieces)
     else:
         orientations = {}
+
+    p1_sec = int(max(6, round(seconds * 0.72))) if do_two_phase else int(seconds)
+    p2_sec = int(seconds - p1_sec) if do_two_phase else 0
+
     instance = _strip_instance(
         pieces,
         sets,
@@ -295,7 +359,7 @@ def _solve_one(
         spec=spec,
     )
     config = spyrrow.StripPackingConfig(
-        total_computation_time=seconds,
+        total_computation_time=p1_sec,
         min_items_separation=sep,
         num_workers=workers,
         seed=seed,
@@ -310,8 +374,50 @@ def _solve_one(
     if layout is None:
         return
     extent = max(right_edge(placement, pieces) for placement in layout["placements"])
+    best_tile = None
     if validate_layout({**problem, "L": math.ceil(extent)}, layout, mode=spec.mode)["valid"]:
-        tiles[slot] = Tile(sets, extent, layout, pieces, width, result.placed_items, height_trim=htrim)
+        best_tile = Tile(sets, extent, layout, pieces, width, result.placed_items, height_trim=htrim)
+
+    # Phase B (Wave 3 G1 fix): warm-start the discrete tile with continuous rotation in Z!
+    if best_tile is not None and do_two_phase and p2_sec >= 4:
+        try:
+            sq_sep = min(sep, max(1.012, cfg["squeeze_separation"] + 0.004))
+            margin = sq_sep + 0.002
+            placed_0 = best_tile.placed[0]
+            init_state = spyrrow.StripPackingSolution(
+                best_tile.extent + 2 * margin + 0.01,
+                [spyrrow.PlacedItem(pid, (x + margin, y + margin), angle) for pid, angle, x, y in placed_0],
+            )
+            cont_inst = _strip_instance(
+                pieces, sets, width - htrim + 2 * margin, {pid: None for pid in pieces}, spec=spec
+            )
+            expl = max(2, p2_sec // 4)
+            cmpr = max(2, p2_sec - expl)
+            cont_opts = {k: v for k, v in SPARROW_OPTIONS.items() if k != "narrow_concavity_cutoff"}
+            cont_cfg = spyrrow.StripPackingConfig(
+                total_computation_time=None,
+                exploration_time=expl,
+                compression_time=cmpr,
+                min_items_separation=sq_sep,
+                num_workers=workers,
+                seed=seed + 10007,
+                early_termination=False,
+                poly_simpl_tolerance=None,
+                **cont_opts,
+            )
+            res2 = cont_inst.solve(cont_cfg, initial_solution=init_state, overrides=SQUEEZE_OVERRIDES)
+            lay2 = export_sparrow(res2.placed_items, pieces, spec=spec)
+            if lay2 is not None:
+                ext2 = max(right_edge(pl, pieces) for pl in lay2["placements"])
+                if ext2 < best_tile.extent - 0.1 and validate_layout(
+                    {**problem, "L": math.ceil(ext2)}, lay2, mode=spec.mode
+                )["valid"]:
+                    best_tile = Tile(sets, ext2, lay2, pieces, width, res2.placed_items, height_trim=htrim)
+        except (ValueError, RuntimeError):
+            pass
+
+    if best_tile is not None:
+        tiles[slot] = best_tile
 
 
 def _infer_group_fwd_rev_counts(placed, pieces, spec: OrientationSpec, total_sets: int) -> tuple[int, int]:
@@ -517,8 +623,12 @@ def search_tiles(
     set_area = sum(piece.area * piece.quantity for piece in pieces.values())
     per_set = sum(piece.quantity for piece in pieces.values())
     ceiling = math.floor(length * width / set_area + EPSILON)
+    est_n = max(1, math.floor(0.84 * length * width / max(set_area, 1e-9)))
     guess = max(1, min(ceiling, round(cfg["items_per_tile"] / per_set)))
-    library = {}
+    large_guess = max(1, min(ceiling, round(cfg.get("large_items_per_tile", cfg["items_per_tile"]) / per_set)))
+    top_k = max(1, int(cfg.get("top_k_per_size", 1)))
+    library = {}       # k -> shortest Tile (for compatibility with _plans & pitch)
+    tile_pool = {}     # k -> list[Tile] of up to top_k edge-diverse tiles
     chain = Chain(allow_flip=spec.allow_block_flip_180, seam=cfg["seam"])
     found = 0
     seeds = iter(range(501, 10**6))
@@ -545,24 +655,50 @@ def search_tiles(
                 found = report["n"]
                 keep((solution, report))
 
-    def density(sets):
-        return sets * set_area / (library[sets].extent * width)
+    def pitch_density(sets):
+        """Rank main tile by true periodic pitch density (not just single-tile bbox)."""
+        t = library[sets]
+        if cfg["name"] == "300s":
+            p = max(1.0, chain.build([t, t])[0] - t.extent)
+            return sets * set_area / (p * width)
+        return sets * set_area / (t.extent * width)
+
+    def _add_to_pool(tile):
+        pool = tile_pool.setdefault(tile.sets, [])
+        pool.append(tile)
+        pool.sort(key=lambda t: t.extent)
+        if len(pool) > top_k:
+            # Always keep the shortest tile + most extent-distinct tiles within 2.5% of best
+            kept = [pool[0]]
+            best_ext = pool[0].extent
+            for cand in pool[1:]:
+                if len(kept) >= top_k:
+                    break
+                if cand.extent <= best_ext * 1.025:
+                    kept.append(cand)
+            tile_pool[tile.sets] = kept
+        library[tile.sets] = tile_pool[tile.sets][0]
+
+    def _eval_order(order):
+        if top_k > 1:
+            return chain.build_pool(order, tile_pool)
+        tiles_seq = [library[k] for k in order]
+        used, offsets, variants = chain.build(tiles_seq)
+        return used, tiles_seq, offsets, variants
 
     def offer(tiles):
         nonlocal found
         with lock:
             for tile in tiles:
-                if tile.sets not in library or tile.extent < library[tile.sets].extent:
-                    library[tile.sets] = tile
+                _add_to_pool(tile)
         if not library:
             return
-        main = max(library, key=density)
-        _debug("ô: " + ", ".join(f"{k}b {library[k].extent:.0f}mm {density(k):.3f}" for k in sorted(library)))
+        main = max(library, key=pitch_density)
+        _debug("ô: " + ", ".join(f"{k}b {library[k].extent:.0f}mm {pitch_density(k):.3f}" for k in sorted(library)))
         for total, order in _plans(library, main, length):
             if total <= max(found, known_count()):
                 break
-            tiles_seq = [library[k] for k in order]
-            used, offsets, variants = chain.build(tiles_seq)
+            used, tiles_seq, offsets, variants = _eval_order(order)
             if used > length - EPSILON:
                 continue
             solution = _layout(tiles_seq, offsets, variants)
@@ -579,15 +715,14 @@ def search_tiles(
         if not library:
             return None
         r = cfg["squeeze_reach"] if reach is None else reach
-        main = max(library, key=density)
+        main = max(library, key=pitch_density)
         target = max(found, known_count()) + 1
         best = None
         candidates = [order for total, order in _plans(library, main, length * r) if total == target]
-        for order in candidates[:48]:
-            tiles_seq = [library[k] for k in order]
+        for order in candidates[:64]:
+            used, tiles_seq, offsets, variants = _eval_order(order)
             if not all(tile.placed for tile in tiles_seq):
                 continue
-            used, offsets, variants = chain.build(tiles_seq)
             if used <= length * r and (best is None or used < best[0]):
                 best = (used, tiles_seq, offsets, variants)
         return best
@@ -637,13 +772,48 @@ def search_tiles(
     span = deadline - perf_counter()
     if span < 8:
         return
-    sizes = list(dict.fromkeys(max(1, min(ceiling, guess + d)) for d in (0, 1, -1, 2)))[:runs]
-    offer(
-        _solve_batch(
-            problem, pieces, [(sets, next(seeds)) for sets in sizes], span * cfg["initial_share"], workers, deadline,
-            spec=spec, cfg=cfg,
+    if cfg["name"] == "300s" and runs >= 2 and span >= 60:
+        # Wave 3 Anytime 2-wave initial build (fixes G2: never burn 169s on 1 k & 1 seed!)
+        # Wave A (~26% span): V1 sweet-spot `guess` + larger/divisor `k2` in parallel on 1 core each
+        div_cands = [
+            k for k in range(max(1, guess - 1), min(ceiling, max(large_guess + 1, guess + 3)) + 1)
+            if (est_n + 1) % k == 0 and k * per_set <= 110
+        ]
+        k2 = div_cands[-1] if (div_cands and div_cands[-1] != guess) else (large_guess if large_guess != guess else min(ceiling, guess + 1))
+        wave_a_sizes = list(dict.fromkeys([guess, k2, max(1, guess - 1)]))[:runs]
+        offer(
+            _solve_batch(
+                problem, pieces, [(s, next(seeds)) for s in wave_a_sizes], span * (cfg["initial_share"] * 0.50),
+                workers, deadline, spec=spec, cfg=cfg,
+            )
         )
-    )
+        # Wave B (~26% span): 2nd seed on best k so far + divisor of (found+1) or alternate k
+        best_k_so_far = max(library, key=pitch_density) if library else guess
+        target_div = max(found, est_n) + 1
+        alt_k = next(
+            (k for k in (large_guess, guess + 1, max(1, guess - 1)) if k != best_k_so_far and 1 <= k <= ceiling and k * per_set <= 115),
+            best_k_so_far,
+        )
+        for cand_k in range(max(2, guess), min(ceiling, large_guess + 2) + 1):
+            if target_div % cand_k == 0 and cand_k != best_k_so_far and cand_k * per_set <= 115:
+                alt_k = cand_k
+                break
+        wave_b_jobs = [(best_k_so_far, next(seeds)), (alt_k, next(seeds))][:runs]
+        if deadline - perf_counter() >= 25:
+            offer(
+                _solve_batch(
+                    problem, pieces, wave_b_jobs, span * (cfg["initial_share"] * 0.50),
+                    workers, deadline, spec=spec, cfg=cfg,
+                )
+            )
+    else:
+        sizes = list(dict.fromkeys(max(1, min(ceiling, guess + d)) for d in (0, 1, -1, 2)))[:runs]
+        offer(
+            _solve_batch(
+                problem, pieces, [(sets, next(seeds)) for sets in sizes], span * cfg["initial_share"], workers, deadline,
+                spec=spec, cfg=cfg,
+            )
+        )
     tried = set()
     while library and deadline - perf_counter() >= 6:
         if CAN_SQUEEZE and deadline - perf_counter() >= 18:
@@ -653,7 +823,7 @@ def search_tiles(
                 squeezed[target] = line[0]
                 run_squeeze(workers)
                 continue
-        main = max(library, key=density)
+        main = max(library, key=pitch_density)
         tile = library[main]
         pitch = chain.build([tile, tile])[0] - tile.extent
         q = int((length - tile.extent) // pitch) + 1
@@ -662,7 +832,7 @@ def search_tiles(
             room = length - reps * pitch - cfg["seam"] if reps > 0 else length
             if reps < 0 or room <= 0:
                 continue
-            fit = math.floor(room * width * density(main) / set_area)
+            fit = math.floor(room * width * pitch_density(main) / set_area)
             for sets in (fit, fit + 1):
                 if 0 < sets and (sets, reps) not in tried and reps * main + sets > max(found, known_count()):
                     if sets not in library or library[sets].extent > room:
