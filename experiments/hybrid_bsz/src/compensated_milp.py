@@ -24,7 +24,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from shapely.affinity import translate
 from shapely.geometry import Polygon
 
-from orientation import OrientationSpec, parse_orientation_spec
+from orientation import OrientationSpec, parse_orientation_spec, split_kit_counts
 
 
 # ---------------------------------------------------------------------------
@@ -276,6 +276,7 @@ def build_custom_demand_sparrow_doc(
     *,
     sep: float = 1.012,
     spec: OrientationSpec | None = None,
+    target_n: int | None = None,
 ) -> tuple[dict[str, Any], dict[int, int]]:
     """Build a Sparrow doc for an arbitrary piece count vector `demand_vec` honoring B/S/Z."""
     spec = spec or parse_orientation_spec(data)
@@ -314,8 +315,13 @@ def build_custom_demand_sparrow_doc(
             local_to_phys[local_id] = phys_idx
             local_id += 1
         elif spec.mode == "S":
-            c_fwd = (cnt + 1) // 2
-            c_rev = cnt // 2
+            qty_p = int(p["quantity"])
+            if target_n is not None and cnt == target_n * qty_p:
+                kf, kr = split_kit_counts(target_n, "S")
+                c_fwd, c_rev = kf * qty_p, kr * qty_p
+            else:
+                c_fwd = (cnt + 1) // 2
+                c_rev = cnt // 2
             if c_fwd > 0:
                 items.append(
                     {
@@ -374,8 +380,11 @@ def _pack_custom_tile(
     spec: OrientationSpec,
     *,
     sep: float = 1.012,
+    target_n: int | None = None,
 ) -> dict[str, Any] | None:
-    doc, local_to_phys = build_custom_demand_sparrow_doc(data, demand_vec, core, sep=sep, spec=spec)
+    doc, local_to_phys = build_custom_demand_sparrow_doc(
+        data, demand_vec, core, sep=sep, spec=spec, target_n=target_n
+    )
     padded = pi1.pad_doc_warm(doc, sep=sep)
     old_active = pi1._BSZ_ACTIVE_DATA
     try:

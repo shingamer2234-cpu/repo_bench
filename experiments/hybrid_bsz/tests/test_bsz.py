@@ -795,55 +795,62 @@ def test_compensated_milp_and_pairwise_interlocking():
     assert comp_s is not None and comp_s["delta"] == 2 and comp_s["minus_vec"][comp_s["big_idx"]] >= 1
 
 
-def test_wave3_2b_edge_angles_exact_dp_and_top_k_pool():
-    from algorithms import sparrow_layout as sl
-    from algorithms import tile_layout as tl
+def test_wave3_2b_edge_angles_exact_dp_and_top_k_pool(monkeypatch):
+    with tempfile.TemporaryDirectory(prefix="bsz_w3_2b_") as tmpdir:
+        assembled = bsz_assemble.assemble(Path(tmpdir) / "tree", verify_frozen=False)
+        monkeypatch.syspath_prepend(str(assembled / "vinh"))
+        monkeypatch.syspath_prepend(str(assembled))
+        for mod_name in list(sys.modules):
+            if mod_name == "algorithms" or mod_name.startswith("algorithms."):
+                del sys.modules[mod_name]
+        from algorithms import sparrow_layout as sl
+        from algorithms import tile_layout as tl
 
-    # 1. edge_aligned_orientations adds slanted edge angles for tapered garments
-    tapered_prob = {
-        "L": 6000,
-        "W": 1500,
-        "pieces": [
-            {"id": "Taper", "quantity": 1, "vertices": [[0.0, 0.0], [500.0, 40.0], [480.0, 180.0], [0.0, 150.0]]}
-        ],
-    }
-    _, _, pieces = v2b_val.read_problem(tapered_prob)
-    base_ang = sl.aligned_orientations(pieces)["Taper"]
-    edge_ang = sl.edge_aligned_orientations(pieces)["Taper"]
-    assert len(edge_ang) > len(base_ang)
+        # 1. edge_aligned_orientations adds slanted edge angles for tapered garments
+        tapered_prob = {
+            "L": 6000,
+            "W": 1500,
+            "pieces": [
+                {"id": "Taper", "quantity": 1, "vertices": [[0.0, 0.0], [500.0, 40.0], [480.0, 180.0], [0.0, 150.0]]}
+            ],
+        }
+        _, _, pieces = v2b_val.read_problem(tapered_prob)
+        base_ang = sl.aligned_orientations(pieces)["Taper"]
+        edge_ang = sl.edge_aligned_orientations(pieces)["Taper"]
+        assert len(edge_ang) > len(base_ang)
 
-    # 2. Chain.build tries variant=1 on FIRST tile when allow_flip=True (fixes G3 hardcode!)
-    class _FakeTile:
-        def __init__(self, extent, tag):
-            self.sets = 1
-            self.extent = extent
-            self.tag = tag
+        # 2. Chain.build tries variant=1 on FIRST tile when allow_flip=True (fixes G3 hardcode!)
+        class _FakeTile:
+            def __init__(self, extent, tag):
+                self.sets = 1
+                self.extent = extent
+                self.tag = tag
 
-    tA = _FakeTile(100.0, "A")
-    tB = _FakeTile(100.0, "B")
-    ch_flip = tl.Chain(allow_flip=True)
-    # Make (1 -> 0) much shorter than (0 -> 0) and (0 -> 1)!
-    ch_flip.cache[(id(tA), 0, id(tB), 0)] = 95.0
-    ch_flip.cache[(id(tA), 0, id(tB), 1)] = 92.0
-    ch_flip.cache[(id(tA), 1, id(tB), 0)] = 70.0
-    ch_flip.cache[(id(tA), 1, id(tB), 1)] = 88.0
-    used_f, offs_f, vars_f = ch_flip.build([tA, tB])
-    assert used_f == 170.0 and vars_f == [1, 0]
+        tA = _FakeTile(100.0, "A")
+        tB = _FakeTile(100.0, "B")
+        ch_flip = tl.Chain(allow_flip=True)
+        # Make (1 -> 0) much shorter than (0 -> 0) and (0 -> 1)!
+        ch_flip.cache[(id(tA), 0, id(tB), 0)] = 95.0
+        ch_flip.cache[(id(tA), 0, id(tB), 1)] = 92.0
+        ch_flip.cache[(id(tA), 1, id(tB), 0)] = 70.0
+        ch_flip.cache[(id(tA), 1, id(tB), 1)] = 88.0
+        used_f, offs_f, vars_f = ch_flip.build([tA, tB])
+        assert used_f == 170.0 and vars_f == [1, 0]
 
-    # Mode B (allow_flip=False) must stay [0, 0]
-    ch_no = tl.Chain(allow_flip=False)
-    ch_no.cache.update(ch_flip.cache)
-    used_n, _, vars_n = ch_no.build([tA, tB])
-    assert used_n == 195.0 and vars_n == [0, 0]
+        # Mode B (allow_flip=False) must stay [0, 0]
+        ch_no = tl.Chain(allow_flip=False)
+        ch_no.cache.update(ch_flip.cache)
+        used_n, _, vars_n = ch_no.build([tA, tB])
+        assert used_n == 195.0 and vars_n == [0, 0]
 
-    # 3. Chain.build_pool picks edge-complementary tile from top-K pool
-    tA2 = _FakeTile(102.0, "A2")  # slightly wider alone, but nests 25 mm deeper!
-    ch_flip.cache[(id(tA2), 0, id(tB), 0)] = 60.0
-    ch_flip.cache[(id(tA2), 0, id(tB), 1)] = 90.0
-    ch_flip.cache[(id(tA2), 1, id(tB), 0)] = 90.0
-    ch_flip.cache[(id(tA2), 1, id(tB), 1)] = 90.0
-    used_p, seq_p, _, vars_p = ch_flip.build_pool([1, 2], {1: [tA, tA2], 2: [tB]})
-    assert used_p == 160.0 and seq_p[0] is tA2 and vars_p == [0, 0]
+        # 3. Chain.build_pool picks edge-complementary tile from top-K pool
+        tA2 = _FakeTile(102.0, "A2")  # slightly wider alone, but nests 25 mm deeper!
+        ch_flip.cache[(id(tA2), 0, id(tB), 0)] = 60.0
+        ch_flip.cache[(id(tA2), 0, id(tB), 1)] = 90.0
+        ch_flip.cache[(id(tA2), 1, id(tB), 0)] = 90.0
+        ch_flip.cache[(id(tA2), 1, id(tB), 1)] = 90.0
+        used_p, seq_p, _, vars_p = ch_flip.build_pool([1, 2], {1: [tA, tA2], 2: [tB]})
+        assert used_p == 160.0 and seq_p[0] is tA2 and vars_p == [0, 0]
 
 
 def test_wave3_orthogonal_compact_guests_edt_and_pure_bands():
@@ -898,5 +905,14 @@ def test_wave3_orthogonal_compact_guests_edt_and_pure_bands():
     assert ok is True, f"Wave 3 EDT S-mode output failed checker: {verdict.get('errors')} {audit}"
     assert verdict["n"] == 3
     assert sorted(verdict["kit_directions"].values()) == [0, 0, 1]
+
+    # Verify custom Sparrow doc under S mode keeps exact k_fwd*qty / k_rev*qty for odd target_n=3 & even qty=2!
+    doc_s, l2p_s = cmilp.build_custom_demand_sparrow_doc(prob, [3, 3, 6], frozen_core, target_n=3)
+    tab_demands = {
+        it["orientation"]["rotation"]["angles"][0]: it["demand"]
+        for it in doc_s["items"]
+        if l2p_s[it["id"]] == 2
+    }
+    assert tab_demands == {0.0: 4, 180.0: 2}
 
 

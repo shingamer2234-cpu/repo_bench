@@ -611,6 +611,7 @@ def run_orthogonal_solver(
                 core=core,
                 spec=spec,
                 sep=1.010,
+                target_n=target,
             )
             if blk is None:
                 continue
