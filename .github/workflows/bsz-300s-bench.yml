@@ -130,12 +130,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Python deps & prepare patched spyrrow runtime
+      - name: Install Python deps, build Rust kernel_v2 & prepare patched spyrrow runtime
         run: |
           python -m pip install -r requirements.lock.txt threadpoolctl==3.6.0
+          if command -v rustc >/dev/null 2>&1; then
+            rustc --edition=2021 --test -O experiments/hybrid_bsz/src/kernel_v2.rs -o /tmp/test_kernel_v2
+            /tmp/test_kernel_v2
+            rustc --edition=2021 -O -C target-cpu=native --crate-type cdylib experiments/hybrid_bsz/src/kernel_v2.rs -o experiments/hybrid_bsz/src/libfast_v2.so
+            ls -lh experiments/hybrid_bsz/src/libfast_v2.so
+          fi
           python experiments/hybrid_bsz/run_bsz.py --verify-only
           python experiments/hybrid_bsz/run_bsz.py --prepare-runtime
-          PYTHONPATH=experiments/hybrid_v1/.runtime python -c "import spyrrow, numpy, scipy, shapely, threadpoolctl, ctypes; assert hasattr(spyrrow, 'set_tuning'); ctypes.CDLL('experiments/hybrid_v1/frozen/solver/parity_i1/libfast.so'); print('Native runtime OK')"
+          PYTHONPATH=experiments/hybrid_v1/.runtime python -c "import os, spyrrow, numpy, scipy, shapely, threadpoolctl, ctypes; assert hasattr(spyrrow, 'set_tuning'); ctypes.CDLL('experiments/hybrid_v1/frozen/solver/parity_i1/libfast.so'); (ctypes.CDLL('experiments/hybrid_bsz/src/libfast_v2.so') if os.path.exists('experiments/hybrid_bsz/src/libfast_v2.so') else None); print('Native runtime OK; libfast_v2=' + str(os.path.exists('experiments/hybrid_bsz/src/libfast_v2.so')))"
       - name: Run shard ${{ matrix.shard }} (${{ needs.plan.outputs.suite }}, ${{ needs.plan.outputs.mode }}, ${{ needs.plan.outputs.budget }}s)
         run: |
           SAFE_SHARD=$(echo "${{ matrix.shard }}" | tr '/' '_')

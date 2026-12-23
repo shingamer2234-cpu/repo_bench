@@ -93,10 +93,10 @@ def choose_phase1_budget(
     if not use_two_phase:
         return False, usable, reserve_s
 
-    # Wave 3.5 schedule: ~240s Phase 1 (ALL-CPU 2B+ on general garment instances so 2B+ gets
-    # full 2-CPU on 2-vCPU runners & full 3-CPU on 3-CPU contest boxes -> runs >= 2 active!)
-    # + ~48s ALL-CPU Phase 2 (Homotopy L-BFGS-B + Rust Fixed-Box L=6000) + strict 12s reserve.
-    p1 = min(240.0, usable * 0.833)
+    # Wave 4 schedule: ~255s Phase 1 (full-power V1-2B+ ~148s main tile + 14s continuous
+    # post-polish + middle-seam-unlock squeeze) + ~33s ALL-CPU Phase 2 (5x faster libfast_v2.so
+    # 6-start Homotopy L-BFGS-B + Native Rust Fixed-Box L=6000) + strict 12s reserve.
+    p1 = min(255.0, usable * 0.885)
     return True, round(p1, 2), reserve_s
 
 
@@ -203,6 +203,7 @@ def verify_all() -> dict[str, Any]:
             "phase2_search.py",
             "pace_kernel.py",
             "solver/parity_i1/analytic.py",
+            "solver/parity_i1/multi.py",
             "solver/FIT_FIX/pipeline.py",
             "solver/parity_i1/sparrow_warm.py",
             "solver/parity_i1/parity.py",

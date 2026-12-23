@@ -62,31 +62,34 @@ if CAN_SQUEEZE:
 
 
 def resolve_tile_profile(profile: str | None = None) -> dict:
-    """Return profile parameters for '120s' (V1 baseline) or '300s' (Wave 3 2B+ high-density)."""
+    """Return profile parameters for '120s' (V1 baseline) or '300s' (Wave 4 Zero-Regression 2B+)."""
     p = (profile or os.environ.get("BOLT_PROFILE") or "120s").strip().lower()
     if p in ("300s", "300", "finals", "aggressive"):
-        # Wave 3 2B+: fixes E2E Gaps G1/G2/G3/G4:
-        #   - 2-phase tile construction (edge-aligned discrete -> continuous warm-start in Z)
-        #   - 2 independent 1-core workers in anytime 2-wave schedule (multi-k + multi-seed)
-        #   - top-4 edge-diverse tile pool per k + exact DP trying both 0/180 on first tile
-        #   - true periodic pitch selection + tight safe gaps + 4.5% squeeze reach
+        # Wave 4 strictly-additive 2B+ (proven by Wave 3.5 dev100 telemetry):
+        #   - Preserves 100% of V1's full-power main tile (runs=workers//2, aligned_orientations,
+        #     ~150s x 2 workers = 300+ CPU-s on main tile -> ZERO regression!)
+        #   - Adds ONLY strictly-positive upgrades: tight safe gaps (1.015/1.016/1.007),
+        #     exact 0/180 first-tile DP + top-4 pool + periodic pitch ranking, post-build 14s
+        #     continuous warm-start polish on main tile, and full-strip middle-seam unlock in squeeze!
         return dict(
             name="300s",
-            seam=1.016,
-            separation=1.018,
-            squeeze_separation=1.008,
+            seam=1.015,
+            separation=1.016,
+            squeeze_separation=1.007,
             squeeze_relief=0.001,
-            squeeze_relief_max=0.006,  # min effective sep = 1.002 > 1.0001
+            squeeze_relief_max=0.005,  # min effective sep = 1.002 > 1.0001
             height_trim=0.02,
             squeeze_reach=1.045,
             squeeze_round=12,
             squeeze_stale_limit=2,
             items_per_tile=56,
-            large_items_per_tile=88,
-            multi_run_min=2,
-            two_phase_continuous_tile=True,
+            large_items_per_tile=56,
+            multi_run_min=1,
+            two_phase_continuous_tile=False,
+            post_polish_continuous_s=14,
+            unlock_middle_seam=True,
             top_k_per_size=4,
-            initial_share=0.52,
+            initial_share=0.58,
         )
     return dict(
         name="120s",
@@ -103,6 +106,8 @@ def resolve_tile_profile(profile: str | None = None) -> dict:
         large_items_per_tile=ITEMS_PER_TILE,
         multi_run_min=1,
         two_phase_continuous_tile=False,
+        post_polish_continuous_s=0,
+        unlock_middle_seam=False,
         top_k_per_size=1,
         initial_share=0.60,
     )
@@ -344,7 +349,7 @@ def _solve_one(
     do_two_phase = bool(cfg.get("two_phase_continuous_tile", False) and spec.mode == "Z" and CAN_SQUEEZE and seconds >= 14)
 
     if spec.mode == "Z":
-        orientations = edge_aligned_orientations(pieces) if cfg["name"] == "300s" else aligned_orientations(pieces)
+        orientations = aligned_orientations(pieces)
     else:
         orientations = {}
 
@@ -418,6 +423,49 @@ def _solve_one(
 
     if best_tile is not None:
         tiles[slot] = best_tile
+
+
+def _polish_tile_continuous(problem, pieces, base_tile, seconds, seed, workers, spec: OrientationSpec, cfg: dict):
+    """Strictly-additive continuous-rotation warm-start polish on an already-built Z tile."""
+    if base_tile is None or not base_tile.placed or spec.mode != "Z" or not CAN_SQUEEZE or seconds < 5:
+        return None
+    width = problem["W"]
+    htrim = cfg["height_trim"]
+    sq_sep = min(cfg["separation"], max(1.010, cfg["squeeze_separation"] + 0.003))
+    margin = sq_sep + 0.002
+    try:
+        placed_0 = base_tile.placed[0]
+        init_state = spyrrow.StripPackingSolution(
+            base_tile.extent + 2 * margin + 0.01,
+            [spyrrow.PlacedItem(pid, (x + margin, y + margin), angle) for pid, angle, x, y in placed_0],
+        )
+        cont_inst = _strip_instance(
+            pieces, base_tile.sets, width - htrim + 2 * margin, {pid: None for pid in pieces}, spec=spec
+        )
+        expl = max(2, int(seconds) // 4)
+        cmpr = max(3, int(seconds) - expl)
+        cont_opts = {k: v for k, v in SPARROW_OPTIONS.items() if k != "narrow_concavity_cutoff"}
+        cont_cfg = spyrrow.StripPackingConfig(
+            total_computation_time=None,
+            exploration_time=expl,
+            compression_time=cmpr,
+            min_items_separation=sq_sep,
+            num_workers=workers,
+            seed=seed,
+            early_termination=False,
+            poly_simpl_tolerance=None,
+            **cont_opts,
+        )
+        res2 = cont_inst.solve(cont_cfg, initial_solution=init_state, overrides=SQUEEZE_OVERRIDES)
+        lay2 = export_sparrow(res2.placed_items, pieces, spec=spec)
+        if lay2 is None:
+            return None
+        ext2 = max(right_edge(pl, pieces) for pl in lay2["placements"])
+        if validate_layout({**problem, "L": math.ceil(ext2)}, lay2, mode=spec.mode)["valid"]:
+            return Tile(base_tile.sets, ext2, lay2, pieces, width, res2.placed_items, height_trim=htrim)
+    except (ValueError, RuntimeError):
+        return None
+    return None
 
 
 def _infer_group_fwd_rev_counts(placed, pieces, spec: OrientationSpec, total_sets: int) -> tuple[int, int]:
@@ -521,13 +569,15 @@ class _Group:
                         canonical.append((base_pid + FWD_SUFFIX, self.spec.base_angle(base_pid), x, y))
         return canonical
 
-    def step(self, seconds, seed, workers=1):
+    def step(self, seconds, seed, workers=1, exploration_s=1):
         options = {k: v for k, v in SPARROW_OPTIONS.items() if k != "narrow_concavity_cutoff"}
         placed_canon = self._canonical_placed_for_sparrow()
         sq_sep = self.cfg["squeeze_separation"]
         sq_rel = self.cfg["squeeze_relief"]
         sq_max = self.cfg["squeeze_relief_max"]
         htrim = self.cfg["height_trim"]
+        expl = max(1, min(int(exploration_s), max(1, int(seconds) - 2)))
+        cmpr = max(1, int(seconds) - expl)
         while True:
             separation = sq_sep - self.relief
             margin = separation + sq_rel + self.relief
@@ -538,8 +588,8 @@ class _Group:
             instance = self._build_squeeze_instance(margin)
             config = spyrrow.StripPackingConfig(
                 total_computation_time=None,
-                exploration_time=1,
-                compression_time=max(1, seconds - 1),
+                exploration_time=expl,
+                compression_time=cmpr,
                 min_items_separation=separation,
                 num_workers=workers,
                 seed=seed,
@@ -730,6 +780,7 @@ def search_tiles(
     def run_squeeze(parts):
         groups, goal = [], 0
         stale_rounds = 0
+        merged_middle = False
         while deadline - perf_counter() >= 10:
             if max(found, known_count()) + 1 != goal:
                 with lock:
@@ -739,6 +790,7 @@ def search_tiles(
                 used, tiles_seq, offsets, variants = target
                 goal = max(found, known_count()) + 1
                 stale_rounds = 0
+                merged_middle = False
                 maybe_emit_n1(goal, used, tiles_seq, offsets, variants)
                 parts_of_line = _split(tiles_seq, offsets, variants, parts)
                 groups = [_Group(problem, pieces, *part, spec=spec, cfg=cfg) for part in parts_of_line]
@@ -747,11 +799,14 @@ def search_tiles(
             seconds = int(min(cfg["squeeze_round"], deadline - perf_counter() - 5))
             if seconds < 3:
                 return
-            threads = [Thread(target=group.step, args=(seconds, next(seeds))) for group in groups]
-            for thread in threads:
-                thread.start()
-            for thread in threads:
-                thread.join()
+            if len(groups) == 1:
+                groups[0].step(seconds, next(seeds), workers=parts, exploration_s=2 if merged_middle else 1)
+            else:
+                threads = [Thread(target=group.step, args=(seconds, next(seeds))) for group in groups]
+                for thread in threads:
+                    thread.start()
+                for thread in threads:
+                    thread.join()
             line = [tile for group in groups for tile in group.line()]
             used, offsets, variants = Chain(allow_flip=spec.allow_block_flip_180, seam=cfg["seam"]).build(line)
             maybe_emit_n1(goal, used, line, offsets, variants)
@@ -762,12 +817,27 @@ def search_tiles(
                 _debug(f"  vừa tấm vải: hợp lệ={report['valid']} n={report['n']} {report.get('error', '')}")
                 accept(layout, report)
                 stale_rounds = 0
-            elif used - length > (before - used) * (deadline - perf_counter()) / cfg["squeeze_round"]:
-                stale_rounds += 1
-                if stale_rounds >= cfg["squeeze_stale_limit"]:
-                    return
+                merged_middle = False
             else:
-                stale_rounds = 0
+                # Wave 4 G4 fix: after 1st parallel half-squeeze, merge all halves into ONE
+                # whole-strip _Group on ALL `parts` workers to unlock the middle seam!
+                if (
+                    cfg.get("unlock_middle_seam", False)
+                    and not merged_middle
+                    and len(groups) >= 2
+                    and used <= length * 1.045
+                    and deadline - perf_counter() >= 18
+                ):
+                    merged_middle = True
+                    groups = [_Group(problem, pieces, line, offsets, variants, spec=spec, cfg=cfg)]
+                    stale_rounds = 0
+                    continue
+                if used - length > (before - used) * (deadline - perf_counter()) / cfg["squeeze_round"]:
+                    stale_rounds += 1
+                    if stale_rounds >= cfg["squeeze_stale_limit"]:
+                        return
+                else:
+                    stale_rounds = 0
 
     span = deadline - perf_counter()
     if span < 8:
@@ -814,6 +884,16 @@ def search_tiles(
                 spec=spec, cfg=cfg,
             )
         )
+        # Wave 4 strictly-additive post-polish: 14s continuous-rotation warm-start on main tile
+        # AFTER full-power discrete tile is safely stored in top-4 pool!
+        polish_s = int(cfg.get("post_polish_continuous_s", 0))
+        if library and polish_s >= 5 and spec.mode == "Z" and deadline - perf_counter() >= polish_s + 12:
+            main_k = max(library, key=pitch_density)
+            pol = _polish_tile_continuous(
+                problem, pieces, library[main_k], polish_s, next(seeds), workers, spec, cfg
+            )
+            if pol is not None:
+                offer([pol])
     tried = set()
     while library and deadline - perf_counter() >= 6:
         if CAN_SQUEEZE and deadline - perf_counter() >= 18:

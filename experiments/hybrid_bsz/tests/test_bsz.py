@@ -437,7 +437,7 @@ def test_frozen_integrity_and_run_bsz_verify_only():
     assert res["status"] == "OK"
     assert res["frozen_verified"] is True
     assert res["frozen_files"] == 81
-    assert res["assembled_compiled"] == 17
+    assert res["assembled_compiled"] == 18
     assert run_bsz.resolve_profile("auto", 300.0) == "300s"
     assert run_bsz.resolve_profile("auto", 120.0) == "120s"
 
@@ -736,12 +736,12 @@ def test_sliding_window_lns_partition_and_window_doc():
 
 
 def test_audit_fixes_time_guard_adaptive_phase1_and_v1_300s_baseline():
-    # Wave 3.5: Strict 12s time-guard reserve on 300s + ~240s ALL-CPU 2B+ Phase 1 + ~48s Phase 2
+    # Wave 4: Strict 12s time-guard reserve on 300s + ~255s full-power 2B+ + ~33s fast Rust Phase 2
     use_p2_s, p1_s, res_s = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=350, profile="300s", arm="H")
-    assert use_p2_s is True and p1_s == 239.9 and res_s == 12.0
+    assert use_p2_s is True and p1_s == 254.88 and res_s == 12.0
 
     use_p2_l, p1_l, res_l = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=650, profile="300s", arm="H")
-    assert use_p2_l is True and p1_l == 239.9 and res_l == 12.0
+    assert use_p2_l is True and p1_l == 254.88 and res_l == 12.0
 
     use_p2_120, p1_120, res_120 = run_bsz.choose_phase1_budget(120.0, est_pieces_n1=350, profile="120s", arm="H")
     assert use_p2_120 is False and p1_120 == 110.0 and res_120 == 10.0
@@ -914,5 +914,12 @@ def test_wave3_orthogonal_compact_guests_edt_and_pure_bands():
         if l2p_s[it["id"]] == 2
     }
     assert tab_demands == {0.0: 4, 180.0: 2}
+
+    # Wave 4: verify multi._seeds produces 6 distinct seeds and kernel_v2.rs exists cleanly
+    import multi as bsz_multi
+
+    seeds6 = bsz_multi._seeds(42, count=6)
+    assert len(seeds6) == 6 and seeds6[0] == 0 and len(set(seeds6)) == 6
+    assert (SRC_DIR / "kernel_v2.rs").is_file()
 
 

@@ -57,6 +57,7 @@ def assemble(dest: Path, *, frozen_dir: Path = FROZEN_DIR, src_dir: Path = SRC_D
         ("phase2_search.py", "phase2_search.py"),
         ("pace_kernel.py", "pace_kernel.py"),
         ("pace_kernel.py", "solver/parity_i1/analytic.py"),
+        ("multi.py", "solver/parity_i1/multi.py"),
         ("vinh/validate_layout.py", "vinh/validate_layout.py"),
         ("vinh/algorithms/sparrow_layout.py", "vinh/algorithms/sparrow_layout.py"),
         ("vinh/algorithms/tile_layout.py", "vinh/algorithms/tile_layout.py"),
@@ -66,6 +67,12 @@ def assemble(dest: Path, *, frozen_dir: Path = FROZEN_DIR, src_dir: Path = SRC_D
         dst_file = dest / dst_rel
         dst_file.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src_file, dst_file)
+
+    # Copy compiled Wave 4 fast Rust kernel (libfast_v2.so) if built on Linux
+    v2_so = src_dir / "libfast_v2.so"
+    if v2_so.is_file():
+        shutil.copy2(v2_so, dest / "libfast_v2.so")
+        shutil.copy2(v2_so, dest / "solver" / "parity_i1" / "libfast_v2.so")
 
     # Apply anchor-verified patches onto the copied Branch 2A files
     apply_all_patches(dest)

@@ -1,10 +1,10 @@
 {
-  "run_tag": "dev100-300s-wave35",
+  "run_tag": "dev100-300s-wave4",
   "suite": "dev100",
   "mode": "Z",
   "budget": 300,
   "profile": "300s",
   "shards": 10,
   "paired_ab": false,
-  "trigger_seq": 5
+  "trigger_seq": 6
 }

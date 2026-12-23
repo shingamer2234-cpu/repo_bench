@@ -42,6 +42,9 @@ class Deadline(Exception):
 def load_kernel(path=None):
     here = Path(__file__).resolve().parent
     candidates = [Path(path)] if path else [
+        here / "libfast_v2.so",
+        here.parent / "libfast_v2.so",
+        here.parent.parent / "libfast_v2.so",
         here / "libfast.so",
         here.parent / "libfast.so",
         here.parent / "R" / "libfast.so",
@@ -90,7 +93,7 @@ def resolve_padding_params(profile: str | None = None, clearance: float | None =
     return clr, res
 
 
-def build_homotopy_schedule(extent: float, target_L: float, *, max_step_frac: float = 0.0038, max_stages: int = 8) -> list[float]:
+def build_homotopy_schedule(extent: float, target_L: float, *, max_step_frac: float = 0.0035, max_stages: int = 10) -> list[float]:
     """Build gradual box-length shrinking schedule `[L_1, L_2, ..., target_L]`.
 
     For small excess (<= 0.5%), jumps directly to `target_L` in 1 stage.

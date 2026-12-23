@@ -26,9 +26,9 @@ import sys
 import time
 from typing import Any
 
-LBFGS_MAX_EXCESS = 0.045
-FIXED_BOX_MAX_EXCESS = 0.075
-BASIN_MAX_HOPS = 4
+LBFGS_MAX_EXCESS = 0.055
+FIXED_BOX_MAX_EXCESS = 0.085
+BASIN_MAX_HOPS = 5
 
 
 def select_top_n1_candidates(
