@@ -1,0 +1,16 @@
+{
+  "dense_cases": 40,
+  "cold_trials": 203,
+  "certified_cold_blocks": 196,
+  "long_compression_cases": 37,
+  "compression_elapsed_seconds": {
+    "min": 37.276531792000014,
+    "median": 39.06634563900002,
+    "max": 39.202737426
+  },
+  "refined_blocks_shorter": 36,
+  "dense_final_layout_cases": 37,
+  "cold_exceptions": [],
+  "compression_exceptions": [],
+  "caveat": "Positive total kit count can coexist with higher aggregate WA because kit areas differ by case; both are reported, no quality gate was relaxed."
+}

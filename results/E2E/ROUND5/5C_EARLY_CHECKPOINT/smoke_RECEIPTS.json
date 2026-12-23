@@ -1,0 +1,13 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49282307234",
+    "rows": 2,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_bien_nhieu_dinh_043"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "f4a80d28ddc38796c232f881b33b9cc0a7fc331c9911736057b6ac90a4e81af6"
+  }
+]

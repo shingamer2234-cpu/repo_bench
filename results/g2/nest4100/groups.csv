@@ -1,0 +1,32 @@
+part,group,label
+Syn-Morph-1000,ANTI_SOLVER_TRAPS,Bẫy khi chọn vị trí
+Syn-Morph-1000,CONCAVE_HOST_GUEST,Mảnh lồng trong hốc lõm
+Syn-Morph-1000,HIGH_VERTEX_CURVED,Biên cong nhiều đỉnh
+Syn-Morph-1000,LONG_THIN_SLIVERS_INTERLOCK,Thanh mảnh đan xen
+Syn-Morph-1000,MICRO_FRAGMENTS,Mảnh vụn rất nhỏ
+Syn-Morph-1000,MULTI_SCALE_CIRCLES,Hình tròn nhiều kích thước
+Syn-Morph-1000,OBLIQUE_TILTED_NON_ORTHO,"Mảnh nghiêng, cạnh xiên"
+Syn-Morph-1000,WEIRD_STAR_ORGANIC_HYBRID,Hình sao và biên tự do
+Syn-Adv-2000,DPV_MANY_TYPES_NFP_EXPLOSION,Nhiều loại chi tiết
+Syn-Adv-2000,DPV_NON_90_ANGLE_TRAP,Góc xoay khác bội của 90°
+Syn-Adv-2000,DPV_OUTWARD_SIMPLIFY_SERRATION,Đường biên răng cưa
+Syn-Adv-2000,DPV_POLYLABEL_THIN_CAVITY_TRAP,Hốc hẹp
+Syn-Adv-2000,LNK_82PCT_DENSITY_CLIFF,Ngưỡng độ phủ 82%
+Syn-Adv-2000,LNK_DIRECT_TRIG_HIGH_VERTEX,Đa giác rất nhiều đỉnh
+Syn-Adv-2000,LNK_LONG_THIN_SWARM_360,Nhiều thanh mảnh xoay tự do
+Syn-Adv-2000,LNK_MULTI_SCALE_CIRCLES_CONCAVE,Đĩa tròn và đa giác lõm
+Syn-Disk-100,BIMODAL_LARGE_TINY,Đĩa lớn và đĩa nhỏ
+Syn-Disk-100,MICRO_SWARM_HIGH_QTY,Nhiều đĩa nhỏ
+Syn-Disk-100,MULTI_SCALE_APOLLONIAN,Đĩa lồng nhiều cấp
+Syn-Disk-100,NEAR_W_GAP_TRAPS,Đĩa gần bằng khổ vải
+Syn-Disk-100,UNIFORM_HEX_PACKING,"Đĩa đều, lưới lục giác"
+BoundStress-1000,lt_bien_nhieu_dinh,Đường biên nhiều đỉnh
+BoundStress-1000,lt_chenh_kich_thuoc,Chênh lệch kích thước
+BoundStress-1000,lt_dinh_thang_hang,Đỉnh thẳng hàng
+BoundStress-1000,lt_luoi_tron,Lưới hình tròn
+BoundStress-1000,lt_nhieu_loai,Nhiều loại mảnh
+BoundStress-1000,lt_rang_long,Răng lồng nhau
+BoundStress-1000,lt_rap_trai_phai,Rập trái và phải
+BoundStress-1000,lt_tron_khe_1mm,Đĩa tròn cách nhau 1 mm
+BoundStress-1000,lt_tron_trong_rap_L,Hình tròn trong rập chữ L
+BoundStress-1000,lt_xoay_cheo,Xoay chéo

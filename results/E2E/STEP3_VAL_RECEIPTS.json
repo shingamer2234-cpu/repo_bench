@@ -1,0 +1,35 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "partition": 0,
+    "run_id": "49103241306",
+    "rows": 34,
+    "artifacts": 17,
+    "independently_rejudged": true,
+    "inventory_and_hashes_verified": true,
+    "plan_sha256": "d33c3d8630e8e8df37080bc45654ed14c064c623317e21932bfabd2f8667d1dd",
+    "source_manifest_sha256": "d8d77aac8a72a742e995f198f49f13a981c059d84183083911c58ee1cfb0f640"
+  },
+  {
+    "repository": "wibulord2k7/geo-sweeps",
+    "partition": 1,
+    "run_id": "49103249271",
+    "rows": 32,
+    "artifacts": 16,
+    "independently_rejudged": true,
+    "inventory_and_hashes_verified": true,
+    "plan_sha256": "d33c3d8630e8e8df37080bc45654ed14c064c623317e21932bfabd2f8667d1dd",
+    "source_manifest_sha256": "d8d77aac8a72a742e995f198f49f13a981c059d84183083911c58ee1cfb0f640"
+  },
+  {
+    "repository": "KenGieth/geo-sweeps",
+    "partition": 2,
+    "run_id": "49103258211",
+    "rows": 32,
+    "artifacts": 16,
+    "independently_rejudged": true,
+    "inventory_and_hashes_verified": true,
+    "plan_sha256": "d33c3d8630e8e8df37080bc45654ed14c064c623317e21932bfabd2f8667d1dd",
+    "source_manifest_sha256": "d8d77aac8a72a742e995f198f49f13a981c059d84183083911c58ee1cfb0f640"
+  }
+]

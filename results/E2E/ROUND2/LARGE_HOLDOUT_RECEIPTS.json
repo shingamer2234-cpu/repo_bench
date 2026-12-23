@@ -1,0 +1,50 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49144711722",
+    "rows": 25,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "c5b829abd60015ee9bb16812a31cd04dba9f241e42bd402ce6c7d896ef40fd4f"
+  },
+  {
+    "repository": "wibulord2k7/geo-sweeps",
+    "run_id": "49144718308",
+    "rows": 25,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "c5b829abd60015ee9bb16812a31cd04dba9f241e42bd402ce6c7d896ef40fd4f"
+  },
+  {
+    "repository": "KenGieth/geo-sweeps",
+    "run_id": "49144740431",
+    "rows": 25,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "c5b829abd60015ee9bb16812a31cd04dba9f241e42bd402ce6c7d896ef40fd4f"
+  },
+  {
+    "repository": "thegayaic-cpu/geo-sweeps",
+    "run_id": "49144749420",
+    "rows": 9,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "c5b829abd60015ee9bb16812a31cd04dba9f241e42bd402ce6c7d896ef40fd4f"
+  },
+  {
+    "repository": "lenamkhanh070820072-cloud/geo-sweeps",
+    "run_id": "49144756441",
+    "rows": 8,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "c5b829abd60015ee9bb16812a31cd04dba9f241e42bd402ce6c7d896ef40fd4f"
+  },
+  {
+    "repository": "user07080403-lab/geo-sweeps",
+    "run_id": "49144763631",
+    "rows": 8,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "c5b829abd60015ee9bb16812a31cd04dba9f241e42bd402ce6c7d896ef40fd4f"
+  }
+]

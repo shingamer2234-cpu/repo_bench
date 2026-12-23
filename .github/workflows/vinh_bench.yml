@@ -1,0 +1,38 @@
+name: Team solver (Vinh; preserved source)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate one unlocked shard input and CLI without solving
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(inputs.dry_run && '[0]' || '[0,1,2,3,4]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -q -r requirements.lock.txt
+          chmod +x solver/PS_WARM/bin/rebuilt_irregular solver/PS_WARM/bin/warm_runner
+          python -m pip install -q -r bench/vinh_solver/requirements.txt
+      - name: Run one dry shard or historical plan
+        run: |
+          python -u bench/gha_bench.py --data bench/data/practice --shard ${{ matrix.shard }} --shards 5 --plan PLAN_PRACTICE.json --vinh bench/vinh_solver --variant vinh --solver-args=VINH --work bench/work/practice --out rows.jsonl ${{ inputs.dry_run && '--dry-run' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practice-${{ matrix.shard }}
+          path: rows.jsonl
+          if-no-files-found: warn

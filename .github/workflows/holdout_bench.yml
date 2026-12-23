@@ -1,0 +1,74 @@
+name: Holdout bench (historical reference; cleanup verification)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate one unlocked shard input and CLI without solving
+        type: boolean
+        default: false
+      verify_cleanup:
+        description: Run exactly five old-main versus relocated-default DEV pairs
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  bench:
+    if: ${{ !inputs.verify_cleanup }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(inputs.dry_run && '[0]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: ${{ !inputs.dry_run }}
+        with:
+          repository: miqua2308/ITHackathon
+          ref: 74dc598ba24ae50e4b483cc6d452a932927db66c
+          path: dataset
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -q -r requirements.lock.txt
+          chmod +x solver/PS_WARM/bin/rebuilt_irregular solver/PS_WARM/bin/warm_runner
+      - name: Run one dry shard or historical plan
+        run: |
+          python -u bench/gha_bench.py --data ${{ inputs.dry_run && 'bench/data/btc' || 'dataset/train' }} --shard ${{ matrix.shard }} --shards 20 --work bench/work/bench --out rows.jsonl ${{ inputs.dry_run && '--dry-run' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.shard }}
+          path: rows.jsonl
+          if-no-files-found: warn
+  equivalence:
+    if: ${{ inputs.verify_cleanup }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -q -r requirements.lock.txt
+          chmod +x solver/PS_WARM/bin/rebuilt_irregular solver/PS_WARM/bin/warm_runner
+      - name: Compare unchanged algorithms on one DEV input
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -u bench/verify_cleanup.py --case ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cleanup-pair-${{ matrix.case }}
+          path: bench/work/cleanup/${{ matrix.case }}/receipt.json
+          if-no-files-found: warn

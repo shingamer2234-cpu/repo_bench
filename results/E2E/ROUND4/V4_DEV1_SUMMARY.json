@@ -1,0 +1,1010 @@
+{
+  "epoch": "V4_DEV1",
+  "results": {
+    "stack": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 984,
+        "reference_kits": 992,
+        "kit_delta": -8,
+        "worst_loss": 5,
+        "WTL": [
+          1,
+          33,
+          6
+        ],
+        "kit_delta_sum_CI95": [
+          -24.0,
+          7.0
+        ],
+        "candidate_total_WA": 76259259.0395907,
+        "reference_total_WA": 74084586.90392272,
+        "WA_delta": 2174672.135667973
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 531,
+          "reference_kits": 532,
+          "kit_delta": -1,
+          "worst_loss": 1,
+          "WTL": [
+            0,
+            27,
+            1
+          ],
+          "kit_delta_sum_CI95": [
+            -3.0,
+            0.0
+          ],
+          "candidate_total_WA": 46777817.1609875,
+          "reference_total_WA": 46451267.3818345,
+          "WA_delta": 326549.77915300056
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 453,
+          "reference_kits": 460,
+          "kit_delta": -7,
+          "worst_loss": 5,
+          "WTL": [
+            1,
+            6,
+            5
+          ],
+          "kit_delta_sum_CI95": [
+            -22.0,
+            8.0
+          ],
+          "candidate_total_WA": 29481441.878603205,
+          "reference_total_WA": 27633319.52208823,
+          "WA_delta": 1848122.3565149726
+        }
+      },
+      "maxwall": 96.75625311200002,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": false,
+        "worst_within_AA_noise": false,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": false,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "set_000203",
+          "delta": -1,
+          "n": 22,
+          "control_n": 23,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 22,
+            "fallback": 22,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_rang_long_014",
+          "delta": -2,
+          "n": 22,
+          "control_n": 24,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 22,
+            "fallback": 22,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_bien_nhieu_dinh_088",
+          "delta": -1,
+          "n": 45,
+          "control_n": 46,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 45,
+            "fallback": 34,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_nhieu_loai_002",
+          "delta": -2,
+          "n": 58,
+          "control_n": 60,
+          "chosen": "fallback",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 58,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_chenh_kich_thuoc_040",
+          "delta": -5,
+          "n": 14,
+          "control_n": 19,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 14,
+            "fallback": 12,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_tron_trong_rap_L_004",
+          "delta": -2,
+          "n": 18,
+          "control_n": 20,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 18,
+            "fallback": 13,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        }
+      ],
+      "chosen": {
+        "block": 34,
+        "fallback": 6,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": 38.91478996899997,
+      "engine_errors": 0
+    },
+    "no_watchdog": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 997,
+        "reference_kits": 992,
+        "kit_delta": 5,
+        "worst_loss": 1,
+        "WTL": [
+          3,
+          35,
+          2
+        ],
+        "kit_delta_sum_CI95": [
+          -3.0,
+          17.0
+        ],
+        "candidate_total_WA": 73481539.86773373,
+        "reference_total_WA": 74084586.90392272,
+        "WA_delta": -603047.0361889983
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 533,
+          "reference_kits": 532,
+          "kit_delta": 1,
+          "worst_loss": 1,
+          "WTL": [
+            2,
+            25,
+            1
+          ],
+          "kit_delta_sum_CI95": [
+            -2.0,
+            4.0
+          ],
+          "candidate_total_WA": 46183722.2781455,
+          "reference_total_WA": 46451267.3818345,
+          "WA_delta": -267545.10368899815
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 464,
+          "reference_kits": 460,
+          "kit_delta": 4,
+          "worst_loss": 1,
+          "WTL": [
+            1,
+            10,
+            1
+          ],
+          "kit_delta_sum_CI95": [
+            -3.0,
+            15.0
+          ],
+          "candidate_total_WA": 27297817.589588232,
+          "reference_total_WA": 27633319.52208823,
+          "WA_delta": -335501.9325000001
+        }
+      },
+      "maxwall": 102.54784162399994,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": true,
+        "worst_within_AA_noise": true,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": true,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "set_000203",
+          "delta": -1,
+          "n": 22,
+          "control_n": 23,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 22,
+            "fallback": null,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_rang_long_014",
+          "delta": -1,
+          "n": 23,
+          "control_n": 24,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 23,
+            "fallback": null,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        }
+      ],
+      "chosen": {
+        "block": 38,
+        "fallback": 2,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": null,
+      "engine_errors": 0
+    },
+    "no_edge": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 983,
+        "reference_kits": 992,
+        "kit_delta": -9,
+        "worst_loss": 5,
+        "WTL": [
+          1,
+          32,
+          7
+        ],
+        "kit_delta_sum_CI95": [
+          -25.0,
+          6.0
+        ],
+        "candidate_total_WA": 76385616.77383628,
+        "reference_total_WA": 74084586.90392272,
+        "WA_delta": 2301029.869913549
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 531,
+          "reference_kits": 532,
+          "kit_delta": -1,
+          "worst_loss": 1,
+          "WTL": [
+            0,
+            27,
+            1
+          ],
+          "kit_delta_sum_CI95": [
+            -3.0,
+            0.0
+          ],
+          "candidate_total_WA": 46777817.1609875,
+          "reference_total_WA": 46451267.3818345,
+          "WA_delta": 326549.77915300056
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 452,
+          "reference_kits": 460,
+          "kit_delta": -8,
+          "worst_loss": 5,
+          "WTL": [
+            1,
+            5,
+            6
+          ],
+          "kit_delta_sum_CI95": [
+            -23.0,
+            7.0
+          ],
+          "candidate_total_WA": 29607799.61284878,
+          "reference_total_WA": 27633319.52208823,
+          "WA_delta": 1974480.0907605486
+        }
+      },
+      "maxwall": 96.645143308,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": false,
+        "worst_within_AA_noise": false,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": false,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "lt_bien_nhieu_dinh_075",
+          "delta": -1,
+          "n": 54,
+          "control_n": 55,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 43,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "set_000203",
+          "delta": -1,
+          "n": 22,
+          "control_n": 23,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 22,
+            "fallback": 22,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_rang_long_014",
+          "delta": -2,
+          "n": 22,
+          "control_n": 24,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 22,
+            "fallback": 22,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_bien_nhieu_dinh_088",
+          "delta": -1,
+          "n": 45,
+          "control_n": 46,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 45,
+            "fallback": 34,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_nhieu_loai_002",
+          "delta": -2,
+          "n": 58,
+          "control_n": 60,
+          "chosen": "fallback",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 58,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_chenh_kich_thuoc_040",
+          "delta": -5,
+          "n": 14,
+          "control_n": 19,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 14,
+            "fallback": 12,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_tron_trong_rap_L_004",
+          "delta": -2,
+          "n": 18,
+          "control_n": 20,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 18,
+            "fallback": 13,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        }
+      ],
+      "chosen": {
+        "block": 35,
+        "fallback": 5,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": 38.91580637599998,
+      "engine_errors": 0
+    },
+    "no_gap": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 985,
+        "reference_kits": 992,
+        "kit_delta": -7,
+        "worst_loss": 5,
+        "WTL": [
+          2,
+          30,
+          8
+        ],
+        "kit_delta_sum_CI95": [
+          -22.0,
+          8.0
+        ],
+        "candidate_total_WA": 76243069.21936888,
+        "reference_total_WA": 74084586.90392272,
+        "WA_delta": 2158482.3154461477
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 531,
+          "reference_kits": 532,
+          "kit_delta": -1,
+          "worst_loss": 1,
+          "WTL": [
+            1,
+            25,
+            2
+          ],
+          "kit_delta_sum_CI95": [
+            -5.0,
+            2.0
+          ],
+          "candidate_total_WA": 47205757.158906,
+          "reference_total_WA": 46451267.3818345,
+          "WA_delta": 754489.7770715011
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 454,
+          "reference_kits": 460,
+          "kit_delta": -6,
+          "worst_loss": 5,
+          "WTL": [
+            1,
+            5,
+            6
+          ],
+          "kit_delta_sum_CI95": [
+            -20.0,
+            9.0
+          ],
+          "candidate_total_WA": 29037312.060462877,
+          "reference_total_WA": 27633319.52208823,
+          "WA_delta": 1403992.5383746466
+        }
+      },
+      "maxwall": 96.662376935,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": false,
+        "worst_within_AA_noise": false,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": false,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "lt_bien_nhieu_dinh_075",
+          "delta": -1,
+          "n": 54,
+          "control_n": 55,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 43,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_rang_long_014",
+          "delta": -1,
+          "n": 23,
+          "control_n": 24,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 23,
+            "fallback": 22,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "set_000174",
+          "delta": -1,
+          "n": 18,
+          "control_n": 19,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 18,
+            "fallback": 18,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_bien_nhieu_dinh_088",
+          "delta": -1,
+          "n": 45,
+          "control_n": 46,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 45,
+            "fallback": 34,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_nhieu_loai_002",
+          "delta": -2,
+          "n": 58,
+          "control_n": 60,
+          "chosen": "fallback",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 58,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "set_000907",
+          "delta": -1,
+          "n": 11,
+          "control_n": 12,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 11,
+            "fallback": 11,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_chenh_kich_thuoc_040",
+          "delta": -5,
+          "n": 14,
+          "control_n": 19,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 14,
+            "fallback": 12,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_tron_trong_rap_L_004",
+          "delta": -1,
+          "n": 19,
+          "control_n": 20,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 19,
+            "fallback": 13,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        }
+      ],
+      "chosen": {
+        "block": 33,
+        "fallback": 7,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": 38.91821136200002,
+      "engine_errors": 0
+    },
+    "no_tuned": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 985,
+        "reference_kits": 992,
+        "kit_delta": -7,
+        "worst_loss": 5,
+        "WTL": [
+          1,
+          32,
+          7
+        ],
+        "kit_delta_sum_CI95": [
+          -22.0,
+          8.0
+        ],
+        "candidate_total_WA": 75858199.99356687,
+        "reference_total_WA": 74084586.90392272,
+        "WA_delta": 1773613.089644147
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 531,
+          "reference_kits": 532,
+          "kit_delta": -1,
+          "worst_loss": 1,
+          "WTL": [
+            0,
+            27,
+            1
+          ],
+          "kit_delta_sum_CI95": [
+            -3.0,
+            0.0
+          ],
+          "candidate_total_WA": 46820887.93310399,
+          "reference_total_WA": 46451267.3818345,
+          "WA_delta": 369620.5512695005
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 454,
+          "reference_kits": 460,
+          "kit_delta": -6,
+          "worst_loss": 5,
+          "WTL": [
+            1,
+            5,
+            6
+          ],
+          "kit_delta_sum_CI95": [
+            -20.0,
+            9.0
+          ],
+          "candidate_total_WA": 29037312.060462877,
+          "reference_total_WA": 27633319.52208823,
+          "WA_delta": 1403992.5383746466
+        }
+      },
+      "maxwall": 96.59972898899991,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": false,
+        "worst_within_AA_noise": false,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": false,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "lt_bien_nhieu_dinh_075",
+          "delta": -1,
+          "n": 54,
+          "control_n": 55,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 43,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_rang_long_014",
+          "delta": -1,
+          "n": 23,
+          "control_n": 24,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 23,
+            "fallback": 22,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "set_000591",
+          "delta": -1,
+          "n": 19,
+          "control_n": 20,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 19,
+            "fallback": 19,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_bien_nhieu_dinh_088",
+          "delta": -1,
+          "n": 45,
+          "control_n": 46,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 45,
+            "fallback": 34,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_nhieu_loai_002",
+          "delta": -2,
+          "n": 58,
+          "control_n": 60,
+          "chosen": "fallback",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 58,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_chenh_kich_thuoc_040",
+          "delta": -5,
+          "n": 14,
+          "control_n": 19,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 14,
+            "fallback": 12,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_tron_trong_rap_L_004",
+          "delta": -1,
+          "n": 19,
+          "control_n": 20,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 19,
+            "fallback": 13,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        }
+      ],
+      "chosen": {
+        "block": 33,
+        "fallback": 7,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": 38.91732153600003,
+      "engine_errors": 0
+    },
+    "no_pairs": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 985,
+        "reference_kits": 992,
+        "kit_delta": -7,
+        "worst_loss": 5,
+        "WTL": [
+          2,
+          32,
+          6
+        ],
+        "kit_delta_sum_CI95": [
+          -23.0,
+          8.0
+        ],
+        "candidate_total_WA": 75974899.38152552,
+        "reference_total_WA": 74084586.90392272,
+        "WA_delta": 1890312.4776027938
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 531,
+          "reference_kits": 532,
+          "kit_delta": -1,
+          "worst_loss": 1,
+          "WTL": [
+            1,
+            25,
+            2
+          ],
+          "kit_delta_sum_CI95": [
+            -5.0,
+            2.0
+          ],
+          "candidate_total_WA": 46644859.307161495,
+          "reference_total_WA": 46451267.3818345,
+          "WA_delta": 193591.92532700114
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 454,
+          "reference_kits": 460,
+          "kit_delta": -6,
+          "worst_loss": 5,
+          "WTL": [
+            1,
+            7,
+            4
+          ],
+          "kit_delta_sum_CI95": [
+            -21.0,
+            9.0
+          ],
+          "candidate_total_WA": 29330040.074364025,
+          "reference_total_WA": 27633319.52208823,
+          "WA_delta": 1696720.5522757927
+        }
+      },
+      "maxwall": 96.751044471,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": false,
+        "worst_within_AA_noise": false,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": false,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "lt_rang_long_014",
+          "delta": -2,
+          "n": 22,
+          "control_n": 24,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 22,
+            "fallback": 22,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "set_000871",
+          "delta": -1,
+          "n": 33,
+          "control_n": 34,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 33,
+            "fallback": 33,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "set_000836",
+          "delta": -1,
+          "n": 30,
+          "control_n": 31,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 30,
+            "fallback": 30,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_nhieu_loai_002",
+          "delta": -2,
+          "n": 58,
+          "control_n": 60,
+          "chosen": "fallback",
+          "candidate_counts": {
+            "block": 54,
+            "fallback": 58,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_chenh_kich_thuoc_040",
+          "delta": -5,
+          "n": 14,
+          "control_n": 19,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 14,
+            "fallback": 12,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        },
+        {
+          "case_id": "lt_tron_trong_rap_L_004",
+          "delta": -2,
+          "n": 18,
+          "control_n": 20,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 18,
+            "fallback": 13,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        }
+      ],
+      "chosen": {
+        "block": 34,
+        "fallback": 6,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": 38.91595906000009,
+      "engine_errors": 0
+    }
+  },
+  "third_use": false,
+  "bootstrap_cases": 10000,
+  "noise_gate": {
+    "total_threshold": 8.32666399786453,
+    "CI_sum_lower_floor": -8.32666399786453,
+    "worst_loss_limit": 2
+  },
+  "component_contributions": {
+    "watchdog": {
+      "full_minus_LOO": -13,
+      "removed": true,
+      "forced_inert": false
+    },
+    "edge": {
+      "full_minus_LOO": 1,
+      "removed": true,
+      "forced_inert": true
+    },
+    "gap": {
+      "full_minus_LOO": -1,
+      "removed": true,
+      "forced_inert": false
+    },
+    "tuned": {
+      "full_minus_LOO": -1,
+      "removed": true,
+      "forced_inert": false
+    },
+    "pairs": {
+      "full_minus_LOO": -1,
+      "removed": true,
+      "forced_inert": false
+    }
+  },
+  "selected_flags": {
+    "watchdog": false,
+    "edge": false,
+    "gap": false,
+    "tuned": false,
+    "pairs": false
+  },
+  "positive_stack_arms": [
+    "no_watchdog"
+  ],
+  "selection_note": "4D is component screening,not acceptance. Follow preregistered any-positive rule; one final pruned combination gets VAL for the actual AA gate. No secondDEV."
+}

@@ -1,0 +1,58 @@
+﻿url,README blob,chars,terms,score lines to inspect (unverified)
+https://github.com/BuiPhuNhien/cgv-report-react,94b86f8f,2392,,
+https://github.com/ChiThanh-07/IT-Hackathon-2026,c8a33dca,3362,,
+https://github.com/Dundeeptry/Hackathon26,75def1e8,11753,annealing greedy nfp,"77,85%, thấp nhất 72,08% (set_000550), không file nào dưới 70%**, khe nhỏ | | set_000000 | **29** | 80,85% | 97,7 s | | | set_000003 | **16** | 77,88% | 98,3 s |"
+https://github.com/HSV-HUST/Hackathon_Beyond_The_Limit,55c38e24,21614,annealing genetic nfp sa,"| **Val (100 file, 5s/file)** | MVP v1 (BLF) | 100/100 | 261 | 2,61 | 12,60% | 24,84% | 786.632.767 | 4,75s / 4,75s |"
+https://github.com/HaoKiet10/Hackathon2026,83a4235c,3356,,
+https://github.com/Irthn1311/AdaGraph-Nest,983aee25,4925,sparrow spyrrow,
+https://github.com/Kazesalsa/garment-nest-2d,38e58293,4737,dp gls jagua sparrow tile,
+https://github.com/Lordhki/hackathon-iu-2026,db3e6268,15594,annealing jagua knapsack nfp raster sparrow,
+https://github.com/MTien1105/Tien_HKT,aa470eea,20955,gls sparrow,"  - Tăng số bộ trên **15/17 file** (0 file giảm): tổng số bộ tăng từ **`207` lên `226` bộ (+19 bộ)**, hiệu suất vải trung bình tăng từ **`60,99%` lên `67,15%`** (nhiều file vượt `70%–72 | Chi tiết 8 file `ab_in/` ở bản V5 (`--time-limit 30`, `--seed 42`): `set_000000` đạt `32` (`89,22%`), `set_000004` đạt `14` (`80,79%`), `set_000012` đạt `23` (`79,01%`), `set_000020` đạ | | Hiệu suất dùng vải trung bình / trung vị / P90 | 77,19% / 77,45% / 81,52% | 80,10% / 80,15% / 84,62% | +2,91% / +2,70% / +3,10% | | | Hiệu suất cao nhất | 88,52% | 89,47% (`set_000707`, 36 bộ) | +0,95% | | | Số test đạt `>= 80%` / `>= 85%` | 223 / 14 | 517 / 80 | +294 / +66 |"
+https://github.com/Maiduyan/IU-Hackathon-s-project-2026,e2ed4f59,1605,annealing,
+https://github.com/Maiduyan/ai-fabric-nesting,e2ed4f59,1605,annealing,
+https://github.com/PhucLam798/IT-Hackathon,55b69c20,28890,gls jagua knapsack raster sparrow,"**Bước 1. Bốn khối k = 1, 2, 3, 4.** Màu là bộ; các mảnh của nhiều bộ trộn tự do trong khối. Khối càng lớn thì càng khít (69,7% → 84,0%), vì có nhiều mảnh để lồng vào nhau. | **Checker (bộ kiểm tra độc lập).** Mã trong `core/checker.js` không dùng lại logic tìm kiếm, va chạm xấp xỉ hay lưới không gian của solver. Nó chỉ dùng chung hàm tính khoảng cách đa giá | | Số mảnh trên tấm ở mức sử dụng 85% | 411 (152–1.224) | quá lớn để tối ưu một lần → phải chia khối | | - Checker: **15/15 đạt**, và khớp 100% với hàm tính khoảng cách chính xác trên 20.000 cặp đa giác ngẫu nhiên. | - **Mật độ còn thấp.** Engine viết bằng JavaScript đạt khoảng 72–84% tỉ lệ sử dụng vải ở ngân sách ngắn, và mật độ còn tăng thêm theo thời gian chạy. Số liệu phản ánh engine hiện tại, c"
+https://github.com/PinkDrive03/NESTIFY,d8038019,11909,annealing jagua sa sparrow,
+https://github.com/Son246-code/test_hackathon,ea4acdc6,11861,nfp,"| Tỉ lệ sử dụng vải thấp nhất / cao nhất | **63.69% / 88.12%** | | 5. **Slide 10–11**: Kết quả thực nghiệm trên 1000 file (`100%` hợp lệ, `75.92%` sử dụng vải, max `88.12%`, max `47.18s < 120s`) kèm hình SVG minh họa trực quan."
+https://github.com/TBL251/Hackathon,4a3ab870,23413,gls sparrow,"  - Tăng số bộ trên **15/17 file** (0 file giảm): tổng số bộ tăng từ **`207` lên `226` bộ (+19 bộ)**, hiệu suất vải trung bình tăng từ **`60,99%` lên `67,15%`** (nhiều file vượt `70%–72 | Chi tiết 8 file `ab_in/` ở bản V5 (`--time-limit 30`, `--seed 42`): `set_000000` đạt `32` (`89,22%`), `set_000004` đạt `14` (`80,79%`), `set_000012` đạt `23` (`79,01%`), `set_000020` đạ | | Hiệu suất dùng vải trung bình / trung vị / P90 | 77,19% / 77,45% / 81,52% | 80,10% / 80,15% / 84,62% | +2,91% / +2,70% / +3,10% | | | Hiệu suất cao nhất | 88,52% | 89,47% (`set_000707`, 36 bộ) | +0,95% | | | Số test đạt `>= 80%` / `>= 85%` | 223 / 14 | 517 / 80 | +294 / +66 |"
+https://github.com/Textiloop/sparrow-custom,34b0729b,7878,jagua sparrow spyrrow,
+https://github.com/Tranle1509/hackathon-it-2026-nesting,cd715210,22855,annealing fft jagua knapsack sa sparrow,"| `nest/solve_sparrow.py` | `solve()` = v8 (mức sàn, chạy song song với pha 1 → pha 1 xếp các cỡ khối ~30 mảnh song song → ghép sát nhau → pha 2 nén đúng các khối cần cho n+1 bộ, lượt ~ | 3 lượt 16 s 1,88%, 5 lượt 10 s 1,37%. Cùng một cỡ khối, chỉ đổi seed mà độ dài đã chênh ~3%, nên v8 chia lượt ~20 s để | ngắn nhất từng thấy, thấp hơn là tốt hơn): 1 lượt 40 s **0,89%**, 2 lượt 20 s 1,95%, 3 lượt 13 s 2,12%, 1 lượt 20 s rồi | | 90% khám phá | 0,88% / 2,48% | | | | Không lấp khe hẹp | 0,84% / 2,61% | |"
+https://github.com/TruongDogki/IT_Hackathon_2026,df086b17,4388,,
+https://github.com/Tugle07/200-ok-fabric-nesting,4f5b9a25,1755,,
+https://github.com/Vanquoc0201/ITHackathon2026,e3f10fce,3596,,
+https://github.com/VictorTheDev20032008/VaiNest,780829b1,12964,gls knapsack raster sa sparrow squeeze,"![Bố cục set_000000: 31 bộ, 86,4% vải](docs/layout_set_000000.svg) | | Tỉ lệ sử dụng vải trung bình | 78,03% (70,5%–84,0%) | **82,28%** (74,4%–87,5%) | **+4,25%** (`+2,85%` vs V5) | | | Trung bình `n / ⌊L·W/A_bộ⌋` | 80,04% | **84,40%** | **+4,36%** | | Nổi bật: có **2 bộ thắng cách biệt +3 bộ hoàn chỉnh** so với V0 (`set_000000: 28→31/35 = 86,43%`, | `set_000575: 28→31/36 = 84,69%`), **6 bộ thắng cách biệt +2 bộ** (`set_000050: 18→20/23 = 84,93%`,"
+https://github.com/Vie-is-mee/IT-Hackathon-2026,,0,,
+https://github.com/VinhTg/xep-rap-song-song,20d404d1,6758,sparrow spyrrow,"*`set_000000` của ban tổ chức: 31 bộ, 372 mảnh, dùng 86,43% tấm vải. Mỗi màu là một bộ.* | | [1.000 đề huấn luyện của ban tổ chức](docs/benchmark.md#kết-quả-1000-test-ban-tổ-chức) | 1.000/1.000 | **19.237** | **83,00%** | | Số liệu 1.000 test trên trang giới thiệu là lượt đo của bản time-guard trong repo BOLT (`results/hybrid/guard1000`): 1.000/1.000 test hợp lệ đúng hạn, 19.236 bộ, dùng trung bình 83,02% "
+https://github.com/anhduong77/Garment-Pattern-Nesting,0f8b1d16,10633,fft greedy,
+https://github.com/anvuhoang/onemore-iu,3097bab8,3641,,
+https://github.com/bao2904thcsnvt-droid/ITHackathon2026-MarkerFlow,4b030d41,5492,,"| `representative_50` (Baseline AABB) | `mock_solver` | 50/50 | 505 / 1,117 | 44.57% | 44.85% | 249,413,135 | 0.14s |"
+https://github.com/btramcutephomaique/iu-hackathon-2026-team3bichditruoc,06f9d038,3224,,
+https://github.com/ctuowngfvnct-blip/leastWA,aa0d9405,2799,jagua sparrow,
+https://github.com/dangletruclinh312/it_hackathon,82070ac2,10055,dp knapsack sparrow,"**🥇 `set_000002`: 27 sets, 84.1 % utilization** | | set_000002 | 26 | 27 | **84.1 %** | 1,428,882 | 91.7 | ✅ |"
+https://github.com/dannylabs-vn/benchmark_repo,6af629f0,24420,dp,
+https://github.com/doanhoangviet300507/nesting-problem-hackathon-2026-hcmiu,2f459236,2351,gls tile,
+https://github.com/dpvinh30092005/ithackathon2026-fabric-nesting,07d30ec6,4242,nfp sparrow,
+https://github.com/dpvinh30092005/operis-ithackathon2026-fabric-nesting,07d30ec6,4242,nfp sparrow,
+https://github.com/fittedgenes/GarmentCode-Nesting,118ede04,14570,annealing nfp,[Dataset](https://www.research-collection.ethz.ch/handle/20.500.11850/673889)
+https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026,8742e1c1,17440,dp gls jagua sparrow,
+https://github.com/icebearhoho/IU-comp,6275fe44,4189,,
+https://github.com/jawy2k7/iu_hackathon,693e7846,3412,gls,
+https://github.com/johannguyen015/hkt-iu,4209b4db,10925,greedy nfp sa sparrow spyrrow tile,
+https://github.com/kaitokid9569/IT-Hackathon-2026---Web-tinh-toan-det-may,99cafbfb,14191,jagua sparrow spyrrow,"| Sử dụng vải | **80,85%** | Phần trăm diện tích tấm vải được dùng cho mảnh rập |"
+https://github.com/konkhoada/Polygon-Nesting-Validator,ec95a0c6,4965,,
+https://github.com/kooilea5712/HACKATHON-IU-26-27_12_2026,9eb0e129,3622,,
+https://github.com/lenamkhanhh/ITHackPackingSolver,31bc0c6e,9329,raster sparrow,"**HYBRID V1 với `--variant time-guard`** là bản mới nhất để tích hợp web. Đã chạy lại đủ **1.000 BTC**, đạt **1.000/1.000 hợp lệ, 19.236 bộ, phủ 83,02%**. Bản này chạy đồng thời nhánh g | | BTC | 1.000 | 1.000 | 19.236 | 83,018% | | BTC và 90 ca BoundStress mới dùng `time-guard`; 4.010 ca bổ sung còn lại giữ số liệu V1 đã đo. BTC có thời gian trung bình **107,91 s**, tối đa **112,23 s**. `set_000125` đạt **24 bộ, 8 | | V1 time-guard | Dừng tìm kiếm sớm hơn, dùng lại kiểm tra checkpoint trùng byte | BTC1000 đạt 1.000/1.000 hợp lệ, 19.236 bộ, phủ 83,02%, thời gian tối đa 112,23 s |"
+https://github.com/lethanhluandn/ithackathon-2026-nesting,a088b375,6868,fft gls nfp,
+https://github.com/minhkoytech/it-hackathon-2026-nesting,463d73e0,65879,annealing fft jagua knapsack sa sparrow squeeze,"\- **90% vải** cần ~429 bộ (+32 so với v9): khối phải dày ~92% trong khi hiện ~84,6%, nên không thực tế.\ | | `nest/solve_sparrow.py` | `solve()` = v16 (mức sàn, chạy song song với pha 1 → pha 1 xếp các cỡ khối ~30 mảnh song song (nhiều hơn khi mảnh nhỏ so với khổ vải; ≥ 3 lượt kể cả máy ít l | 3 lượt 16 s 1,88%, 5 lượt 10 s 1,37%. Cùng một cỡ khối, chỉ đổi seed mà độ dài đã chênh ~3%, nên v8 chia lượt ~20 s để | (vd. `set_000000`: khối 3 bộ đạt mật độ 85,7% sau 40 giây, cả tấm chỉ ~81% sau 100 giây); đường ranh thẳng giữa các | | `set_000000` | 35,9 | 27 | 29 | 29 | 30 | 30 | **31** | 86,4% |"
+https://github.com/minhkoytech/minhkoytech,c39c036d,2617,greedy,
+https://github.com/minhthup149-ux/IT-Hackathon-,fe46480d,6170,raster,"- Kết quả in ra dạng: `n=31 bộ, WA=... mm2, dùng vải 86.43%, khe nhỏ nhất 1.0010 mm, 81.3 s`. | | set_000000 | 6 | 24 | 31 | 35 | 86,4% | | | set_000002 | 14 | 22 | 28 | 32 | 87,2% |"
+https://github.com/npctruc/hackathon26,481dddb9,22708,annealing greedy nfp sa,"| set_000000 | **29** | 80,85% | ~97 s | | | set_000002 | **27** | 84,12% | ~97 s | | | set_000003 | **16** | 77,88% | ~97 s |"
+https://github.com/phcngyn99/sparrow-extend,f4b7d605,9030,jagua sparrow spyrrow,
+https://github.com/quangminh29102007-a11y/it-hackathon-2026-nesting,7b8beb6b,7690,raster,"| set_000002 | 26 | 32 | **27** | 84,1 % | ✅ |"
+https://github.com/ryanngh/NestForge,d1828b82,7140,gls jagua,
+https://github.com/siinn1706/iu-hackathon-2026,837fec9f,10414,,"At `250 ms/file`, **0** feasible files end with zero complete sets and the slowest file finishes in `248 ms`; `scripts/export-b3-b5-report.ps1` fails the run if either gate (`0` zero-se"
+https://github.com/thanhmuefatty07/bo-tri-rap,73808bf7,8735,,
+https://github.com/the-aris-club/it-hackathon-2026-nesting,d78aefc9,8569,,
+https://github.com/thedestoroyah/nesting-solver,aa9f7103,4786,l-bfgs nfp,
+https://github.com/tkiet06-us/ITHackathon_Nesting,f854de60,5676,fft gls greedy jagua raster sparrow,
+https://github.com/trinhhao-ui/Hackathon-v7v9,aa470eea,20955,gls sparrow,"  - Tăng số bộ trên **15/17 file** (0 file giảm): tổng số bộ tăng từ **`207` lên `226` bộ (+19 bộ)**, hiệu suất vải trung bình tăng từ **`60,99%` lên `67,15%`** (nhiều file vượt `70%–72 | Chi tiết 8 file `ab_in/` ở bản V5 (`--time-limit 30`, `--seed 42`): `set_000000` đạt `32` (`89,22%`), `set_000004` đạt `14` (`80,79%`), `set_000012` đạt `23` (`79,01%`), `set_000020` đạ | | Hiệu suất dùng vải trung bình / trung vị / P90 | 77,19% / 77,45% / 81,52% | 80,10% / 80,15% / 84,62% | +2,91% / +2,70% / +3,10% | | | Hiệu suất cao nhất | 88,52% | 89,47% (`set_000707`, 36 bộ) | +0,95% | | | Số test đạt `>= 80%` / `>= 85%` | 223 / 14 | 517 / 80 | +294 / +66 |"
+https://github.com/yuutosolonely/IU_HackathonBeyondTheLimit,a5cd21b7,9059,sparrow,"- Đạt trung bình 84,1 % trần lý thuyết, tức số bộ khi dùng hết 100 % vải. Trần này thực tế không đạt được."

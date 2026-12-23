@@ -1,0 +1,24 @@
+{
+  "epoch": "V4_SMOKE_NATIVE_ISA_HARNESS_FIX",
+  "indices": [
+    5
+  ],
+  "flags": {
+    "watchdog": false,
+    "edge": false,
+    "gap": false,
+    "tuned": false,
+    "pairs": false
+  },
+  "synthetic_only": true,
+  "solver_budget_seconds": 20,
+  "seed": 42,
+  "caveats": [
+    "Native subprocesses emulated as Nehalem; host Python geometry remains on runner CPU."
+  ],
+  "policy": "Only crash/schema fixes; no quality retuning, locked or default changes.",
+  "repair_of": 49158577970,
+  "qemu_native_ISA": true,
+  "purpose": "Complete missing native no-AVX2 coverage; synthetic only,20s,not a quality evaluation.",
+  "harness_repair_of": 49159611827
+}

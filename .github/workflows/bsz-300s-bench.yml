@@ -1,0 +1,192 @@
+name: Hybrid-BSZ 300s BTC Benchmark
+on:
+  push:
+    branches: [daokiet]
+    paths:
+      - ".github/workflows/bsz-300s-bench.yml"
+      - "experiments/hybrid_bsz/BENCH_TRIGGER.json"
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Stratified suite (btc1000, dev130, holdout100, dev50)"
+        required: true
+        default: "btc1000"
+        type: choice
+        options:
+          - btc1000
+          - dev130
+          - holdout100
+          - dev50
+          - dev100
+      mode:
+        description: "Orientation mode (Z=Free, B=One-Way, S=Set-Wise 0/180)"
+        required: true
+        default: "Z"
+        type: choice
+        options:
+          - Z
+          - B
+          - S
+      budget:
+        description: "Per-case wall budget in seconds"
+        required: true
+        default: "300"
+        type: string
+      profile:
+        description: "Tuning profile (300s or 120s)"
+        required: true
+        default: "300s"
+        type: choice
+        options:
+          - 300s
+          - 120s
+      shards:
+        description: "Number of parallel shards (100 for btc1000, 13 for dev130, 10 for holdout100)"
+        required: true
+        default: "100"
+        type: choice
+        options:
+          - "10"
+          - "13"
+          - "20"
+          - "50"
+          - "100"
+      paired_ab:
+        description: "Run alternating AB/BA paired comparison on same runner"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.cfg.outputs.matrix }}
+      suite: ${{ steps.cfg.outputs.suite }}
+      mode: ${{ steps.cfg.outputs.mode }}
+      budget: ${{ steps.cfg.outputs.budget }}
+      profile: ${{ steps.cfg.outputs.profile }}
+      paired_ab: ${{ steps.cfg.outputs.paired_ab }}
+      run_tag: ${{ steps.cfg.outputs.run_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: cfg
+        env:
+          IN_SUITE: ${{ inputs.suite }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_BUDGET: ${{ inputs.budget }}
+          IN_PROFILE: ${{ inputs.profile }}
+          IN_SHARDS: ${{ inputs.shards }}
+          IN_PAIRED: ${{ inputs.paired_ab }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          trig = json.loads(Path("experiments/hybrid_bsz/BENCH_TRIGGER.json").read_text(encoding="utf-8"))
+          suite = os.environ.get("IN_SUITE") or str(trig.get("suite", "btc1000"))
+          mode = os.environ.get("IN_MODE") or str(trig.get("mode", "Z"))
+          budget = os.environ.get("IN_BUDGET") or str(trig.get("budget", 300))
+          profile = os.environ.get("IN_PROFILE") or str(trig.get("profile", "300s"))
+          shards = int(os.environ.get("IN_SHARDS") or trig.get("shards", 100))
+          paired_raw = os.environ.get("IN_PAIRED")
+          paired = (paired_raw.lower() == "true") if paired_raw else bool(trig.get("paired_ab", False))
+          run_tag = str(trig.get("run_tag", f"{suite}-{mode}-{budget}s"))
+
+          custom_list = trig.get("shard_list")
+          if custom_list and not os.environ.get("IN_SHARDS"):
+              matrix = [str(x) for x in custom_list]
+          else:
+              matrix = [f"{i}/{shards}" for i in range(1, shards + 1)]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"suite={suite}\n")
+              fh.write(f"mode={mode}\n")
+              fh.write(f"budget={budget}\n")
+              fh.write(f"profile={profile}\n")
+              fh.write(f"paired_ab={'true' if paired else 'false'}\n")
+              fh.write(f"run_tag={run_tag}\n")
+              fh.write(f"matrix={json.dumps(matrix)}\n")
+          print(f"Planned run_tag={run_tag} suite={suite} mode={mode} budget={budget}s profile={profile} jobs={len(matrix)} paired_ab={paired}")
+          PY
+
+  bench:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps & prepare patched spyrrow runtime
+        run: |
+          python -m pip install -r requirements.lock.txt threadpoolctl==3.6.0
+          python experiments/hybrid_bsz/run_bsz.py --verify-only
+          python experiments/hybrid_bsz/run_bsz.py --prepare-runtime
+          PYTHONPATH=experiments/hybrid_v1/.runtime python -c "import spyrrow, numpy, scipy, shapely, threadpoolctl, ctypes; assert hasattr(spyrrow, 'set_tuning'); ctypes.CDLL('experiments/hybrid_v1/frozen/solver/parity_i1/libfast.so'); print('Native runtime OK')"
+      - name: Run shard ${{ matrix.shard }} (${{ needs.plan.outputs.suite }}, ${{ needs.plan.outputs.mode }}, ${{ needs.plan.outputs.budget }}s)
+        run: |
+          SAFE_SHARD=$(echo "${{ matrix.shard }}" | tr '/' '_')
+          PAIRED_FLAG=""
+          if [ "${{ needs.plan.outputs.paired_ab }}" = "true" ]; then PAIRED_FLAG="--paired-ab"; fi
+          python experiments/hybrid_bsz/eval_btc.py run \
+            --suite "${{ needs.plan.outputs.suite }}" \
+            --shard "${{ matrix.shard }}" \
+            --mode "${{ needs.plan.outputs.mode }}" \
+            --budget "${{ needs.plan.outputs.budget }}" \
+            --profile "${{ needs.plan.outputs.profile }}" \
+            --cpus 3 \
+            $PAIRED_FLAG \
+            --out-dir "out_shard_${SAFE_SHARD}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ needs.plan.outputs.run_tag }}-${{ strategy.job-index }}
+          path: out_shard_*/rows.jsonl
+          retention-days: 30
+
+  aggregate:
+    needs: [plan, bench]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install report deps
+        run: python -m pip install numpy shapely
+      - uses: actions/download-artifact@v4
+        with:
+          path: all_shards
+      - name: Aggregate paired report vs V1 300s (83.6138%) & guard1000
+        run: |
+          cat all_shards/*/rows.jsonl > all_rows.jsonl
+          python experiments/hybrid_bsz/eval_btc.py report \
+            all_rows.jsonl \
+            --budget "${{ needs.plan.outputs.budget }}" \
+            --baseline-ref auto \
+            --out-md report.md \
+            --out-json report.json
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ needs.plan.outputs.run_tag }}
+          path: |
+            report.md
+            report.json
+            all_rows.jsonl
+          retention-days: 60

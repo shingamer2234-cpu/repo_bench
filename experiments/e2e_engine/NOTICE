@@ -1,0 +1,29 @@
+Native binary built from fontanf/packingsolver commit b8653b9db56aaf2193118f9ca7dedf0b52f0399c (MIT, see LICENSE-packingsolver).
+lib/m_rot/bin/sparrow_target: JeroenGar/sparrow commit 6186a79 (MIT) with a small patch (sparrow_target.patch), linked with jagua-rs (MPL-2.0).
+budget31 and lib/m_arch/sblocks_budget.py: independently authored step-3.1 scheduling, exact-next-kit composition and excess-triggered refinement, reusing this repository's existing adapters. No minhkoytech source, patches or tuned constant tables are used by budget31. The workflow executes public source; only benchmark data and raw layout artifacts are encrypted for confidentiality.
+budget31v2/native/sparrow_deadline: pinned MIT Sparrow 6186a79ecc33ba74a4b559b74eb68910c830e073 plus existing target-width patch and our inner separator-loop deadline check (combined.patch). Links MPL-2.0 jagua-rs. Cargo.lock and toolchain.txt record build provenance. No SIMD, heuristic constants or competitor code are added. Only the revised candidate grow stage uses this binary; reference solvers and block search keep their original binary. budget31v2 and budget31_fixes.py independently implement active-composition selection, audited warm starts preserving the original candidate sliding policy, and bounded graceful process shutdown.
+budget31v3 and stable_blocks.py: own bounded cold-block output handling and certification. The revision3 candidate extends use of the same existing deadline binary to cold block search and refinement, while preserving seeds, original exploration/compression flags and phase allocation. The old90% reference remains unchanged; revision2 above still uses its original cold-block binary.
+budget31v4 and adaptive_k4.py: independently authored online k4 continuation scheduling and cross-repository paired experiment. Uses the same existing MIT/MPL native binary, original k4 seed and native flags. Budget may move from whole-strip grow to a certified k4 continuation based on integer-composition targets and observed shortening rate. No competitor code or tuned table is copied.
+
+E2E grow35 controller: original project code atop Sparrow MIT commit
+6186a79ecc33ba74a4b559b74eb68910c830e073 and jagua-rs MPL-2.0.
+No minhkoytech source, patches or tuned constants are incorporated.
+
+Round2 R1 early cold-abort, R2 scoped construction clearance and R3 periodic
+strip replication are independently authored project controllers on the same
+MIT Sparrow 6186a79 and MPL-2.0 jagua-rs adapters. No minhkoytech or ChiThanh-07
+source, patches or parameter tables are read or copied. Competition checker,
+margin threshold and the original paid default fallback remain unchanged.
+
+Final Round3: independently authored65s external process-tree watchdog,
+atomic certified control90 checkpoints and gap1.01 construction for all cases.
+Uses only the same own adapters,MIT Sparrow6186a79 andMPL-2.0 jagua-rs.
+Original default gap102 fallback is paid from actual remaining wall time;
+no competitor code,patches or constant tables are incorporated.
+
+OvernightRound4 composes our frozenStep3parameterCLI andStep4MRR/pair/rawrefine
+controllers with the independently authored watchdog/gap switches. No retuning
+or competitor source is used. Wallpadding is OFF after original-layout edge
+measurements; short-budget atomic-output support is only for explicit smokeQA.
+
+Round5 own complete-kit fixed-layout insertion adapter: MIT project code, collision queries against unmodified jagua-rs=2.0.0 (MPL-2.0; crate checksum bd9a7090b532d11d6e6a7ef3ad50646848b3a59025dc7970f2a77c38dcd743fd). No competitor source or parameter tables copied. Native builds only on authorized existing Actions runner.

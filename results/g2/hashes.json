@@ -1,0 +1,20 @@
+{
+  "cg3": {
+    "F4.py": "8fcc2f7a25ad61a78c9377a057f921c92509134d9ec3547f4b772bac06f9a672",
+    "G2.py": "3b7eff93ca7c7b6c087ac7f4718eab793ce5c00079b677a60cd67a0376b21650",
+    "pkg/solver/parity_i1/world2.py": "f174af77abda6e5f655eac3a693c90b3885f956d107abd1f9335ee0751bccf6d",
+    "pkg/checker/checker.py": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "runner.py": "af7040a85969f26ba6f736358bfa45e264e898335ded64d449ead936d28c0d62",
+    "measure.py": "2de911075d4dd0b368f5e142d2fafbf8ec690e14ebcb5e3d1e067e5de7636fbf"
+  },
+  "abc2": {
+    "G2.py": "3b7eff93ca7c7b6c087ac7f4718eab793ce5c00079b677a60cd67a0376b21650",
+    "A.py": "13a76f1adce0a9c0197370e4019598062904cd41032bc9399e6e06e87524e371",
+    "B.py": "22d11f40a59d841335d5733534d5c28cfb68811c2c8dd6138cbc6e44c8a9a8ed",
+    "C.py": "c885edad23c51098ef19e0c422bacdcb105c390221b28f2772bdd7e385a5219c",
+    "pkg/solver/parity_i1/world2.py": "f174af77abda6e5f655eac3a693c90b3885f956d107abd1f9335ee0751bccf6d",
+    "pkg/checker/checker.py": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "runner.py": "f65b7458334b00bdf424afcf7348204f4cf253791cbb474ac2355e6fa3757d8c",
+    "measure.py": "5966921bf3ddf7769438190ef69e7e587a2b31e617d19c27095ec7dcbe77e710"
+  }
+}

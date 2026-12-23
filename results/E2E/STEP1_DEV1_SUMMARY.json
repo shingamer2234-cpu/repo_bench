@@ -1,0 +1,86 @@
+{
+  "rows": 80,
+  "cases": 40,
+  "methods": {
+    "control90": {
+      "kits": 986,
+      "WA": 91426442.77093634,
+      "accepted": 40,
+      "margin_ok": 38,
+      "max_wall": 97.852441963
+    },
+    "grow35": {
+      "kits": 988,
+      "WA": 91538926.27093634,
+      "accepted": 40,
+      "margin_ok": 40,
+      "max_wall": 96.13894909700001
+    }
+  },
+  "comparisons": {
+    "control90": {
+      "kit_delta": 2,
+      "worst_kit_delta": -1,
+      "paired_seed_WTL": [
+        1,
+        38,
+        1
+      ],
+      "mean_case_wa_delta": 2812.0875,
+      "wa_delta_ci95": [
+        -14143.6125,
+        22579.875
+      ],
+      "sources": {
+        "BTC": {
+          "kit_delta": 0
+        },
+        "Vinh": {
+          "kit_delta": 2
+        }
+      }
+    }
+  },
+  "grow": {
+    "runs": 40,
+    "runs_ge25": 23,
+    "all_cases_both_seeds_ge25": 23,
+    "requested_ge25": 24,
+    "over_limit": 12,
+    "early_fit": 1,
+    "grow_errors": 0,
+    "native_timeouts": 0,
+    "hard_kills": 0,
+    "invalid_warm": 0,
+    "empty_grow": 4,
+    "all_cases_all_seeds_ge25": 23
+  },
+  "gates": {
+    "valid_and_margin": true,
+    "max_wall_110": true,
+    "literal_grow90": false,
+    "no_loss_over_one": true,
+    "dev_pilot_only": true,
+    "val_passed": false,
+    "default_promoted": false
+  },
+  "grow30": {
+    "cases": 40,
+    "actual_ge30": 23,
+    "actual_ge35": 21,
+    "success": 1,
+    "skipped_excess": 12
+  },
+  "acceptance": {
+    "dev_quality": false,
+    "all_valid_margin": true,
+    "max_wall_110": true,
+    "literal_grow90": false,
+    "validation_used": false,
+    "dev_pass": false
+  },
+  "step": 1,
+  "attempt": 1,
+  "not_validation": true,
+  "not_default_promotion": true
+}

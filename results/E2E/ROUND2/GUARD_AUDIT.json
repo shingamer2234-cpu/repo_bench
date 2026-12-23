@@ -1,0 +1,11 @@
+{
+  "default_files_unchanged": true,
+  "checker_unchanged": true,
+  "DEV40_fixed_28BTC12Vinh": true,
+  "VAL49_disjoint": true,
+  "no_reference40_in_DEV_VAL": true,
+  "no_locked_inputs_in_DEV_VAL": true,
+  "locked_used": false,
+  "default_changed": false,
+  "no_local_native_solver": true
+}

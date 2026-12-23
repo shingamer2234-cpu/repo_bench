@@ -1,0 +1,7 @@
+{
+  "run_id": 49453498730,
+  "reason": "Private runner exposes fewer than3 affinity CPUs; strict3 assertion failed before solver loop",
+  "native_solver_launches": 0,
+  "old_corpus_equivalence_cases": 12,
+  "repair": "Use same available CPU affinity up to3, retain --threads3 seed42 budget120 unchanged"
+}

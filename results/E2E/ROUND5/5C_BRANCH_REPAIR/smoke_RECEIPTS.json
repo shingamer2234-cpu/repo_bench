@@ -1,0 +1,13 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49239144565",
+    "rows": 1,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_dinh_thang_hang_021"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "c1b8b8bedd04dfbbbeab362c578d88f5fe7859a4e653f62f4939cd28d2c0b5f4"
+  }
+]

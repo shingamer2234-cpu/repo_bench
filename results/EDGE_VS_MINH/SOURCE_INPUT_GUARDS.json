@@ -1,0 +1,20 @@
+{
+  "checker": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "original_inputs_matched": 8,
+  "added_inputs": 3,
+  "native_executions_local": 0,
+  "own_manifest": {
+    "IT_Hackathon_2026_FINAL_20261213/solve.py": "ac920007767b04b9a5fc86fa9b71553d0950001b030dfd376bb451143ede8a0d",
+    "IT_Hackathon_2026_FINAL_20261213/solver_v2.py": "9dfc17bcc083f6ee829313c5eafbde724468001daa12b496d2fc3d91d221ed93",
+    "IT_Hackathon_2026_FINAL_20261213/safety.py": "bb5d85aaaa4f2502c0ddfaa8fa644a0ffd647635afbd6a412325defa084f5180",
+    "IT_Hackathon_2026_SPARROW_20261211/final_solver.py": "f906a108d7d2279ef2adaeb960e6d465174fbcc77a4b81ef54b93b05ec5837d8",
+    "IT_Hackathon_2026_SPARROW_20261211/ps_rot.py": "275a81f1776976e657842b514a0861e607e80a825a0eafa50b31aac6e5c3f834",
+    "IT_Hackathon_2026_PS_WARM_20261210/warm.py": "2f7e8923de13ed14f862b8e32e4bfd46f5737504feef56a671ac1017800ff557",
+    "IT_Hackathon_2026_PS_WARM_20261210/bin/rebuilt_irregular": "98a30deb3fde63738f89ac77cb487b10a21f659f995416d711b398107a205286",
+    "IT_Hackathon_2026_PS_WARM_20261210/bin/warm_runner": "726dd8c107e929d626ea502a280c108468b7a3d744b87826db3ece4839b1038d",
+    "IT_Hackathon_2026_PS_DEEP_20261210/native.py": "09f70453c1394adb5b5cbb2bfc0fb0dc1acb5cef4c74e5ab0a6cf36691985fdc",
+    "IT_Hackathon_2026_PS_DEEP_20261210/solver.py": "522556e7e6ab6ec2f185742882552a71252383be6836d1b51c656ba44be59333",
+    "IT_Hackathon_2026_FIT_FIX_20261210/pipeline.py": "1fe6b0afb4d3c88597acf4235c13da89bae9cbf64521dcaf487ee24f7df5caa5",
+    "IT_Hackathon_2026_CHECKER_20261210/checker.py": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b"
+  }
+}

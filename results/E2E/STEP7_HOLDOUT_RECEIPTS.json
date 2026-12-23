@@ -1,0 +1,29 @@
+[
+  {
+    "cohort": "holdout",
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49109567850",
+    "rows": 34,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "f23307852f7e2aad5b478f48cea21a0024056f9b0172fb2fb5d84fe847648e21"
+  },
+  {
+    "cohort": "holdout",
+    "repository": "wibulord2k7/geo-sweeps",
+    "run_id": "49118885092",
+    "rows": 33,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "f23307852f7e2aad5b478f48cea21a0024056f9b0172fb2fb5d84fe847648e21"
+  },
+  {
+    "cohort": "holdout",
+    "repository": "KenGieth/geo-sweeps",
+    "run_id": "49118937536",
+    "rows": 33,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "f23307852f7e2aad5b478f48cea21a0024056f9b0172fb2fb5d84fe847648e21"
+  }
+]

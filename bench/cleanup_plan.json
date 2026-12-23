@@ -1,0 +1,507 @@
+{
+  "base_commit": "7f06be0c3970ec7e5c3c691ac558ce9ccb83ae04",
+  "cases": [
+    {
+      "id": "set_000018",
+      "file": "bench/data/dev/set_000018.json",
+      "input_sha256": "37d7925d6fa843926dfeb9746a31235d0d4061762e671b446670deeb3fda1fd3",
+      "split": "dev"
+    },
+    {
+      "id": "set_000021",
+      "file": "bench/data/dev/set_000021.json",
+      "input_sha256": "326d8da198bcdfe0dcaf97ef8013fe43ff71bcc4580527c97f0f85db6118e9ab",
+      "split": "dev"
+    },
+    {
+      "id": "set_000046",
+      "file": "bench/data/dev/set_000046.json",
+      "input_sha256": "2aee38653e5dac1eab142b70560603412686a8b9f2ba21d2ff384031d8f77f1e",
+      "split": "dev"
+    },
+    {
+      "id": "set_000056",
+      "file": "bench/data/dev/set_000056.json",
+      "input_sha256": "70ad5a0ae0c4ccf1d931b65a262c63ee072bdeeec102aca533f252acd4fec9b9",
+      "split": "dev"
+    },
+    {
+      "id": "set_000057",
+      "file": "bench/data/dev/set_000057.json",
+      "input_sha256": "e9f8fe9922b8e75a9f522feea69c11ed99850e0484d164c4abd6f541b3195f76",
+      "split": "dev"
+    }
+  ],
+  "seed": 42,
+  "budget": 120,
+  "cpus": "same available affinity, at most3; original solver --threads3 unchanged",
+  "margin_required": 1.0001,
+  "source_closure": {
+    "_research/IT_Hackathon_2026_FINAL_20261213/solve.py": {
+      "mode": "100644",
+      "oid": "8c45c8df65a1b7e82b7c386503d0d9f01afcacbb",
+      "size": 813
+    },
+    "_research/IT_Hackathon_2026_FINAL_20261213/solver_v2.py": {
+      "mode": "100644",
+      "oid": "2f15300c92b3a82ca6c77f8dcaa6d7b4dcabcaf1",
+      "size": 5304
+    },
+    "_research/IT_Hackathon_2026_FINAL_20261213/safety.py": {
+      "mode": "100644",
+      "oid": "48a814a96ff2c9d6e2fc2f523628dae3d3a2b202",
+      "size": 5470
+    },
+    "_research/IT_Hackathon_2026_PS_WARM_20261210/warm.py": {
+      "mode": "100644",
+      "oid": "72cbacf1d354c0974a33b87a100f940adb5bfb39",
+      "size": 6985
+    },
+    "_research/IT_Hackathon_2026_PS_WARM_20261210/bin/rebuilt_irregular": {
+      "mode": "100644",
+      "oid": "6af1c51ea20488ec8a7d78e901fa230d8a8e369e",
+      "size": 11153184
+    },
+    "_research/IT_Hackathon_2026_PS_WARM_20261210/bin/warm_runner": {
+      "mode": "100644",
+      "oid": "a27b6db155a62081c5390d52184ee0051fe1f2cb",
+      "size": 7200136
+    },
+    "_research/IT_Hackathon_2026_PS_DEEP_20261210/native.py": {
+      "mode": "100644",
+      "oid": "19b0baafcbb79499a941538bafcdc863072f0343",
+      "size": 5115
+    },
+    "_research/IT_Hackathon_2026_PS_DEEP_20261210/solver.py": {
+      "mode": "100644",
+      "oid": "79213213cd776030280a20e703e4d6094f15cf33",
+      "size": 4199
+    },
+    "_research/IT_Hackathon_2026_FIT_FIX_20261210/pipeline.py": {
+      "mode": "100644",
+      "oid": "8371792c4ea3fa8811f48dcfeb6987bcfa8c6dc9",
+      "size": 20433
+    },
+    "_research/IT_Hackathon_2026_SPARROW_20261211/final_solver.py": {
+      "mode": "100644",
+      "oid": "0516988de73105189362dfa31daae29c1f362fca",
+      "size": 2628
+    },
+    "_research/IT_Hackathon_2026_SPARROW_20261211/ps_rot.py": {
+      "mode": "100644",
+      "oid": "aa8638bb02a8c33d2f834ebd2dca853ccd94b781",
+      "size": 3008
+    },
+    "_research/IT_Hackathon_2026_PS_DEEP_20261210/sources/packingsolver/LICENSE": {
+      "mode": "100644",
+      "oid": "0f766cd9f55f0d9b83f482756e60f8664dcb1da7",
+      "size": 1071
+    },
+    "_research/IT_Hackathon_2026_CHECKER_20261210/checker.py": {
+      "mode": "100644",
+      "oid": "3294d76e0e169162d10a467d610fe2600cd47be8",
+      "size": 10486
+    }
+  },
+  "path_edits": {
+    "solver/solver_v2.py": {
+      "source": "_research/IT_Hackathon_2026_FINAL_20261213/solver_v2.py",
+      "substitutions": [
+        [
+          "ROOT.parent/'IT_Hackathon_2026_SPARROW_20261211'",
+          "ROOT/'SPARROW'"
+        ],
+        [
+          "ROOT.parent/'IT_Hackathon_2026_PS_WARM_20261210'",
+          "ROOT/'PS_WARM'"
+        ]
+      ]
+    },
+    "solver/safety.py": {
+      "source": "_research/IT_Hackathon_2026_FINAL_20261213/safety.py",
+      "substitutions": [
+        [
+          "ROOT.parent/'IT_Hackathon_2026_CHECKER_20261210'",
+          "ROOT.parent/'checker'"
+        ]
+      ]
+    },
+    "solver/PS_WARM/warm.py": {
+      "source": "_research/IT_Hackathon_2026_PS_WARM_20261210/warm.py",
+      "substitutions": [
+        [
+          "IT_Hackathon_2026_PS_DEEP_20261210",
+          "PS_DEEP"
+        ]
+      ]
+    },
+    "solver/PS_DEEP/native.py": {
+      "source": "_research/IT_Hackathon_2026_PS_DEEP_20261210/native.py",
+      "substitutions": [
+        [
+          "ROOT.parent/'IT_Hackathon_2026_FIT_FIX_20261210'",
+          "ROOT.parent/'FIT_FIX'"
+        ],
+        [
+          "ROOT.parent/'IT_Hackathon_2026_CHECKER_20261210'",
+          "ROOT.parent.parent/'checker'"
+        ],
+        [
+          "ROOT.parent/'IT_Hackathon_2026_E2E_20261210'",
+          "ROOT.parent/'PS_WARM'"
+        ],
+        [
+          "ASSET/'external/packingsolver/packingsolver-windows-x64/packingsolver_irregular.exe'",
+          "ASSET/'bin/rebuilt_irregular'"
+        ]
+      ]
+    },
+    "solver/FIT_FIX/pipeline.py": {
+      "source": "_research/IT_Hackathon_2026_FIT_FIX_20261210/pipeline.py",
+      "substitutions": [
+        [
+          "ASSET_ROOT = Path(__file__).resolve().parent.parent/\"IT_Hackathon_2026_E2E_20261210\"",
+          "ASSET_ROOT = Path(__file__).resolve().parent.parent/\"PS_WARM\""
+        ]
+      ]
+    },
+    "solver/SPARROW/final_solver.py": {
+      "source": "_research/IT_Hackathon_2026_SPARROW_20261211/final_solver.py",
+      "substitutions": [
+        [
+          "IT_Hackathon_2026_PS_WARM_20261210",
+          "PS_WARM"
+        ]
+      ]
+    },
+    "solver/SPARROW/ps_rot.py": {
+      "source": "_research/IT_Hackathon_2026_SPARROW_20261211/ps_rot.py",
+      "substitutions": [
+        [
+          "IT_Hackathon_2026_PS_DEEP_20261210",
+          "PS_DEEP"
+        ]
+      ]
+    },
+    "experiments/tuning/final_tuned.py": {
+      "source": "_research/IT_Hackathon_2026_HOLDOUT_20261212/final_tuned.py",
+      "substitutions": [
+        [
+          "RES = ROOT.parent",
+          "RES = ROOT.parent.parent/'solver'"
+        ],
+        [
+          "IT_Hackathon_2026_SPARROW_20261211",
+          "SPARROW"
+        ],
+        [
+          "IT_Hackathon_2026_PS_DEEP_20261210",
+          "PS_DEEP"
+        ]
+      ]
+    }
+  },
+  "default_original_sha256": "ac920007767b04b9a5fc86fa9b71553d0950001b030dfd376bb451143ede8a0d",
+  "locked_ids": [
+    "lt_bien_nhieu_dinh_012",
+    "lt_bien_nhieu_dinh_014",
+    "lt_bien_nhieu_dinh_025",
+    "lt_bien_nhieu_dinh_031",
+    "lt_bien_nhieu_dinh_036",
+    "lt_bien_nhieu_dinh_038",
+    "lt_bien_nhieu_dinh_046",
+    "lt_bien_nhieu_dinh_083",
+    "lt_bien_nhieu_dinh_087",
+    "lt_chenh_kich_thuoc_006",
+    "lt_chenh_kich_thuoc_030",
+    "lt_chenh_kich_thuoc_039",
+    "lt_chenh_kich_thuoc_047",
+    "lt_chenh_kich_thuoc_051",
+    "lt_chenh_kich_thuoc_062",
+    "lt_chenh_kich_thuoc_074",
+    "lt_chenh_kich_thuoc_078",
+    "lt_chenh_kich_thuoc_088",
+    "lt_dinh_thang_hang_009",
+    "lt_dinh_thang_hang_016",
+    "lt_dinh_thang_hang_020",
+    "lt_dinh_thang_hang_068",
+    "lt_dinh_thang_hang_074",
+    "lt_dinh_thang_hang_078",
+    "lt_dinh_thang_hang_093",
+    "lt_dinh_thang_hang_097",
+    "lt_dinh_thang_hang_099",
+    "lt_luoi_tron_006",
+    "lt_luoi_tron_020",
+    "lt_luoi_tron_028",
+    "lt_luoi_tron_032",
+    "lt_luoi_tron_046",
+    "lt_luoi_tron_048",
+    "lt_luoi_tron_058",
+    "lt_luoi_tron_064",
+    "lt_luoi_tron_072",
+    "lt_nhieu_loai_003",
+    "lt_nhieu_loai_009",
+    "lt_nhieu_loai_014",
+    "lt_nhieu_loai_023",
+    "lt_nhieu_loai_032",
+    "lt_nhieu_loai_045",
+    "lt_nhieu_loai_048",
+    "lt_nhieu_loai_082",
+    "lt_nhieu_loai_094",
+    "lt_rang_long_017",
+    "lt_rang_long_039",
+    "lt_rang_long_046",
+    "lt_rang_long_047",
+    "lt_rang_long_048",
+    "lt_rang_long_073",
+    "lt_rang_long_074",
+    "lt_rang_long_084",
+    "lt_rang_long_095",
+    "lt_rap_trai_phai_003",
+    "lt_rap_trai_phai_015",
+    "lt_rap_trai_phai_031",
+    "lt_rap_trai_phai_034",
+    "lt_rap_trai_phai_038",
+    "lt_rap_trai_phai_039",
+    "lt_rap_trai_phai_050",
+    "lt_rap_trai_phai_052",
+    "lt_rap_trai_phai_098",
+    "lt_tron_khe_1mm_021",
+    "lt_tron_khe_1mm_025",
+    "lt_tron_khe_1mm_032",
+    "lt_tron_khe_1mm_062",
+    "lt_tron_khe_1mm_065",
+    "lt_tron_khe_1mm_068",
+    "lt_tron_khe_1mm_082",
+    "lt_tron_khe_1mm_092",
+    "lt_tron_khe_1mm_093",
+    "lt_tron_trong_rap_L_015",
+    "lt_tron_trong_rap_L_029",
+    "lt_tron_trong_rap_L_032",
+    "lt_tron_trong_rap_L_039",
+    "lt_tron_trong_rap_L_051",
+    "lt_tron_trong_rap_L_052",
+    "lt_tron_trong_rap_L_056",
+    "lt_tron_trong_rap_L_058",
+    "lt_tron_trong_rap_L_063",
+    "lt_xoay_cheo_012",
+    "lt_xoay_cheo_015",
+    "lt_xoay_cheo_058",
+    "lt_xoay_cheo_059",
+    "lt_xoay_cheo_065",
+    "lt_xoay_cheo_075",
+    "lt_xoay_cheo_084",
+    "lt_xoay_cheo_087",
+    "lt_xoay_cheo_090",
+    "set_000002",
+    "set_000004",
+    "set_000008",
+    "set_000012",
+    "set_000016",
+    "set_000017",
+    "set_000019",
+    "set_000022",
+    "set_000028",
+    "set_000029",
+    "set_000040",
+    "set_000045",
+    "set_000047",
+    "set_000053",
+    "set_000054",
+    "set_000063",
+    "set_000069",
+    "set_000071",
+    "set_000076",
+    "set_000082",
+    "set_000084",
+    "set_000088",
+    "set_000090",
+    "set_000096",
+    "set_000106",
+    "set_000109",
+    "set_000110",
+    "set_000117",
+    "set_000118",
+    "set_000120",
+    "set_000121",
+    "set_000122",
+    "set_000130",
+    "set_000143",
+    "set_000150",
+    "set_000152",
+    "set_000161",
+    "set_000175",
+    "set_000178",
+    "set_000186",
+    "set_000193",
+    "set_000194",
+    "set_000197",
+    "set_000206",
+    "set_000207",
+    "set_000210",
+    "set_000215",
+    "set_000221",
+    "set_000223",
+    "set_000224",
+    "set_000227",
+    "set_000228",
+    "set_000230",
+    "set_000234",
+    "set_000235",
+    "set_000236",
+    "set_000237",
+    "set_000242",
+    "set_000243",
+    "set_000244",
+    "set_000247",
+    "set_000252",
+    "set_000253",
+    "set_000257",
+    "set_000268",
+    "set_000276",
+    "set_000278",
+    "set_000285",
+    "set_000286",
+    "set_000293",
+    "set_000296",
+    "set_000300",
+    "set_000306",
+    "set_000324",
+    "set_000334",
+    "set_000342",
+    "set_000343",
+    "set_000356",
+    "set_000362",
+    "set_000364",
+    "set_000366",
+    "set_000368",
+    "set_000369",
+    "set_000385",
+    "set_000387",
+    "set_000388",
+    "set_000395",
+    "set_000396",
+    "set_000402",
+    "set_000404",
+    "set_000415",
+    "set_000416",
+    "set_000419",
+    "set_000424",
+    "set_000428",
+    "set_000435",
+    "set_000439",
+    "set_000440",
+    "set_000441",
+    "set_000443",
+    "set_000455",
+    "set_000460",
+    "set_000461",
+    "set_000476",
+    "set_000486",
+    "set_000487",
+    "set_000505",
+    "set_000510",
+    "set_000512",
+    "set_000522",
+    "set_000539",
+    "set_000541",
+    "set_000544",
+    "set_000550",
+    "set_000554",
+    "set_000560",
+    "set_000562",
+    "set_000571",
+    "set_000605",
+    "set_000609",
+    "set_000610",
+    "set_000617",
+    "set_000618",
+    "set_000620",
+    "set_000622",
+    "set_000625",
+    "set_000626",
+    "set_000630",
+    "set_000631",
+    "set_000635",
+    "set_000636",
+    "set_000639",
+    "set_000643",
+    "set_000646",
+    "set_000647",
+    "set_000658",
+    "set_000660",
+    "set_000668",
+    "set_000683",
+    "set_000689",
+    "set_000697",
+    "set_000714",
+    "set_000716",
+    "set_000722",
+    "set_000724",
+    "set_000729",
+    "set_000730",
+    "set_000737",
+    "set_000738",
+    "set_000739",
+    "set_000752",
+    "set_000756",
+    "set_000758",
+    "set_000760",
+    "set_000762",
+    "set_000766",
+    "set_000767",
+    "set_000776",
+    "set_000778",
+    "set_000781",
+    "set_000785",
+    "set_000788",
+    "set_000791",
+    "set_000793",
+    "set_000797",
+    "set_000804",
+    "set_000805",
+    "set_000806",
+    "set_000808",
+    "set_000824",
+    "set_000828",
+    "set_000829",
+    "set_000832",
+    "set_000835",
+    "set_000842",
+    "set_000844",
+    "set_000857",
+    "set_000858",
+    "set_000866",
+    "set_000873",
+    "set_000881",
+    "set_000882",
+    "set_000884",
+    "set_000895",
+    "set_000900",
+    "set_000904",
+    "set_000908",
+    "set_000910",
+    "set_000912",
+    "set_000916",
+    "set_000918",
+    "set_000921",
+    "set_000922",
+    "set_000924",
+    "set_000929",
+    "set_000932",
+    "set_000939",
+    "set_000952",
+    "set_000953",
+    "set_000954",
+    "set_000962",
+    "set_000969",
+    "set_000975",
+    "set_000983",
+    "set_000984",
+    "set_000988",
+    "set_000991",
+    "set_000994",
+    "set_000995",
+    "set_000996"
+  ]
+}

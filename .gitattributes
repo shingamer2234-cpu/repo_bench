@@ -1,0 +1,8 @@
+# Historical source, plans and certificates are SHA-pinned byte snapshots.
+* -text -filter -ident
+
+# Frozen research bytes are verified by SHA-256, including original whitespace.
+experiments/hybrid_v1/frozen/** whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+experiments/hybrid_v1/archive/** whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+results/hybrid/** whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+experiments/hybrid_v1/build/** whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

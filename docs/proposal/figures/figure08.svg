@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="303.12pt" viewBox="0 0 720 303.12" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-20T19:18:26.461321</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 303.12 
+L 720 303.12 
+L 720 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 20.16 231.12 
+L 329.993431 224.088896 
+L 326.195572 56.731983 
+L 16.36214 63.763087 
+z
+" clip-path="url(#p6df82a9b31)" style="fill: #38bdf8; stroke: #075985"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 16.50614 63.72 
+L 326.195572 56.731983 
+L 326.346772 63.715983 
+z
+" clip-path="url(#p6df82a9b31)" style="fill: #ef4444; stroke: #dc2626; stroke-width: 1.15"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 173.52 112.32 
+Q 241.92 86.4 309.065418 60.95542 
+" clip-path="url(#p6df82a9b31)" style="fill: none; stroke: #dc2626; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 304.171348 60.457351 
+L 309.065418 60.95542 
+L 305.730521 64.571835 
+z
+" clip-path="url(#p6df82a9b31)" style="fill: #dc2626; stroke: #dc2626; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 388.8 231.12 
+L 698.7132 231.12 
+L 698.7132 63.72 
+L 388.8 63.72 
+z
+" clip-path="url(#p6df82a9b31)" style="fill: #38bdf8; stroke: #075985"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 211.68 255.6 
+L 437.76 255.6 
+L 437.76 290.88 
+L 211.68 290.88 
+z
+" clip-path="url(#p6df82a9b31)" style="fill: #0284c7; stroke: #075985; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 439.92 255.6 
+L 666 255.6 
+L 666 290.88 
+L 439.92 290.88 
+z
+" clip-path="url(#p6df82a9b31)" style="fill: #0284c7; stroke: #075985; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 668.16 255.6 
+L 704.88 255.6 
+L 704.88 290.88 
+L 668.16 290.88 
+z
+" clip-path="url(#p6df82a9b31)" style="fill: #f1f5f9; stroke: #35455f; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 10.08 63.72 
+L 336.96 63.72 
+" clip-path="url(#p6df82a9b31)" style="fill: none; stroke-dasharray: 4.07,1.76; stroke-dashoffset: 0; stroke: #10233f; stroke-width: 1.1"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 378.72 63.72 
+L 705.6 63.72 
+" clip-path="url(#p6df82a9b31)" style="fill: none; stroke-dasharray: 4.07,1.76; stroke-dashoffset: 0; stroke: #10233f; stroke-width: 1.1"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 20.88px; font-family: 'Arial'; text-anchor: start; fill: #075985" x="10.08" y="21.972487" transform="rotate(-0 10.08 21.972487)">a</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 17.28px; font-family: 'Arial'; text-anchor: start; fill: #10233f" x="36" y="21.0312" transform="rotate(-0 36 21.0312)">Cạnh nghiêng 1,3°</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 17.28px; font-family: 'Arial'; text-anchor: start; fill: #dc2626" x="42.48" y="124.01145" transform="rotate(-0 42.48 124.01145)">Vượt 62,62 mm</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 15.12px; font-family: 'Arial'; text-anchor: start; fill: #35455f" x="42.48" y="195.232613" transform="rotate(-0 42.48 195.232613)">2.776,29 mm theo chiều ngang</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 15.12px; font-family: 'Arial'; text-anchor: start; fill: #35455f" x="42.48" y="217.338806" transform="rotate(-0 42.48 217.338806)">63,00 mm theo chiều dọc</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 15.12px; font-family: 'Arial'; text-anchor: start; fill: #35455f" x="13.68" y="49.881206" transform="rotate(-0 13.68 49.881206)">Mép tấm</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 20.88px; font-family: 'Arial'; text-anchor: start; fill: #075985" x="378.72" y="21.972487" transform="rotate(-0 378.72 21.972487)">b</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 17.28px; font-family: 'Arial'; text-anchor: start; fill: #10233f" x="404.64" y="21.0312" transform="rotate(-0 404.64 21.0312)">Sau khi xoay −1,3°</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 18.72px; font-family: 'Arial'; text-anchor: middle; fill: #075985" x="537.12" y="132.337912" transform="rotate(-0 537.12 132.337912)">Vừa khổ 1.500 mm</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 16.56px; font-family: 'Arial'; text-anchor: middle; fill: #35455f" x="537.12" y="164.841019" transform="rotate(-0 537.12 164.841019)">Dài 2.777 mm</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 15.12px; font-family: 'Arial'; text-anchor: start; fill: #35455f" x="382.32" y="49.881206" transform="rotate(-0 382.32 49.881206)">Mép tấm</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 20.88px; font-family: 'Arial'; text-anchor: start; fill: #075985" x="8.64" y="279.012488" transform="rotate(-0 8.64 279.012488)">c</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 17.28px; font-family: 'Arial'; text-anchor: start; fill: #10233f" x="34.56" y="279.4887" transform="rotate(-0 34.56 279.4887)">Chiều dài đã dùng</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 15.84px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="324" y="277.706025" transform="rotate(-0 324 277.706025)">2.777</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 15.84px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="552.24" y="277.706025" transform="rotate(-0 552.24 277.706025)">2.777</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 14.4px; font-family: 'Arial'; text-anchor: middle; fill: #10233f" x="686.88" y="277.322625" transform="rotate(-0 686.88 277.322625)">dư</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6df82a9b31">
+   <rect x="0" y="0" width="720" height="303.12"/>
+  </clipPath>
+ </defs>
+</svg>

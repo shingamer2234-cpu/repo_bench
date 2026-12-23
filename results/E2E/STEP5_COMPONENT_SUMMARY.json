@@ -1,0 +1,60 @@
+{
+  "cases": 37,
+  "all_valid": true,
+  "methods": {
+    "global": {
+      "cases": 37,
+      "mm_removed": 536.4964676723484,
+      "max_wall": 37.094087677999994
+    },
+    "windows": {
+      "cases": 37,
+      "mm_removed": 996.1284072108601,
+      "max_wall": 37.99533217800001
+    }
+  },
+  "comparisons": {
+    "ALL": {
+      "cases": 37,
+      "mean_mm_per_second_delta": -1.2813462242680749,
+      "ci95": [
+        -4.672577319353044,
+        0.5196810843281334
+      ],
+      "WTL": [
+        26,
+        0,
+        11
+      ]
+    },
+    "BTC": {
+      "cases": 28,
+      "mean_mm_per_second_delta": 0.25544784664384634,
+      "ci95": [
+        0.11675653789743541,
+        0.4004276813330112
+      ],
+      "WTL": [
+        20,
+        0,
+        8
+      ]
+    },
+    "Vinh": {
+      "cases": 9,
+      "mean_mm_per_second_delta": -6.06248333377183,
+      "ci95": [
+        -19.86498213378079,
+        1.22040558701865
+      ],
+      "WTL": [
+        6,
+        0,
+        3
+      ]
+    }
+  },
+  "component_pass": false,
+  "full_pipeline_not_yet_validated": true,
+  "selected_window_cases": 33
+}

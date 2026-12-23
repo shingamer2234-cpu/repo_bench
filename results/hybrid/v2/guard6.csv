@@ -1,0 +1,7 @@
+﻿case_id,sha256,n,wall_s,status,checker_valid,margin_ok,valid,run
+lt_bien_nhieu_dinh_062,584e691a07f407bf192e50db4a42d74bc71d55e703f6231a10efc3597b8a82ae,58,107.0162,OK,True,True,True,50358617058
+lt_bien_nhieu_dinh_091,c1e26ee284e505ebbecbb10da39ce4c5124127fb906107f52e211691baf57a36,43,107.2859,OK,True,True,True,50358615200
+adv_strip_0890,7ffc5d71e92ae919d2d907b1843605568a5eaddfcf995c3eb3c2a64ee5893972,44,112.511,OK,True,True,True,50358615463
+lt_bien_nhieu_dinh_009,500ce2462985ff64f1420d2bdc7a156f62745551d1a37af8f7afefcc7360223c,41,109.8255,OK,True,True,True,50358628859
+lt_bien_nhieu_dinh_003,c96f6c82b702b5813ee6886a73dddb17aed765f7bcc80891614c85dc1aa782f8,46,110.6326,OK,True,True,True,50358616089
+lt_bien_nhieu_dinh_010,d8b210f1af95ac2c0f7fe849a407edfead2fcc9f3bdf57b937a9e9a0116c07ff,42,109.8844,OK,True,True,True,50358615458

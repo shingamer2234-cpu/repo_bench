@@ -1,0 +1,108 @@
+{
+  "epoch": "V4_VAL",
+  "results": {
+    "stack": {
+      "comparison": {
+        "cases": 49,
+        "candidate_kits": 1242,
+        "reference_kits": 1246,
+        "kit_delta": -4,
+        "worst_loss": 6,
+        "WTL": [
+          2,
+          46,
+          1
+        ],
+        "kit_delta_sum_CI95": [
+          -18.0,
+          4.0
+        ],
+        "candidate_total_WA": 104562061.07770334,
+        "reference_total_WA": 104635618.49924204,
+        "WA_delta": -73557.42153870873
+      },
+      "sources": {
+        "BTC": {
+          "cases": 29,
+          "candidate_kits": 552,
+          "reference_kits": 552,
+          "kit_delta": 0,
+          "worst_loss": 0,
+          "WTL": [
+            0,
+            29,
+            0
+          ],
+          "kit_delta_sum_CI95": [
+            0.0,
+            0.0
+          ],
+          "candidate_total_WA": 49173959.7683675,
+          "reference_total_WA": 49173959.7683675,
+          "WA_delta": 0.0
+        },
+        "Vinh": {
+          "cases": 20,
+          "candidate_kits": 690,
+          "reference_kits": 694,
+          "kit_delta": -4,
+          "worst_loss": 6,
+          "WTL": [
+            2,
+            17,
+            1
+          ],
+          "kit_delta_sum_CI95": [
+            -17.0,
+            4.0
+          ],
+          "candidate_total_WA": 55388101.30933584,
+          "reference_total_WA": 55461658.730874546,
+          "WA_delta": -73557.42153870873
+        }
+      },
+      "maxwall": 100.32455527500002,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": false,
+        "worst_within_AA_noise": false,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": false,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "lt_chenh_kich_thuoc_018",
+          "delta": -6,
+          "n": 18,
+          "control_n": 24,
+          "chosen": "block",
+          "candidate_counts": {
+            "block": 18,
+            "fallback": null,
+            "minimum": 1
+          },
+          "reason": "Maximum complete checked kits; block on tie; no optimization of WA at fixedn"
+        }
+      ],
+      "chosen": {
+        "block": 45,
+        "fallback": 4,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": null,
+      "engine_errors": 0
+    }
+  },
+  "third_use": false,
+  "bootstrap_cases": 10000,
+  "noise_gate": {
+    "total_threshold": 8.32666399786453,
+    "CI_sum_lower_floor": -8.32666399786453,
+    "worst_loss_limit": 2
+  },
+  "passed": false
+}

@@ -1,0 +1,25 @@
+{
+  "pairs": 5,
+  "equal_kit_pairs": 3,
+  "all_valid": true,
+  "all_margin": true,
+  "min_margin": 1.0199847009085659,
+  "all_process_OK": true,
+  "old_corpus_cases": 12,
+  "checker_equivalence": true,
+  "checker_local_tests": 86,
+  "strict_gate_passed": false,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "solver_threads": 3,
+  "algorithm_edits": false,
+  "locked_opened": false,
+  "dry_workflows_passed": 4,
+  "dry_shards": 5,
+  "dry_native_solves": 0,
+  "total_native_solves": 10,
+  "preflight_native_solves": 0,
+  "not_ready_to_merge": true
+}

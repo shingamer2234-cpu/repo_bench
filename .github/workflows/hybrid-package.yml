@@ -1,0 +1,33 @@
+name: HYBRID package validation
+on:
+  push:
+    branches: [codex/publish-hybrid-history]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify frozen bytes and saved results
+        run: |
+          python experiments/hybrid_v1/run.py --verify-only
+          python results/hybrid/verify.py
+      - name: Prepare measured native runtime
+        run: |
+          python -m pip install -r requirements.lock.txt threadpoolctl==3.6.0
+          python experiments/hybrid_v1/run.py --prepare-runtime
+      - name: Check native libraries and executable without running a benchmark
+        env:
+          PYTHONPATH: experiments/hybrid_v1/.runtime
+        run: |
+          python -c "import spyrrow, numpy, scipy, shapely, threadpoolctl, ctypes; assert hasattr(spyrrow, 'set_tuning'); ctypes.CDLL('experiments/hybrid_v1/frozen/solver/parity_i1/libfast.so'); print('Native runtime loaded')"
+          chmod +x experiments/hybrid_v1/frozen/solver/parity_i1/bin/sparrow_i1
+          timeout 10 experiments/hybrid_v1/frozen/solver/parity_i1/bin/sparrow_i1 --help

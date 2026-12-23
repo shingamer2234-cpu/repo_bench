@@ -1,0 +1,57 @@
+{
+  "cases": 33,
+  "candidate_kits": 684,
+  "maxwall": 99.472327933,
+  "valid": 33,
+  "margin_ok": 33,
+  "comparisons": {
+    "same_host_minh": {
+      "cases": 33,
+      "candidate_kits": 684,
+      "reference_kits": 700,
+      "kit_delta": -16,
+      "worst_kit_delta": -2,
+      "WTL": [
+        0,
+        18,
+        15
+      ],
+      "total_WA_delta": 5265726.478073001,
+      "mean_WA_delta": 159567.4690325152,
+      "mean_WA_ci95": [
+        95769.99587750343,
+        227434.80406239306
+      ]
+    },
+    "cached_minh": {
+      "cases": 33,
+      "candidate_kits": 684,
+      "reference_kits": 700,
+      "kit_delta": -16,
+      "worst_kit_delta": -2,
+      "WTL": [
+        0,
+        19,
+        14
+      ],
+      "total_WA_delta": 5298972.797160001,
+      "mean_WA_delta": 160574.93324727274,
+      "mean_WA_ci95": [
+        92541.80538754853,
+        233374.51630737275
+      ]
+    }
+  },
+  "second_use": true,
+  "default_rerun": false,
+  "locked_used": false,
+  "default_changed": false,
+  "gates": {
+    "valid_margin": true,
+    "maxwall110": true,
+    "blackbox_valid": true,
+    "ge_samehost_minh": false,
+    "ge_cached_minh": false
+  },
+  "passed": false
+}

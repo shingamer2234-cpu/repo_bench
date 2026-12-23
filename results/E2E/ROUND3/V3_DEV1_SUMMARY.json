@@ -1,0 +1,117 @@
+{
+  "phase": "V3_DEV1",
+  "default_comparison": {
+    "cases": 40,
+    "candidate_kits": 984,
+    "reference_kits": 950,
+    "kit_delta": 34,
+    "worst_kit_delta": -1,
+    "WTL": [
+      11,
+      26,
+      3
+    ],
+    "total_WA_delta": -6241835.730723914,
+    "mean_WA_delta": -156045.89326809783,
+    "mean_WA_ci95": [
+      -298695.130223228,
+      -40130.76260671807
+    ]
+  },
+  "control_comparison": {
+    "cases": 40,
+    "candidate_kits": 984,
+    "reference_kits": 992,
+    "kit_delta": -8,
+    "worst_kit_delta": -5,
+    "WTL": [
+      2,
+      31,
+      7
+    ],
+    "total_WA_delta": 2101273.6320784735,
+    "mean_WA_delta": 52531.84080196184,
+    "mean_WA_ci95": [
+      -1686.5792524375022,
+      114140.92978405388
+    ]
+  },
+  "BTC_comparison": {
+    "cases": 28,
+    "candidate_kits": 531,
+    "reference_kits": 532,
+    "kit_delta": -1,
+    "worst_kit_delta": -1,
+    "WTL": [
+      1,
+      25,
+      2
+    ],
+    "total_WA_delta": 253151.27556350082,
+    "mean_WA_delta": 9041.116984410744,
+    "mean_WA_ci95": [
+      -29537.521996464282,
+      48131.53743571435
+    ]
+  },
+  "fallback_invoked_cases": 40,
+  "minimum_fallback_seconds": 38.92362010100001,
+  "maxwall": 93.71499667699999,
+  "gates": {
+    "valid_margin": true,
+    "maxwall110": true,
+    "fallback35": true,
+    "worstloss_vs_default_le1": true,
+    "total_ge_control": false,
+    "BTC_gt_control": false
+  },
+  "passed": false,
+  "losses": [
+    {
+      "case_id": "lt_rang_long_014",
+      "n": 22,
+      "default_n": 23,
+      "delta": -1,
+      "chosen": "block",
+      "candidate_counts": {
+        "block": 22,
+        "fallback": 22
+      },
+      "selection_reason": "max_checked_kit_count;block_on_tie",
+      "fallback_seconds": 38.98981560499999,
+      "abort_stage": "block[3]/k=3"
+    },
+    {
+      "case_id": "set_000836",
+      "n": 30,
+      "default_n": 31,
+      "delta": -1,
+      "chosen": "block",
+      "candidate_counts": {
+        "block": 30,
+        "fallback": 30
+      },
+      "selection_reason": "max_checked_kit_count;block_on_tie",
+      "fallback_seconds": 38.98024742800004,
+      "abort_stage": "block[3]/k=3"
+    },
+    {
+      "case_id": "set_000753",
+      "n": 22,
+      "default_n": 23,
+      "delta": -1,
+      "chosen": "block",
+      "candidate_counts": {
+        "block": 22,
+        "fallback": 22
+      },
+      "selection_reason": "max_checked_kit_count;block_on_tie",
+      "fallback_seconds": 38.98032389399998,
+      "abort_stage": "block[3]/k=3"
+    }
+  ],
+  "watchdog_functionally_eligible": true,
+  "no_VAL_or_large_by_latest_user_instruction": true,
+  "locked_used": false,
+  "default_changed": false
+}

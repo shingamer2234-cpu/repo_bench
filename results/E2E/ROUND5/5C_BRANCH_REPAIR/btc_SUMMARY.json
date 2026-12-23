@@ -1,0 +1,710 @@
+{
+  "cohort": "btc",
+  "cases": 790,
+  "gates": {
+    "valid_margin": true,
+    "wall110": true,
+    "valid_reference": true,
+    "total_nondecrease": false,
+    "worstloss_le2": true
+  },
+  "maxwall": 96.40129007700003,
+  "own_kits": 14669,
+  "CI_report_only": true,
+  "unconditional_win_claim": false,
+  "comparison": {
+    "cases": 790,
+    "candidate_kits": 14669,
+    "reference_kits": 14742,
+    "kit_delta": -73,
+    "worst_loss": 1,
+    "WTL": [
+      30,
+      652,
+      108
+    ],
+    "kit_delta_sum_CI95": [
+      -97.0,
+      -49.0
+    ],
+    "candidate_total_WA": 1387264540.9014745,
+    "reference_total_WA": 1360575396.7402716,
+    "WA_delta": 26689144.161203
+  },
+  "WA_delta_sum_CI95": [
+    16020152.117335087,
+    36845017.912770845
+  ],
+  "sources": {
+    "BTC": {
+      "cases": 790,
+      "candidate_kits": 14669,
+      "reference_kits": 14742,
+      "kit_delta": -73,
+      "worst_loss": 1,
+      "WTL": [
+        30,
+        652,
+        108
+      ],
+      "kit_delta_sum_CI95": [
+        -97.0,
+        -49.0
+      ],
+      "candidate_total_WA": 1387264540.9014745,
+      "reference_total_WA": 1360575396.7402716,
+      "WA_delta": 26689144.161203
+    }
+  },
+  "losses": [
+    {
+      "case_id": "set_000003",
+      "control_n": 17,
+      "n": 16,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000014",
+      "control_n": 21,
+      "n": 20,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000036",
+      "control_n": 24,
+      "n": 23,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000058",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000070",
+      "control_n": 35,
+      "n": 34,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000077",
+      "control_n": 14,
+      "n": 13,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000078",
+      "control_n": 26,
+      "n": 25,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000093",
+      "control_n": 10,
+      "n": 9,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000101",
+      "control_n": 30,
+      "n": 29,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000104",
+      "control_n": 31,
+      "n": 30,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000124",
+      "control_n": 29,
+      "n": 28,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000136",
+      "control_n": 29,
+      "n": 28,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000138",
+      "control_n": 23,
+      "n": 22,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000139",
+      "control_n": 14,
+      "n": 13,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000146",
+      "control_n": 29,
+      "n": 28,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000158",
+      "control_n": 29,
+      "n": 28,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000166",
+      "control_n": 30,
+      "n": 29,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000169",
+      "control_n": 36,
+      "n": 35,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000180",
+      "control_n": 17,
+      "n": 16,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000182",
+      "control_n": 20,
+      "n": 19,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000220",
+      "control_n": 10,
+      "n": 9,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000222",
+      "control_n": 10,
+      "n": 9,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000246",
+      "control_n": 20,
+      "n": 19,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000251",
+      "control_n": 26,
+      "n": 25,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000263",
+      "control_n": 23,
+      "n": 22,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000266",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000269",
+      "control_n": 23,
+      "n": 22,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000277",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000303",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000305",
+      "control_n": 20,
+      "n": 19,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000308",
+      "control_n": 34,
+      "n": 33,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000317",
+      "control_n": 31,
+      "n": 30,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000323",
+      "control_n": 15,
+      "n": 14,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000325",
+      "control_n": 20,
+      "n": 19,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000326",
+      "control_n": 35,
+      "n": 34,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000329",
+      "control_n": 36,
+      "n": 35,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000335",
+      "control_n": 33,
+      "n": 32,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000338",
+      "control_n": 24,
+      "n": 23,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000339",
+      "control_n": 25,
+      "n": 24,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000340",
+      "control_n": 17,
+      "n": 16,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000347",
+      "control_n": 37,
+      "n": 36,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000352",
+      "control_n": 37,
+      "n": 36,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000367",
+      "control_n": 9,
+      "n": 8,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000373",
+      "control_n": 34,
+      "n": 33,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000375",
+      "control_n": 26,
+      "n": 25,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000390",
+      "control_n": 15,
+      "n": 14,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000394",
+      "control_n": 28,
+      "n": 27,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000410",
+      "control_n": 15,
+      "n": 14,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000429",
+      "control_n": 27,
+      "n": 26,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000431",
+      "control_n": 27,
+      "n": 26,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000436",
+      "control_n": 15,
+      "n": 14,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000453",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000462",
+      "control_n": 20,
+      "n": 19,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000464",
+      "control_n": 21,
+      "n": 20,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000467",
+      "control_n": 17,
+      "n": 16,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000469",
+      "control_n": 11,
+      "n": 10,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000483",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000490",
+      "control_n": 31,
+      "n": 30,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000494",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000511",
+      "control_n": 29,
+      "n": 28,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000515",
+      "control_n": 10,
+      "n": 9,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000516",
+      "control_n": 17,
+      "n": 16,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000529",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000532",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000533",
+      "control_n": 31,
+      "n": 30,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000555",
+      "control_n": 19,
+      "n": 18,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000584",
+      "control_n": 28,
+      "n": 27,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000585",
+      "control_n": 11,
+      "n": 10,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000591",
+      "control_n": 20,
+      "n": 19,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000599",
+      "control_n": 16,
+      "n": 15,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000601",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000614",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000615",
+      "control_n": 10,
+      "n": 9,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000627",
+      "control_n": 33,
+      "n": 32,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000632",
+      "control_n": 36,
+      "n": 35,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000645",
+      "control_n": 26,
+      "n": 25,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000648",
+      "control_n": 21,
+      "n": 20,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000650",
+      "control_n": 16,
+      "n": 15,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000651",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000657",
+      "control_n": 13,
+      "n": 12,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000690",
+      "control_n": 14,
+      "n": 13,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000691",
+      "control_n": 19,
+      "n": 18,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000702",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000712",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000713",
+      "control_n": 19,
+      "n": 18,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000735",
+      "control_n": 16,
+      "n": 15,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000741",
+      "control_n": 13,
+      "n": 12,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000769",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000774",
+      "control_n": 24,
+      "n": 23,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000790",
+      "control_n": 15,
+      "n": 14,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000799",
+      "control_n": 35,
+      "n": 34,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000800",
+      "control_n": 14,
+      "n": 13,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000823",
+      "control_n": 33,
+      "n": 32,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000841",
+      "control_n": 34,
+      "n": 33,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000849",
+      "control_n": 16,
+      "n": 15,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000851",
+      "control_n": 17,
+      "n": 16,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000874",
+      "control_n": 28,
+      "n": 27,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000880",
+      "control_n": 27,
+      "n": 26,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000894",
+      "control_n": 12,
+      "n": 11,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000901",
+      "control_n": 12,
+      "n": 11,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000917",
+      "control_n": 32,
+      "n": 31,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000926",
+      "control_n": 33,
+      "n": 32,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000935",
+      "control_n": 12,
+      "n": 11,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000942",
+      "control_n": 21,
+      "n": 20,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000965",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000976",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000985",
+      "control_n": 28,
+      "n": 27,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000986",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    }
+  ],
+  "passed": false
+}

@@ -1,0 +1,89 @@
+--- a/parity_i1.py
++++ b/parity_i1.py
+@@ -1919,6 +1919,45 @@
+             t_c2_0 = time.perf_counter()
+             blocks = [blocks_by_k[k] for k in sorted(blocks_by_k)]
+ 
++            pj_log = log["pj"] = {"arm": 'E', "steps": {}, "strips": []}
++            pj_extra = []
++            pj_saved = {}
++            pj_t = time.perf_counter()
++            if blocks and best_n < ub:
++                import types
++                sys.modules["pj_host"] = types.SimpleNamespace(**globals())
++                for pj_name, pj_budget in [('edge', 4.0)]:
++                    pj_end = min(work_deadline - 20., time.perf_counter()+pj_budget)
++                    pj_d = pj_log["steps"][pj_name] = {}
++                    if pj_end < time.perf_counter()+.35:
++                        pj_d["skip"] = True
++                        continue
++                    try:
++                        mod = __import__("pj_"+pj_name)
++                        got = mod.improve(data, copy.deepcopy(pj_extra + blocks), pj_end, seed, pj_d)
++                        pj_d["returned"] = len(got)
++                        pj_d["validated"] = 0
++                        for cand in got[:8]:
++                            if time.perf_counter()>work_deadline-17.: break
++                            k = int(cand["k"])
++                            if k<=0 or k>ub: continue
++                            checked, why = _validate_and_wrap_block_reason(data,k,st.warm_doc(data,cand["items"],k))
++                            if checked:
++                                checked["_joint"] = pj_name=="joint"
++                                pj_extra.append(checked)
++                                pj_d["validated"] += 1
++                            else: pj_d["reject"] = why
++                    except Exception as err:
++                        pj_d["integration_error"] = repr(err)[:250]
++            pj_log["time"] = round(time.perf_counter()-pj_t,4)
++            pj_log["extra"] = len(pj_extra)
++            pj_v = []
++            if pj_extra:
++                try:
++                    pj_v = parity._prepare_block_variants(data,pj_extra)
++                except Exception as err:
++                    pj_log["profile_error"]=repr(err)[:200]
++
+             def _compose_c2(target_n: int | None, fallback_budget: float) -> tuple[list[dict[str, Any]] | None, float, int, str, dict[str, Any] | None]:
+                 if use_gap_b and diverse_pool_by_k:
+                     p, l_val, n_k, m_used, b_diag = gap_b.compose_with_diversity(
+@@ -1935,6 +1974,40 @@
+                 p, l_val, n_k, m_used = parity.compose_blocks_c2(
+                     data, blocks, variants, target_n=target_n, fallback_budget=fallback_budget, deadline=work_deadline
+                 )
++                if pj_v and target_n and time.perf_counter()<work_deadline-12.:
++                    key = (target_n, tuple(id(b) for b in blocks))
++                    if key not in pj_saved:
++                        orig = l_val
++                        event = {"target":target_n,"before":orig if math.isfinite(orig) else None}
++                        pj_log["strips"].append(event)
++                        try:
++                            all_b = blocks + pj_extra
++                            all_v = variants + pj_v
++                            options = []
++                            cutoff = min(work_deadline-10.,time.perf_counter()+1.6)
++                            for i,extra in enumerate(pj_extra):
++                                k = int(extra["k"])
++                                for copies in sorted(set([1,target_n//k]),reverse=True):
++                                    rem_k=target_n-copies*k
++                                    if copies==0 or rem_k<0 or time.perf_counter()>cutoff: continue
++                                    cnt=parity._knapsack_counts(data,all_b,rem_k) if rem_k else [0]*len(all_b)
++                                    if cnt is None: continue
++                                    cnt[len(blocks)+i]+=copies
++                                    seq=parity.optimize_order_and_orient(cnt,all_v)
++                                    pp,ll=parity.place_profile_sequence(data,seq,all_v)
++                                    if pp and ll<orig-1e-5: options.append((ll,pp,i))
++                            for ll,pp,i in sorted(options,key=lambda x:x[0])[:3]:
++                                if time.perf_counter()>cutoff+.25: break
++                                wide=dict(data,L=max(data["L"],math.ceil(ll+10)))
++                                ok,ver,_=parity.check_with_margin(wide,sb.to_output(wide,st.warm_doc(wide,pp,target_n)))
++                                if ok and ver.get("n")==target_n:
++                                    pj_saved[key]=(pp,ll,target_n,"pj")
++                                    event.update(after=ll,index=i)
++                                    break
++                        except Exception as err: event["error"]=repr(err)[:240]
++                        pj_saved.setdefault(key,None)
++                    if pj_saved[key] and pj_saved[key][1]<l_val:
++                        p,l_val,n_k,m_used=pj_saved[key]
+                 return p, l_val, n_k, m_used, None
+ 
+             def run_c2_and_adopt(tag: str) -> list[dict[str, Any]]:

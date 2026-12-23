@@ -1,0 +1,129 @@
+{
+  "epoch": "V5_5C_DEV1",
+  "component": "5C",
+  "cohort": "dev",
+  "results": {
+    "stack": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 995,
+        "reference_kits": 991,
+        "kit_delta": 4,
+        "worst_loss": 1,
+        "WTL": [
+          3,
+          34,
+          3
+        ],
+        "kit_delta_sum_CI95": [
+          -4.0,
+          16.0
+        ],
+        "candidate_total_WA": 76306717.47532414,
+        "reference_total_WA": 74147447.40392272,
+        "WA_delta": 2159270.071401405
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 532,
+          "reference_kits": 532,
+          "kit_delta": 0,
+          "worst_loss": 1,
+          "WTL": [
+            1,
+            26,
+            1
+          ],
+          "kit_delta_sum_CI95": [
+            -3.0,
+            3.0
+          ],
+          "candidate_total_WA": 46652282.5499165,
+          "reference_total_WA": 46451267.3818345,
+          "WA_delta": 201015.1680820007
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 463,
+          "reference_kits": 459,
+          "kit_delta": 4,
+          "worst_loss": 1,
+          "WTL": [
+            2,
+            8,
+            2
+          ],
+          "kit_delta_sum_CI95": [
+            -4.0,
+            16.0
+          ],
+          "candidate_total_WA": 29654434.925407637,
+          "reference_total_WA": 27696180.02208823,
+          "WA_delta": 1958254.9033194045
+        }
+      },
+      "maxwall": 107.588173375,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": true,
+        "worst_within_AA_noise": true,
+        "valid_margin": true,
+        "maxwall110": true,
+        "valid_control": true,
+        "BTC_improves": false,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [
+        {
+          "case_id": "lt_tron_khe_1mm_010",
+          "delta": -1,
+          "n": 1,
+          "control_n": 2,
+          "chosen": null,
+          "candidate_counts": null,
+          "reason": null
+        },
+        {
+          "case_id": "lt_dinh_thang_hang_026",
+          "delta": -1,
+          "n": 94,
+          "control_n": 95,
+          "chosen": null,
+          "candidate_counts": null,
+          "reason": null
+        },
+        {
+          "case_id": "set_000018",
+          "delta": -1,
+          "n": 15,
+          "control_n": 16,
+          "chosen": null,
+          "candidate_counts": null,
+          "reason": null
+        }
+      ],
+      "chosen": {
+        "block": 0,
+        "fallback": 0,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": null,
+      "engine_errors": 0
+    }
+  },
+  "noise_gate": {
+    "total_threshold": 8.32666399786453,
+    "CI_sum_lower_floor": -8.32666399786453,
+    "worst_loss_limit": 2
+  },
+  "passed": false,
+  "mechanism": {
+    "holes_added_kits": 0,
+    "holes_attempted_cases": 0,
+    "holes_error_cases": 0,
+    "holes_targets_accepted": 0,
+    "dense_engine_cases": 40
+  }
+}

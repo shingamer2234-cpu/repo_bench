@@ -1,0 +1,111 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49283676839",
+    "rows": 18,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_bien_nhieu_dinh_043",
+      "lt_chenh_kich_thuoc_018",
+      "lt_dinh_thang_hang_021",
+      "lt_luoi_tron_068",
+      "lt_rang_long_044",
+      "lt_rap_trai_phai_060",
+      "lt_rap_trai_phai_066",
+      "lt_tron_khe_1mm_016",
+      "set_000516"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "e47f603a7a84d8a0e45e50205a3b986006094d91c63afb60564b48fac4ec77fe"
+  },
+  {
+    "repository": "wibulord2k7/geo-sweeps",
+    "run_id": "49283703176",
+    "rows": 16,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_chenh_kich_thuoc_022",
+      "lt_luoi_tron_002",
+      "lt_nhieu_loai_034",
+      "set_000098",
+      "set_000140",
+      "set_000172",
+      "set_000294",
+      "set_000327"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "e47f603a7a84d8a0e45e50205a3b986006094d91c63afb60564b48fac4ec77fe"
+  },
+  {
+    "repository": "KenGieth/geo-sweeps",
+    "run_id": "49283716586",
+    "rows": 16,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_tron_khe_1mm_060",
+      "lt_xoay_cheo_070",
+      "set_000238",
+      "set_000363",
+      "set_000398",
+      "set_000615",
+      "set_000674",
+      "set_000719"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "e47f603a7a84d8a0e45e50205a3b986006094d91c63afb60564b48fac4ec77fe"
+  },
+  {
+    "repository": "thegayaic-cpu/geo-sweeps",
+    "run_id": "49283738808",
+    "rows": 16,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_rang_long_030",
+      "lt_xoay_cheo_039",
+      "set_000089",
+      "set_000198",
+      "set_000321",
+      "set_000493",
+      "set_000524",
+      "set_000549"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "e47f603a7a84d8a0e45e50205a3b986006094d91c63afb60564b48fac4ec77fe"
+  },
+  {
+    "repository": "lenamkhanh070820072-cloud/geo-sweeps",
+    "run_id": "49283759278",
+    "rows": 16,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_bien_nhieu_dinh_071",
+      "lt_dinh_thang_hang_001",
+      "lt_nhieu_loai_052",
+      "lt_tron_trong_rap_L_098",
+      "set_000065",
+      "set_000354",
+      "set_000705",
+      "set_000831"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "e47f603a7a84d8a0e45e50205a3b986006094d91c63afb60564b48fac4ec77fe"
+  },
+  {
+    "repository": "user07080403-lab/geo-sweeps",
+    "run_id": "49283777064",
+    "rows": 16,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_tron_trong_rap_L_092",
+      "set_000104",
+      "set_000277",
+      "set_000462",
+      "set_000638",
+      "set_000688",
+      "set_000749",
+      "set_000807"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "e47f603a7a84d8a0e45e50205a3b986006094d91c63afb60564b48fac4ec77fe"
+  }
+]

@@ -1,0 +1,76 @@
+name: Robustness bench (historical angle variants)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate one unlocked shard input and CLI without solving
+        type: boolean
+        default: false
+      part:
+        description: practice, btc or both
+        default: both
+permissions:
+  contents: read
+jobs:
+  practice:
+    if: inputs.part != 'btc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(inputs.dry_run && '[0]' || '[0,1,2,3,4]') }}
+        variant: ${{ fromJSON(inputs.dry_run && '[{"name":"r180","args":"--rot-step 180"}]' || '[{"name":"r180","args":"--rot-step 180"},{"name":"mrr180","args":"--rot-mode mrr180"},{"name":"mix","args":"--rot-mode mix"}]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -q -r requirements.lock.txt
+          chmod +x solver/PS_WARM/bin/rebuilt_irregular solver/PS_WARM/bin/warm_runner
+      - name: Run one dry shard or historical plan
+        run: |
+          python -u bench/gha_bench.py --data bench/data/practice --shard ${{ matrix.shard }} --shards 5 --plan PLAN_PRACTICE.json --variant ${{ matrix.variant.name }} --solver-args="${{ matrix.variant.args }}" --work bench/work/practice --out rows.jsonl ${{ inputs.dry_run && '--dry-run' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practice-${{ matrix.shard }}-${{ matrix.variant.name }}
+          path: rows.jsonl
+          if-no-files-found: warn
+  btc:
+    if: inputs.part != 'practice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(inputs.dry_run && '[0]' || '[0,1,2,3,4]') }}
+        variant: ${{ fromJSON(inputs.dry_run && '[{"name":"mrr180","args":"--rot-mode mrr180"}]' || '[{"name":"mrr180","args":"--rot-mode mrr180"},{"name":"mix","args":"--rot-mode mix"}]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: ${{ !inputs.dry_run }}
+        with:
+          repository: miqua2308/ITHackathon
+          ref: 74dc598ba24ae50e4b483cc6d452a932927db66c
+          path: dataset
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -q -r requirements.lock.txt
+          chmod +x solver/PS_WARM/bin/rebuilt_irregular solver/PS_WARM/bin/warm_runner
+      - name: Run one dry shard or historical plan
+        run: |
+          python -u bench/gha_bench.py --data ${{ inputs.dry_run && 'bench/data/btc' || 'dataset/train' }} --shard ${{ matrix.shard }} --shards 5 --variant ${{ matrix.variant.name }} --solver-args="${{ matrix.variant.args }}" --per-stratum 10 --work bench/work/btc --out rows.jsonl ${{ inputs.dry_run && '--dry-run' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-${{ matrix.shard }}-${{ matrix.variant.name }}
+          path: rows.jsonl
+          if-no-files-found: warn

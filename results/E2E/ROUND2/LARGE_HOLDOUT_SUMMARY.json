@@ -1,0 +1,77 @@
+{
+  "cases": 100,
+  "candidate_kits": 1861,
+  "maxwall": 99.40170105800001,
+  "valid": 100,
+  "margin_ok": 100,
+  "comparisons": {
+    "cached_default": {
+      "cases": 100,
+      "candidate_kits": 1861,
+      "reference_kits": 1850,
+      "kit_delta": 11,
+      "worst_kit_delta": -1,
+      "WTL": [
+        19,
+        73,
+        8
+      ],
+      "total_WA_delta": -3778683.515385499,
+      "mean_WA_delta": -37786.83515385499,
+      "mean_WA_ci95": [
+        -77541.82671021322,
+        148.31575709037205
+      ]
+    },
+    "exclude_DEV_VAL": {
+      "cases": 91,
+      "candidate_kits": 1667,
+      "reference_kits": 1656,
+      "kit_delta": 11,
+      "worst_kit_delta": -1,
+      "WTL": [
+        16,
+        70,
+        5
+      ],
+      "total_WA_delta": -3749429.8370544985,
+      "mean_WA_delta": -41202.52568191756,
+      "mean_WA_ci95": [
+        -81051.24805380603,
+        -2687.095435527364
+      ]
+    }
+  },
+  "second_use": true,
+  "default_rerun": false,
+  "locked_used": false,
+  "default_changed": false,
+  "overlap": {
+    "dev_overlap": [
+      "set_000056",
+      "set_000204",
+      "set_000673",
+      "set_000753",
+      "set_000871"
+    ],
+    "val_overlap": [
+      "set_000198",
+      "set_000674",
+      "set_000749",
+      "set_000831"
+    ],
+    "report_counts": [
+      100,
+      95,
+      91
+    ],
+    "not_claimed_wholly_unseen": true
+  },
+  "gates": {
+    "valid_margin": true,
+    "maxwall110": true,
+    "WA_ci_negative": false,
+    "worst_loss_le1": true
+  },
+  "passed": false
+}

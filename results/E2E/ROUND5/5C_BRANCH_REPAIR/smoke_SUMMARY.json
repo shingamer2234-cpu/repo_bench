@@ -1,0 +1,14 @@
+{
+  "cohort": "smoke",
+  "cases": 1,
+  "gates": {
+    "valid_margin": true,
+    "wall110": true,
+    "n_ge90": true
+  },
+  "maxwall": 95.78288269000001,
+  "own_kits": 92,
+  "CI_report_only": true,
+  "unconditional_win_claim": false,
+  "passed": true
+}

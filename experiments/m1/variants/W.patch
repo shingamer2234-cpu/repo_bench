@@ -1,0 +1,30 @@
+--- a/parity_i1.py
++++ b/parity_i1.py
+@@ -2165,25 +2165,8 @@
+                             reached_ub = True
+                             log["reached_ub"] = True
+                     elif can_c3 and rem >= C3_MIN_RUN_S:
+-                        # Threshold 0.01 via CLI. Replace only the normal first C3 attempt with frozen M.
+-                        next_branch = "multi"
+-                        target = best_n + 1
+-                        trial = dict(target=target, before=best_n, adopted=False, activated=False,
+-                                     reason="missing_target", threshold=early_exit_excess)
+-                        log["m790"] = trial
+-                        if p_n1 and n_n1 == target and math.isfinite(len_n1):
+-                            import multi
+-                            trial.update(activated=True, reason="no_feasible_start")
+-                            c3_ran = True
+-                            moved, diag = multi.optimize(data, p_n1, target, work_deadline - 1.5,
+-                                                        seed + 500, sb.core.shape_polygon)
+-                            trial["diag"] = diag
+-                            if moved and time.perf_counter() < hard_deadline:
+-                                cand = sb.to_output(data, st.warm_doc(data, moved, target))
+-                                trial["adopted"] = update_incumbent(cand, "multi")
+-                                trial["reason"] = "adopted" if trial["adopted"] else "rejected"
+-                            trial["after"] = best_n
+-                        c3_events.append(dict(target=target, ran=c3_ran, mode="multi", valid=trial["adopted"]))
++                        next_branch = "c3"
++                        _run_c3_loop(n1_ov, max_ex=C3_MAX_EXCESS)
+                 except Exception as exc:  # noqa: BLE001
+                     c3_events.append({"target": best_n + 1, "ran": False, "error": f"{type(exc).__name__}: {exc}"})
+ 

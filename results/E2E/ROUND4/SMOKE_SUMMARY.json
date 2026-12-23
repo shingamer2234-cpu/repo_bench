@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true
+  },
+  "all_passed": true,
+  "failed": [],
+  "limitations": [
+    "Nehalem CPU emulation applies to repository native subprocesses; host Python geometry is not emulated.",
+    "Atomic persistence uses a deliberately sleeping launcher killed at115s; solver budget20s."
+  ],
+  "native_ISA_verified": true,
+  "native_ISA_details": {
+    "cpu_model": "Nehalem",
+    "AVX": false,
+    "AVX2": false,
+    "method": "qemu-user native subprocess emulation",
+    "host_python_emulated": false,
+    "cpuid": {
+      "AVX": 0,
+      "AVX2": 0
+    },
+    "wrapped_binaries": [
+      "budget31v2/native/sparrow_deadline",
+      "e2e26/native/sparrow_simd",
+      "e2e26/tuned-native/sparrow_tuned_plain",
+      "e2e26/tuned-native/sparrow_tuned_simd",
+      "lib/m_rot/bin/sparrow_target",
+      "lib/m_warm/bin/rebuilt_irregular"
+    ],
+    "startup_probes": [
+      {
+        "binary": "budget31v2/native/sparrow_deadline",
+        "returncode": 0,
+        "help_stdout_sha256": "8611247930699d96a00ce92b377d12725c504281f545bb18a56f1480f66d5bd5"
+      }
+    ],
+    "qemu_version": "qemu-x86_64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+    "native_packing_checks": {
+      "packingsolver": {
+        "valid": true,
+        "n": 1,
+        "margin_ok": true,
+        "passed": true
+      },
+      "sparrow": {
+        "valid": true,
+        "n": 1,
+        "margin_ok": true,
+        "passed": true
+      }
+    },
+    "same_input_execution_seconds": 10.052203176999996,
+    "invocation_starts": 3,
+    "pipeline_native_invocations": 2,
+    "no_illegal_instruction": true,
+    "passed": true
+  }
+}

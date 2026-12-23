@@ -1,0 +1,35 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49273099252",
+    "rows": 2,
+    "independently_rejudged": true,
+    "case_ids": [
+      "lt_dinh_thang_hang_021"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "3bd8eeeb277699cb8df65e785c72ecf16a56f1079f4a203616668917e1d1512a"
+  },
+  {
+    "repository": "wibulord2k7/geo-sweeps",
+    "run_id": "49273128481",
+    "rows": 2,
+    "independently_rejudged": true,
+    "case_ids": [
+      "set_000104"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "3bd8eeeb277699cb8df65e785c72ecf16a56f1079f4a203616668917e1d1512a"
+  },
+  {
+    "repository": "KenGieth/geo-sweeps",
+    "run_id": "49273141060",
+    "rows": 2,
+    "independently_rejudged": true,
+    "case_ids": [
+      "set_000615"
+    ],
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "3bd8eeeb277699cb8df65e785c72ecf16a56f1079f4a203616668917e1d1512a"
+  }
+]

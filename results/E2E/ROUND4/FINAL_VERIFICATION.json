@@ -1,0 +1,23 @@
+{
+  "quality_rows": 378,
+  "independent_quality_receipts": 12,
+  "quality_DEV_pass": false,
+  "quality_VAL_pass": false,
+  "quality_large_runs": 0,
+  "synthetic_cases": 8,
+  "native_ISA_supplement": 1,
+  "original_fixture_failure_solver_executions": 0,
+  "all_owned_workflows_terminal": true,
+  "default_unchanged": true,
+  "checker_unchanged": true,
+  "locked_used": false,
+  "native_ISA_pass": true,
+  "smoke_all_pass": true,
+  "private_repo": {
+    "defaultBranchRef": {
+      "name": "main"
+    },
+    "isPrivate": true,
+    "url": "https://github.com/lenamkhanhh/ITHackPackingSolver"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "cases": 790,
+  "candidate_kits": 14737,
+  "maxwall": 101.83984857799999,
+  "valid": 790,
+  "margin_ok": 790,
+  "comparisons": {
+    "cached_default": {
+      "cases": 790,
+      "candidate_kits": 14737,
+      "reference_kits": 14627,
+      "kit_delta": 110,
+      "worst_kit_delta": -5,
+      "WTL": [
+        162,
+        583,
+        45
+      ],
+      "total_WA_delta": -40261659.4497645,
+      "mean_WA_delta": -50964.125885777845,
+      "mean_WA_ci95": [
+        -65763.44145385393,
+        -35677.999406635005
+      ]
+    }
+  },
+  "second_use": true,
+  "default_rerun": false,
+  "locked_used": false,
+  "default_changed": false,
+  "gates": {
+    "valid_margin": true,
+    "maxwall110": true,
+    "kits_gt_olddefault790": true
+  },
+  "passed": true
+}

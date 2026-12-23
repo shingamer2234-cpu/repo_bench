@@ -1,0 +1,27 @@
+{
+  "name": "HYBRID V1 original, 300s timing adaptation",
+  "cases": 1000,
+  "seed": 42,
+  "cpus": 3,
+  "budget_s": 300,
+  "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "changed_files": {
+    "compare.py": {
+      "original": "adcbdaedc262c508b6901e8742e5eeb9cab1876f7e62a14d4306edf4cc11210d",
+      "budget300": "70f162b7dacb068652c9104b790339e8eaeefa6a9f88d71c2e0e77d5ee857148"
+    },
+    "solver/parity_i1/parity_i1.py": {
+      "original": "06a06d41ace10123b06d8658ddf8f11b6ca670355aa76ed53ff33765a7394b9c",
+      "budget300": "198c09178e036b3b39f08c3a287820773a459159422e411cc8f65b18c1a3e0df"
+    }
+  },
+  "deadlines": [
+    267.5,
+    267.5,
+    257.5,
+    150.0
+  ],
+  "algorithm_and_geometry_unchanged": true,
+  "time_guard_patch": false,
+  "baseline_rows": "results/hybrid/full5010/rows.jsonl"
+}

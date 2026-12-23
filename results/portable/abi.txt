@@ -1,0 +1,46 @@
+67025bde09db35f4be84a6823d105ee9b0cc61cf535ab230a814fa8fda8d840c  pkg_main/solver/parity_i1/bin/sparrow_i1
+pkg_main/solver/parity_i1/bin/sparrow_i1: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=5c8737fcea82584804a21324209a184ebf444991, not stripped
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.34
+98a30deb3fde63738f89ac77cb487b10a21f659f995416d711b398107a205286  pkg_main/solver/PS_WARM/bin/rebuilt_irregular
+pkg_main/solver/PS_WARM/bin/rebuilt_irregular: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=b513f54ff2a20a8260702328805668110a9d5a9f, for GNU/Linux 3.2.0, not stripped
+ 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+GLIBC_2.38
+GLIBCXX_3.4.32
+CXXABI_1.3.13
+726dd8c107e929d626ea502a280c108468b7a3d744b87826db3ece4839b1038d  pkg_main/solver/PS_WARM/bin/warm_runner
+pkg_main/solver/PS_WARM/bin/warm_runner: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=79603e4217555f832d94801c403cad0600e1e67b, for GNU/Linux 3.2.0, not stripped
+ 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+GLIBC_2.38
+GLIBCXX_3.4.32
+CXXABI_1.3.13
+f7cfebb1668366abbaf4b2650261445e07d7ca65adefe37a899375e9101688d7  pkg_portable/solver/parity_i1/bin/sparrow_i1
+pkg_portable/solver/parity_i1/bin/sparrow_i1: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=74385accf6cff411e7e68ac56e0f6b417aded96c, not stripped
+f92b744b7a6ca4dd0574fc410ff025d911ba0e7c68003b36205709f34b33e0f4  pkg_portable/solver/PS_WARM/bin/rebuilt_irregular
+pkg_portable/solver/PS_WARM/bin/rebuilt_irregular: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=cc2d9d2644cc2c590287696bc937123200cda0cf, for GNU/Linux 3.2.0, not stripped
+ 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+GLIBC_2.25
+cbdde1da43b46bec5591a72a09fda885ae1695722fe63c19190b5367861b8f5c  pkg_portable/solver/PS_WARM/bin/warm_runner
+pkg_portable/solver/PS_WARM/bin/warm_runner: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=5a3ed7594ec039459ac06d9463bf11c25c7d1f85, for GNU/Linux 3.2.0, not stripped
+ 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+GLIBC_2.25

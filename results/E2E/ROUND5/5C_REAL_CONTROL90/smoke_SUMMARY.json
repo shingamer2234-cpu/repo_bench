@@ -1,0 +1,44 @@
+{
+  "cohort": "smoke",
+  "cases": 3,
+  "gates": {
+    "valid_margin": true,
+    "wall110": true,
+    "n_ge90": true,
+    "actual_control90_present": true,
+    "actual_control90_valid": true,
+    "actual_control90_preserved": true,
+    "exact_control_output_when_equal": true,
+    "original_control90_budget": true
+  },
+  "maxwall": 101.94243051100001,
+  "own_kits": 131,
+  "CI_report_only": true,
+  "unconditional_win_claim": false,
+  "passed": true,
+  "internal_control90_total": 131,
+  "optional_gain_over_internal_control90": 0,
+  "internal_control90_losses": [],
+  "comparison": {
+    "cases": 3,
+    "candidate_kits": 131,
+    "reference_kits": 131,
+    "kit_delta": 0,
+    "worst_loss": 0,
+    "WTL": [
+      0,
+      3,
+      0
+    ],
+    "kit_delta_sum_CI95": [
+      0.0,
+      0.0
+    ],
+    "candidate_total_WA": 3605505.3478730004,
+    "reference_total_WA": 3605505.3478730004,
+    "WA_delta": 0.0
+  },
+  "internal_control90_cases": 3,
+  "own_kits_on_internal_control_cases": 131,
+  "internal_control_comparison_scope": "Only cases with an archived real internal control90 output; missing control outputs are failures, not zero-kit controls."
+}

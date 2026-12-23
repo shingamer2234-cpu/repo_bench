@@ -1,0 +1,182 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "rows": 26,
+    "independently_rejudged": true,
+    "plan_sha256": "047b40396736e63584b31fe7a8bb9b47b03614ad1dbfd71e020660139d476864",
+    "sources_sha256": "3f16c3134276780458742cb7d33c4e2b7af6e158d9832fcd78051049385e4a97",
+    "data_only_regrade_run": 49106832424,
+    "source_solver_run": 49106135365,
+    "numeric_reproduction": {
+      "differences": [],
+      "solver_rerun": false,
+      "checker_unchanged": true,
+      "absolute_reproduction_tolerance": 1e-08,
+      "relative_reproduction_tolerance": 1e-12
+    }
+  },
+  {
+    "repository": "wibulord2k7/geo-sweeps",
+    "rows": 24,
+    "independently_rejudged": true,
+    "plan_sha256": "047b40396736e63584b31fe7a8bb9b47b03614ad1dbfd71e020660139d476864",
+    "sources_sha256": "3f16c3134276780458742cb7d33c4e2b7af6e158d9832fcd78051049385e4a97",
+    "data_only_regrade_run": 49106842870,
+    "source_solver_run": 49106145727,
+    "numeric_reproduction": {
+      "differences": [
+        {
+          "case_id": "set_000624",
+          "method": "global",
+          "differences": {
+            "margin": {
+              "recorded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0208673823646102,
+                "nearby_minimum_observed_mm": 1.0208673823646102,
+                "nearby_pairs": 950,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              },
+              "regraded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0208673823646,
+                "nearby_minimum_observed_mm": 1.0208673823646,
+                "nearby_pairs": 950,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              }
+            }
+          }
+        }
+      ],
+      "solver_rerun": false,
+      "checker_unchanged": true,
+      "absolute_reproduction_tolerance": 1e-08,
+      "relative_reproduction_tolerance": 1e-12
+    }
+  },
+  {
+    "repository": "KenGieth/geo-sweeps",
+    "rows": 24,
+    "independently_rejudged": true,
+    "plan_sha256": "047b40396736e63584b31fe7a8bb9b47b03614ad1dbfd71e020660139d476864",
+    "sources_sha256": "3f16c3134276780458742cb7d33c4e2b7af6e158d9832fcd78051049385e4a97",
+    "data_only_regrade_run": 49106851410,
+    "source_solver_run": 49106155006,
+    "numeric_reproduction": {
+      "differences": [
+        {
+          "case_id": "set_000454",
+          "method": "global",
+          "differences": {
+            "margin": {
+              "recorded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.020755871702452,
+                "nearby_minimum_observed_mm": 1.020755871702452,
+                "nearby_pairs": 662,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              },
+              "regraded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0207558717015488,
+                "nearby_minimum_observed_mm": 1.0207558717015488,
+                "nearby_pairs": 662,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              }
+            }
+          }
+        },
+        {
+          "case_id": "set_000753",
+          "method": "windows",
+          "differences": {
+            "margin": {
+              "recorded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0253292074747113,
+                "nearby_minimum_observed_mm": 1.0253292074747113,
+                "nearby_pairs": 827,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              },
+              "regraded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0253292074747096,
+                "nearby_minimum_observed_mm": 1.0253292074747096,
+                "nearby_pairs": 827,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              }
+            }
+          }
+        },
+        {
+          "case_id": "set_000753",
+          "method": "global",
+          "differences": {
+            "margin": {
+              "recorded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0250566228336864,
+                "nearby_minimum_observed_mm": 1.0250566228336864,
+                "nearby_pairs": 821,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              },
+              "regraded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0250566228327829,
+                "nearby_minimum_observed_mm": 1.0250566228327829,
+                "nearby_pairs": 821,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              }
+            }
+          }
+        },
+        {
+          "case_id": "set_000907",
+          "method": "global",
+          "differences": {
+            "margin": {
+              "recorded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.021175151519397,
+                "nearby_minimum_observed_mm": 1.021175151519397,
+                "nearby_pairs": 957,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              },
+              "regraded": {
+                "checker_valid": true,
+                "margin_ok": true,
+                "minimum_gap_lower_bound_mm": 1.0211751515194611,
+                "nearby_minimum_observed_mm": 1.0211751515194611,
+                "nearby_pairs": 957,
+                "search_radius_mm": 1.05,
+                "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+              }
+            }
+          }
+        }
+      ],
+      "solver_rerun": false,
+      "checker_unchanged": true,
+      "absolute_reproduction_tolerance": 1e-08,
+      "relative_reproduction_tolerance": 1e-12
+    }
+  }
+]

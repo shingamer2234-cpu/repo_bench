@@ -1,0 +1,11 @@
+--- a/parity_i1.py
++++ b/parity_i1.py
+@@ -2165,7 +2165,7 @@
+                             reached_ub = True
+                             log["reached_ub"] = True
+                     elif can_c3 and rem >= C3_MIN_RUN_S:
+-                        # Threshold 0.01 via CLI. Replace only the normal first C3 attempt with frozen M.
++                        # Threshold 0.02 via CLI. Replace only the normal first C3 attempt with frozen M.
+                         next_branch = "multi"
+                         target = best_n + 1
+                         trial = dict(target=target, before=best_n, adopted=False, activated=False,

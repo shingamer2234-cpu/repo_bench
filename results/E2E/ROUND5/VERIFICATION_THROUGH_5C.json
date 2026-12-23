@@ -1,0 +1,30 @@
+{
+  "quality_rows": 240,
+  "independent_receipts": 4,
+  "valid_margin_rows": 240,
+  "same_host_pairs": 120,
+  "completed_quality_workflows": 4,
+  "single_seed": 42,
+  "CPU_count": 3,
+  "hard_budget_seconds": 120,
+  "first5B_wall_gate_failed": true,
+  "repaired5B_maxwall": 106.91847480100002,
+  "C_maxwall": 107.588173375,
+  "VAL_evaluations": 0,
+  "new_reference_evaluations": 0,
+  "new_BTC790_evaluations": 0,
+  "test_locked_used": false,
+  "production_default_unchanged": true,
+  "checker_unchanged": true,
+  "target10_5_reached": false,
+  "repository": {
+    "defaultBranchRef": {
+      "name": "main"
+    },
+    "isPrivate": true,
+    "url": "https://github.com/lenamkhanhh/ITHackPackingSolver"
+  },
+  "verified_at": "2026-12-14T06:25:12.416365+00:00",
+  "unique_quality_cases": 40,
+  "DEV_epochs": 3
+}

@@ -1,0 +1,62 @@
+{
+  "rows": 98,
+  "cases": 49,
+  "methods": {
+    "control90": {
+      "kits": 1237,
+      "WA": 112988248.8360204,
+      "accepted": 49,
+      "margin_ok": 46,
+      "max_wall": 96.73556517899999
+    },
+    "tuned_serial": {
+      "kits": 1255,
+      "WA": 101153610.58223343,
+      "accepted": 49,
+      "margin_ok": 49,
+      "max_wall": 103.85253219799999
+    }
+  },
+  "comparisons": {
+    "control90": {
+      "kit_delta": 18,
+      "worst_kit_delta": -2,
+      "paired_seed_WTL": [
+        13,
+        30,
+        6
+      ],
+      "mean_case_wa_delta": -241523.22966912173,
+      "wa_delta_ci95": [
+        -611287.0293683871,
+        -23572.637630088495
+      ],
+      "sources": {
+        "BTC": {
+          "kit_delta": 7
+        },
+        "Vinh": {
+          "kit_delta": 11
+        }
+      }
+    }
+  },
+  "gates": {
+    "wa_ci_entirely_negative": true,
+    "no_loss_over_one": false,
+    "all_valid_margin": true,
+    "max_wall_110": true,
+    "btc_nondecreasing": true
+  },
+  "acceptance_gates": {
+    "wa_ci_entirely_negative": true,
+    "no_loss_over_one": false,
+    "all_valid_margin": true,
+    "max_wall_110": true,
+    "btc_nondecreasing": true
+  },
+  "accepted_step": false,
+  "validation_used": true,
+  "primitive_confirmation_required": true,
+  "default_promoted": false
+}

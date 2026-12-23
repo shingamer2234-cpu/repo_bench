@@ -1,0 +1,419 @@
+{
+  "epoch": "R3_DEV1",
+  "results": {
+    "periodic90": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 988,
+        "reference_kits": 990,
+        "kit_delta": -2,
+        "worst_kit_delta": -1,
+        "WTL": [
+          0,
+          38,
+          2
+        ],
+        "total_WA_delta": 739937.1770804999,
+        "mean_WA_delta": 18498.4294270125,
+        "mean_WA_ci95": [
+          0.0,
+          48624.565775675
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 530,
+          "reference_kits": 532,
+          "kit_delta": -2,
+          "worst_kit_delta": -1,
+          "WTL": [
+            0,
+            26,
+            2
+          ],
+          "total_WA_delta": 739937.1770804999,
+          "mean_WA_delta": 26426.327752874997,
+          "mean_WA_ci95": [
+            0.0,
+            69463.66539382143
+          ]
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 458,
+          "reference_kits": 458,
+          "kit_delta": 0,
+          "worst_kit_delta": 0,
+          "WTL": [
+            0,
+            12,
+            0
+          ],
+          "total_WA_delta": 0.0,
+          "mean_WA_delta": 0.0,
+          "mean_WA_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "max_wall": 101.779387795,
+      "accepted": 40,
+      "cases": 40,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": false,
+        "BTC_improves": false
+      },
+      "passed": false,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 0,
+          "fallback_cases": 0
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        },
+        "mm_per_kit": {
+          "pairs": [
+            {
+              "case_id": "set_000633",
+              "control_mm_per_kit": 374.4975,
+              "periodic_mm_per_kit": 388.1307931343375
+            },
+            {
+              "case_id": "set_000056",
+              "control_mm_per_kit": 794.9,
+              "periodic_mm_per_kit": 845.5118310302258
+            },
+            {
+              "case_id": "set_000454",
+              "control_mm_per_kit": 308.8425,
+              "periodic_mm_per_kit": 326.2667005
+            },
+            {
+              "case_id": "set_000669",
+              "control_mm_per_kit": 729.28,
+              "periodic_mm_per_kit": 756.883834683535
+            },
+            {
+              "case_id": "set_000893",
+              "control_mm_per_kit": 529.1266666666667,
+              "periodic_mm_per_kit": 560.0634448839052
+            },
+            {
+              "case_id": "set_000174",
+              "control_mm_per_kit": 307.285,
+              "periodic_mm_per_kit": 332.0819401666667
+            },
+            {
+              "case_id": "lt_dinh_thang_hang_026",
+              "control_mm_per_kit": 63.5125,
+              "periodic_mm_per_kit": 63.03797620276829
+            },
+            {
+              "case_id": "set_000422",
+              "control_mm_per_kit": 449.46,
+              "periodic_mm_per_kit": 491.967299075
+            },
+            {
+              "case_id": "set_000405",
+              "control_mm_per_kit": 443.475,
+              "periodic_mm_per_kit": 473.30306414608066
+            },
+            {
+              "case_id": "set_000673",
+              "control_mm_per_kit": 664.98,
+              "periodic_mm_per_kit": 704.86023635
+            },
+            {
+              "case_id": "set_000974",
+              "control_mm_per_kit": 557.72,
+              "periodic_mm_per_kit": 595.4739401543764
+            },
+            {
+              "case_id": "set_000018",
+              "control_mm_per_kit": 368.89,
+              "periodic_mm_per_kit": 392.1949687591882
+            }
+          ],
+          "caveat": "Samecase/seed; differentk and CPUallocation, descriptive only"
+        },
+        "periodic_usage": {
+          "arm_safe_cases": 12,
+          "arm_process_failures": 0,
+          "kept_strip_cases": 12,
+          "final_selected_cases": 0
+        }
+      },
+      "default_comparison": null
+    },
+    "periodic82": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 987,
+        "reference_kits": 990,
+        "kit_delta": -3,
+        "worst_kit_delta": -1,
+        "WTL": [
+          0,
+          37,
+          3
+        ],
+        "total_WA_delta": 1555548.8930195002,
+        "mean_WA_delta": 38888.722325487506,
+        "mean_WA_ci95": [
+          0.0,
+          91297.01504408751
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 529,
+          "reference_kits": 532,
+          "kit_delta": -3,
+          "worst_kit_delta": -1,
+          "WTL": [
+            0,
+            25,
+            3
+          ],
+          "total_WA_delta": 1555548.8930195002,
+          "mean_WA_delta": 55555.31760783929,
+          "mean_WA_ci95": [
+            0.0,
+            130424.30720583932
+          ]
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 458,
+          "reference_kits": 458,
+          "kit_delta": 0,
+          "worst_kit_delta": 0,
+          "WTL": [
+            0,
+            12,
+            0
+          ],
+          "total_WA_delta": 0.0,
+          "mean_WA_delta": 0.0,
+          "mean_WA_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "max_wall": 102.27529969800003,
+      "accepted": 40,
+      "cases": 40,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": false,
+        "BTC_improves": false
+      },
+      "passed": false,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 0,
+          "fallback_cases": 0
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        },
+        "mm_per_kit": {
+          "pairs": [
+            {
+              "case_id": "set_000372",
+              "control_mm_per_kit": 346.56,
+              "periodic_mm_per_kit": 360.70185498446483
+            },
+            {
+              "case_id": "set_000153",
+              "control_mm_per_kit": 216.03,
+              "periodic_mm_per_kit": 228.63728011643536
+            },
+            {
+              "case_id": "set_000203",
+              "control_mm_per_kit": 254.41,
+              "periodic_mm_per_kit": 270.03900636669033
+            },
+            {
+              "case_id": "set_000633",
+              "control_mm_per_kit": 374.4975,
+              "periodic_mm_per_kit": 387.7001792142634
+            },
+            {
+              "case_id": "lt_rang_long_014",
+              "control_mm_per_kit": 254.84666666666666,
+              "periodic_mm_per_kit": 259.2704578350006
+            },
+            {
+              "case_id": "set_000056",
+              "control_mm_per_kit": 794.9,
+              "periodic_mm_per_kit": 846.7393913226057
+            },
+            {
+              "case_id": "set_000871",
+              "control_mm_per_kit": 171.80666666666664,
+              "periodic_mm_per_kit": 178.9772584406169
+            },
+            {
+              "case_id": "set_000454",
+              "control_mm_per_kit": 308.8425,
+              "periodic_mm_per_kit": 325.9116271666667
+            },
+            {
+              "case_id": "set_000765",
+              "control_mm_per_kit": 218.36,
+              "periodic_mm_per_kit": 230.35253224144142
+            },
+            {
+              "case_id": "set_000669",
+              "control_mm_per_kit": 729.28,
+              "periodic_mm_per_kit": 758.3051683339462
+            },
+            {
+              "case_id": "set_000591",
+              "control_mm_per_kit": 295.41,
+              "periodic_mm_per_kit": 313.40195518624466
+            },
+            {
+              "case_id": "set_000893",
+              "control_mm_per_kit": 529.1266666666667,
+              "periodic_mm_per_kit": 555.9115713909533
+            },
+            {
+              "case_id": "set_000836",
+              "control_mm_per_kit": 191.535,
+              "periodic_mm_per_kit": 195.43290318409106
+            },
+            {
+              "case_id": "lt_dinh_thang_hang_026",
+              "control_mm_per_kit": 63.5125,
+              "periodic_mm_per_kit": 62.88520559259259
+            },
+            {
+              "case_id": "set_000422",
+              "control_mm_per_kit": 449.46,
+              "periodic_mm_per_kit": 490.69157625
+            },
+            {
+              "case_id": "set_000753",
+              "control_mm_per_kit": 264.935,
+              "periodic_mm_per_kit": 274.2162207133703
+            },
+            {
+              "case_id": "set_000624",
+              "control_mm_per_kit": 205.0875,
+              "periodic_mm_per_kit": 219.48403073663818
+            },
+            {
+              "case_id": "set_000845",
+              "control_mm_per_kit": 283.165,
+              "periodic_mm_per_kit": 304.23173800300077
+            },
+            {
+              "case_id": "set_000907",
+              "control_mm_per_kit": 490.53,
+              "periodic_mm_per_kit": 503.50134763333335
+            },
+            {
+              "case_id": "set_000405",
+              "control_mm_per_kit": 443.475,
+              "periodic_mm_per_kit": 475.08375196681186
+            },
+            {
+              "case_id": "set_000155",
+              "control_mm_per_kit": 285.05,
+              "periodic_mm_per_kit": 298.3530797
+            },
+            {
+              "case_id": "lt_rap_trai_phai_008",
+              "control_mm_per_kit": 50.0,
+              "periodic_mm_per_kit": 50.60099892374628
+            },
+            {
+              "case_id": "set_000138",
+              "control_mm_per_kit": 256.91333333333336,
+              "periodic_mm_per_kit": 267.04024914285714
+            },
+            {
+              "case_id": "set_000673",
+              "control_mm_per_kit": 664.98,
+              "periodic_mm_per_kit": 702.7210235207317
+            },
+            {
+              "case_id": "set_000974",
+              "control_mm_per_kit": 557.72,
+              "periodic_mm_per_kit": 587.1941342190142
+            },
+            {
+              "case_id": "set_000164",
+              "control_mm_per_kit": 183.195,
+              "periodic_mm_per_kit": 197.70641077336484
+            },
+            {
+              "case_id": "set_000018",
+              "control_mm_per_kit": 368.89,
+              "periodic_mm_per_kit": 392.6933378755758
+            },
+            {
+              "case_id": "lt_luoi_tron_042",
+              "control_mm_per_kit": 352.56666666666666,
+              "periodic_mm_per_kit": 361.51068075
+            },
+            {
+              "case_id": "set_000179",
+              "control_mm_per_kit": 412.15,
+              "periodic_mm_per_kit": 444.2711436
+            },
+            {
+              "case_id": "set_000204",
+              "control_mm_per_kit": 278.395,
+              "periodic_mm_per_kit": 301.1396812352313
+            }
+          ],
+          "caveat": "Samecase/seed; differentk and CPUallocation, descriptive only"
+        },
+        "periodic_usage": {
+          "arm_safe_cases": 30,
+          "arm_process_failures": 0,
+          "kept_strip_cases": 30,
+          "final_selected_cases": 0
+        }
+      },
+      "default_comparison": null
+    }
+  },
+  "selected": null,
+  "bootstrap_cases": 10000,
+  "bootstrap_seed": 20261213,
+  "seed": 42,
+  "locked_read": false,
+  "default_changed": false
+}

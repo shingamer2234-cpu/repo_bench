@@ -1,0 +1,101 @@
+{
+  "epoch": "V5_5B_DEV1",
+  "component": "5B",
+  "cohort": "dev",
+  "results": {
+    "stack": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 986,
+        "reference_kits": 985,
+        "kit_delta": 1,
+        "worst_loss": 0,
+        "WTL": [
+          1,
+          39,
+          0
+        ],
+        "kit_delta_sum_CI95": [
+          0.0,
+          3.0
+        ],
+        "candidate_total_WA": 75133923.56771423,
+        "reference_total_WA": 75489214.23781173,
+        "WA_delta": -355290.6700975001
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 532,
+          "reference_kits": 531,
+          "kit_delta": 1,
+          "worst_loss": 0,
+          "WTL": [
+            1,
+            27,
+            0
+          ],
+          "kit_delta_sum_CI95": [
+            0.0,
+            3.0
+          ],
+          "candidate_total_WA": 46562972.113125995,
+          "reference_total_WA": 46918262.783223495,
+          "WA_delta": -355290.6700975001
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 454,
+          "reference_kits": 454,
+          "kit_delta": 0,
+          "worst_loss": 0,
+          "WTL": [
+            0,
+            12,
+            0
+          ],
+          "kit_delta_sum_CI95": [
+            0.0,
+            0.0
+          ],
+          "candidate_total_WA": 28570951.45458823,
+          "reference_total_WA": 28570951.45458823,
+          "WA_delta": 0.0
+        }
+      },
+      "maxwall": 112.90583825899998,
+      "gates": {
+        "total_above_AA_noise": false,
+        "bootstrap_not_worse_than_AA_noise": true,
+        "worst_within_AA_noise": true,
+        "valid_margin": true,
+        "maxwall110": false,
+        "valid_control": true,
+        "BTC_improves": true,
+        "watchdog_paid_fallback35": true
+      },
+      "passed": false,
+      "losses": [],
+      "chosen": {
+        "block": 0,
+        "fallback": 0,
+        "minimum": 0
+      },
+      "minimum_watchdog_fallback_seconds": null,
+      "engine_errors": 0
+    }
+  },
+  "noise_gate": {
+    "total_threshold": 8.32666399786453,
+    "CI_sum_lower_floor": -8.32666399786453,
+    "worst_loss_limit": 2
+  },
+  "passed": false,
+  "mechanism": {
+    "holes_added_kits": 0,
+    "holes_attempted_cases": 37,
+    "holes_error_cases": 0,
+    "holes_targets_accepted": 0,
+    "dense_engine_cases": 0
+  }
+}

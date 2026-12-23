@@ -1,0 +1,172 @@
+{
+  "rows": 80,
+  "cases": 40,
+  "methods": {
+    "control90": {
+      "kits": 988,
+      "WA": 90896586.86954734,
+      "accepted": 40,
+      "margin_ok": 38,
+      "max_wall": 96.95273991500001
+    },
+    "simd3": {
+      "kits": 979,
+      "WA": 94483992.149452,
+      "accepted": 40,
+      "margin_ok": 40,
+      "max_wall": 95.73257456100004
+    }
+  },
+  "comparisons": {
+    "control90": {
+      "kit_delta": -9,
+      "worst_kit_delta": -3,
+      "paired_seed_WTL": [
+        3,
+        24,
+        13
+      ],
+      "mean_case_wa_delta": 89685.13199761658,
+      "wa_delta_ci95": [
+        18199.68834090578,
+        160575.65551010802
+      ],
+      "sources": {
+        "BTC": {
+          "kit_delta": -10
+        },
+        "Vinh": {
+          "kit_delta": 1
+        }
+      }
+    }
+  },
+  "grow": {
+    "runs": 40,
+    "runs_ge25": 0,
+    "all_cases_both_seeds_ge25": 0,
+    "requested_ge25": 0,
+    "over_limit": 0,
+    "early_fit": 2,
+    "grow_errors": 0,
+    "native_timeouts": 0,
+    "hard_kills": 0,
+    "invalid_warm": 0,
+    "empty_grow": 11,
+    "all_cases_all_seeds_ge25": 0
+  },
+  "gates": {
+    "valid_and_margin": true,
+    "max_wall_110": true,
+    "no_loss_over_one": false,
+    "dev_pilot_only": true,
+    "val_passed": false,
+    "default_promoted": false
+  },
+  "grow30": {
+    "cases": 40,
+    "actual_ge30": 0,
+    "actual_ge35": 0,
+    "success": 0,
+    "skipped_excess": 0
+  },
+  "acceptance": {
+    "continuous_improvement": false,
+    "matched_btc_coverage": 1.0,
+    "nonworse_kits": false,
+    "all_valid_margin": true,
+    "max_wall_110": true,
+    "validation_used": false,
+    "dev_pass": false
+  },
+  "continuous_blocks": {
+    "overall": {
+      "cases": 35,
+      "pairs": 37,
+      "mean_mm_per_kit_delta": 1.0675110225039675,
+      "ci95": [
+        -0.6653175825400108,
+        2.8865167120821726
+      ],
+      "mean_percent_delta": 0.26050746654064116
+    },
+    "sources": {
+      "BTC": {
+        "cases": 28,
+        "pairs": 29,
+        "mean_mm_per_kit_delta": 1.3935591911793968,
+        "ci95": [
+          -0.6713195150604981,
+          3.6654914599706787
+        ],
+        "mean_percent_delta": 0.33268105592565594
+      },
+      "Vinh": {
+        "cases": 7,
+        "pairs": 8,
+        "mean_mm_per_kit_delta": -0.23668165219774956,
+        "ci95": [
+          -0.9349337336393323,
+          0.2767035099262297
+        ],
+        "mean_percent_delta": -0.028186890999418148
+      }
+    },
+    "diagnostics": {
+      "simd3": {
+        "observations": 126,
+        "retained_certified": 117,
+        "unpaired_certified": 80,
+        "not_retained_or_certified": 9
+      },
+      "control90": {
+        "observations": 130,
+        "retained_certified": 121,
+        "unpaired_certified": 84,
+        "not_retained_or_certified": 9
+      }
+    },
+    "case_deltas": {
+      "lt_bien_nhieu_dinh_075": 0.5644944085516244,
+      "lt_bien_nhieu_dinh_088": 0.4473222490950661,
+      "lt_chenh_kich_thuoc_040": -0.021649004001005778,
+      "lt_dinh_thang_hang_026": 0.0036989500000004227,
+      "lt_luoi_tron_042": -0.44493599999998423,
+      "lt_nhieu_loai_002": -0.04341073780776128,
+      "lt_rang_long_014": -2.1622914312221866,
+      "set_000018": 1.1259806339480747,
+      "set_000056": 0.1783917069093377,
+      "set_000094": 18.735509795756684,
+      "set_000138": -4.1707410556854825,
+      "set_000153": 0.7878688921233561,
+      "set_000155": 3.484892308960582,
+      "set_000164": -0.9280830086700007,
+      "set_000174": -3.0975661676644677,
+      "set_000179": 5.016550293564478,
+      "set_000203": -6.5251000166307165,
+      "set_000204": 4.155465929553202,
+      "set_000372": 6.397164543613144,
+      "set_000405": -3.606801089470707,
+      "set_000422": 13.255960413585797,
+      "set_000454": -7.412781977213115,
+      "set_000591": 7.6429793324955995,
+      "set_000624": -5.14549799616799,
+      "set_000633": -1.9808701414084453,
+      "set_000669": -0.7230810133333989,
+      "set_000673": -4.241919663075237,
+      "set_000753": 3.680377999188579,
+      "set_000765": -1.2618930399745807,
+      "set_000836": -2.0745461452325458,
+      "set_000845": 2.532188032451245,
+      "set_000871": 2.6662609790219136,
+      "set_000893": -4.516461062181975,
+      "set_000907": 4.0814655902842105,
+      "set_000974": 10.963943278275565
+    },
+    "pairing": "same case,k,seed; case means then10000case bootstrap; unmatched blocks excluded and counted"
+  },
+  "step": 2,
+  "attempt": 1,
+  "not_validation": true,
+  "not_default_promotion": true
+}

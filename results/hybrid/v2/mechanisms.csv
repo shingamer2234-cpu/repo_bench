@@ -1,0 +1,15 @@
+﻿suite,feature,n,delta,pp,wins,ties,losses
+mini,all,310,10,0.1923,25,267,18
+mini,cpu_changed,164,7,0.2582,17,135,12
+mini,cpu_same,146,3,0.1182,8,132,6
+mini,imported,226,3,0.1093,16,195,15
+mini,rescue,147,7,0.345,16,120,11
+mini,Hfirst,155,-1,0.1829,10,134,11
+mini,V2first,155,11,0.2016,15,133,7
+hard,all,72,-57,-0.8489,9,51,12
+hard,cpu_changed,45,0,0.2118,6,31,8
+hard,cpu_same,27,-57,-2.6168,3,20,4
+hard,imported,61,0,0.1909,7,45,9
+hard,rescue,29,7,1.0711,8,18,3
+hard,Hfirst,36,-58,-2.1051,3,26,7
+hard,V2first,36,1,0.4073,6,25,5

@@ -1,0 +1,109 @@
+{
+  "planned_pairs": 400,
+  "rows": 800,
+  "stats": {
+    "overall": {
+      "cases": 37,
+      "pairs": 370,
+      "mean_mm_per_kit_delta": -2.058831108447387,
+      "ci95": [
+        -3.6697266767047787,
+        -0.7508773062264229
+      ],
+      "mean_percent_delta": -0.49954848841241395
+    },
+    "sources": {
+      "BTC": {
+        "cases": 28,
+        "pairs": 280,
+        "mean_mm_per_kit_delta": -2.318819805164116,
+        "ci95": [
+          -3.196563672817264,
+          -1.5406376792620422
+        ],
+        "mean_percent_delta": -0.5723588790300443
+      },
+      "Vinh": {
+        "cases": 9,
+        "pairs": 90,
+        "mean_mm_per_kit_delta": -1.2499773853286753,
+        "ci95": [
+          -7.389306250568429,
+          2.893974137874681
+        ],
+        "mean_percent_delta": -0.27302727315756387
+      }
+    },
+    "diagnostics": {
+      "trial": {
+        "observations": 400,
+        "retained_certified": 370,
+        "unpaired_certified": 0,
+        "not_retained_or_certified": 30
+      },
+      "baseline": {
+        "observations": 400,
+        "retained_certified": 370,
+        "unpaired_certified": 0,
+        "not_retained_or_certified": 30
+      }
+    },
+    "case_deltas": {
+      "lt_bien_nhieu_dinh_075": 0.04544208405715437,
+      "lt_bien_nhieu_dinh_088": -0.10563558331973581,
+      "lt_chenh_kich_thuoc_040": -23.609984990220767,
+      "lt_dinh_thang_hang_026": -6.894340515657404e-05,
+      "lt_luoi_tron_042": 0.9190954666666812,
+      "lt_nhieu_loai_002": 0.08897986958527752,
+      "lt_rang_long_014": 6.768202674880792,
+      "lt_rap_trai_phai_008": -0.49127049907631315,
+      "lt_tron_trong_rap_L_004": 5.1354434528739885,
+      "set_000018": 0.057081564818133756,
+      "set_000056": -4.928805271024146,
+      "set_000094": -2.395172255459272,
+      "set_000138": -1.4442186239706671,
+      "set_000153": -1.6917968350607624,
+      "set_000155": -2.059276817266317,
+      "set_000164": -0.9759670305770726,
+      "set_000174": -3.371381469298825,
+      "set_000179": -3.1025251965269662,
+      "set_000203": -1.1892823206741667,
+      "set_000204": -0.5623606709391652,
+      "set_000372": -2.7444722964640107,
+      "set_000405": -7.4060245175158625,
+      "set_000422": -0.916159145943243,
+      "set_000454": 0.062379600198937624,
+      "set_000591": -0.01112998517565984,
+      "set_000624": -0.8928383519751207,
+      "set_000633": 0.023147318529123596,
+      "set_000669": -6.989200823457407,
+      "set_000673": -5.907029009723658,
+      "set_000753": -1.7974866147968895,
+      "set_000765": -0.6848961296720916,
+      "set_000836": -1.0157627535097817,
+      "set_000845": -0.7552137881716419,
+      "set_000871": -1.4530938256342836,
+      "set_000893": -5.670422429413191,
+      "set_000907": -0.49943827884824826,
+      "set_000974": -6.605608587042991
+    },
+    "pairing": "same case,k,seed; case means then10000case bootstrap; unmatched blocks excluded and counted"
+  },
+  "continuous_WTL": [
+    233,
+    0,
+    137
+  ],
+  "trial_failures_where_control_succeeded": 0,
+  "max_method_wall": 39.457498494999996,
+  "gates": {
+    "at_least300finite_pairs": true,
+    "overall_ci_negative": true,
+    "btc_improves": true,
+    "no_new_native_failure": true
+  },
+  "block_confirmation_pass": true,
+  "fullpipeline_dev_passed": false,
+  "validation_used": false,
+  "default_promoted": false
+}

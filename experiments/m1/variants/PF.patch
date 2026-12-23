@@ -1,0 +1,208 @@
+--- a/parity_i1.py
++++ b/parity_i1.py
+@@ -497,6 +497,7 @@
+     tune_params: dict[str, Any] | None = None,
+     compress_io_reserve: int = 2,
+     startup_reserve: int = 2,
++    sparrow_exe: str | None = None,
+ ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+     """Run Sparrow in an isolated folder with strict SIGINT -> terminate/kill deadline enforcement."""
+     folder.mkdir(parents=True, exist_ok=True)
+@@ -510,7 +511,7 @@
+     if exact_geom:
+         env["SPARROW_EXACT_GEOM"] = "1"
+ 
+-    exe = _sparrow_exe(for_grow=(target_width is not None))
++    exe = sparrow_exe or _sparrow_exe(for_grow=(target_width is not None))
+     run_s = max(1.0, float(seconds))
+     if target_width is not None:
+         e_arg = max(1, int(run_s) - 4)
+@@ -654,6 +655,7 @@
+     use_i1a: bool = True,
+     use_i1b: bool = True,
+     base_doc_override: dict[str, Any] | None = None,
++    sparrow_exe: str | None = None,
+ ) -> tuple[dict[str, Any] | None, str | None]:
+     if seconds < 4.0:
+         return None, "budget_too_small"
+@@ -672,6 +674,8 @@
+         "compress_only": compress_only,
+         "tune_params": STEP3_TUNE_PARAMS if use_i1a else None,
+     }
++    if sparrow_exe is not None:
++        call_kwargs["sparrow_exe"] = sparrow_exe
+     if base_doc_override is not None:
+         # Leave extra room for Sparrow preprocessing on simplified high-vertex proxy instances
+         call_kwargs["startup_reserve"] = 5 if seconds >= 9.0 else 3
+@@ -1607,6 +1611,84 @@
+ # Full parity_i1.py solve pipeline (with ROBUST1 Part A + Part B)
+ # ---------------------------------------------------------------------------
+ 
++def _portfolio_extra_c1(data, ks, blocks_by_k, pool_by_k, seed, folder,
++                        work_deadline, workers, use_i1a, use_i1b, diag):
++    """One independent S candidate; preserve every baseline C1 time slot and seed."""
++    exe = ROOT / "S.bin"
++    seconds = min(8.0, work_deadline - time.perf_counter() - C3_MIN_SECONDS - 5.0)
++    eligible = sorted(ks, key=lambda k: (k != 3, abs(k - 3), k))
++    if not eligible or seconds < 6.0 or not exe.is_file():
++        diag["skip"] = "missing_S" if not exe.is_file() else "budget_or_no_k"
++        return
++    k = eligible[0]
++    attempt = {"engine": "S", "k": k, "seed": seed + 7919,
++               "seconds": seconds, "workers": min(3, workers), "validated": False}
++    diag["attempts"].append(attempt)
++    try:
++        blk, reason = _make_one_block_i1_with_reason(
++            data, k, seconds, seed + 7919, folder / "portfolio_S",
++            workers=min(3, workers), use_i1a=use_i1a, use_i1b=use_i1b,
++            sparrow_exe=str(exe))
++        attempt["reason"] = reason
++        if blk is not None:
++            blk["_portfolio_engine"] = "S"
++            pool_by_k.setdefault(k, []).append(blk)
++            attempt.update(validated=True, length=float(blk["length"]))
++            diag["validated"] += 1
++    except Exception as exc:
++        attempt["reason"] = f"{type(exc).__name__}: {exc}"
++
++
++def _portfolio_compose(data, blocks, pool_by_k, target_n, original,
++                       deadline, diag):
++    """Compare actual edge profiles, retaining original on a tie or invalid result."""
++    chosen = original
++    end = min(deadline, time.perf_counter() + 2.0)
++    before = original[1]
++    event = {"target": target_n, "before": before if math.isfinite(before) else None,
++             "after": None, "selected": "M1", "attempts": []}
++    seen = {id(b) for b in blocks}
++    options = [(k, b) for k in sorted(pool_by_k, key=lambda k: (k != 3, k))
++               for b in reversed(pool_by_k[k]) if id(b) not in seen]
++    for k, blk in options[:4]:
++        if time.perf_counter() >= end:
++            break
++        trial_blocks = [b for b in blocks if int(b["k"]) != k] + [blk]
++        item = {"k": k, "engine": blk.get("_portfolio_engine", "M1"), "validated": False}
++        event["attempts"].append(item)
++        try:
++            vv = parity._prepare_block_variants(data, trial_blocks)
++            candidate = parity.compose_blocks_c2(
++                data, trial_blocks, vv, target_n=target_n,
++                fallback_budget=max(0.0, end-time.perf_counter()), deadline=end)
++            placed, length, n, method = candidate
++            item.update(n=n, length=length if math.isfinite(length) else None, method=method)
++            if placed is None or not math.isfinite(length) or (target_n is not None and n != target_n):
++                continue
++            if target_n is None and length > float(data["L"]) + 1e-6:
++                continue
++            # Overlength n+1 strips are checked in their own bounding sheet before C3.
++            check_data = dict(data, L=int(math.ceil(max(float(data["L"]), length + 20.0))))
++            output = sb.to_output(check_data, st.warm_doc(check_data, placed, n))
++            ok, verdict, _ = parity.check_with_margin(check_data, output)
++            item["validated"] = bool(ok and int(verdict.get("n", -1)) == n)
++            if not item["validated"]:
++                continue
++            old_p, old_l, old_n, _ = chosen
++            better = (old_p is None or (n > old_n if target_n is None else False)
++                      or (n == old_n and length < old_l - 1e-6))
++            if better:
++                chosen = candidate
++                event["selected"] = f"{item['engine']}_k{k}"
++        except Exception as exc:
++            item["error"] = f"{type(exc).__name__}: {exc}"
++    event["after"] = chosen[1] if math.isfinite(chosen[1]) else None
++    diag["compositions"].append(event)
++    if event["selected"] != "M1":
++        diag["selected"] += 1
++    return chosen
++
++
+ def _solve_core(
+     data: dict[str, Any],
+     budget: float = 120.0,
+@@ -1641,10 +1723,12 @@
+     workers = resolve_workers(threads)
+     flags = {"i1a": bool(use_i1a), "i1b": bool(use_i1b), "i1c": bool(use_i1c), "i1d": bool(use_i1d)}
+     gap_flags = {"b": bool(use_gap_b), "e": bool(use_gap_e), "t": bool(use_gap_t), "l": bool(use_gap_l)}
++    portfolio = {"attempts": [], "validated": 0, "selected": 0, "compositions": []}
+     timings: dict[str, float] = {}
+     reject_reasons: Counter[str] = Counter()
+     proxy_reject_reasons: Counter[str] = Counter()
+     log: dict[str, Any] = {
++        "portfolio": portfolio,
+         "c1_mode": c1_mode,
+         "flags": flags,
+         "gap_flags": gap_flags,
+@@ -1776,7 +1860,7 @@
+                     workers=workers,
+                     reject_reasons=reject_reasons,
+                     slot_weights=c1_slot_weights,
+-                    pool_by_k=raw_pool_by_k if use_gap_b else None,
++                    pool_by_k=raw_pool_by_k,
+                     smallkit_used=smallkit_used,
+                 )
+                 c1_events.extend(ev1)
+@@ -1863,7 +1947,7 @@
+                         reject_reasons=proxy_reject_reasons,
+                         proxy_delta=PROXY_DEFAULT_DELTA,
+                         proxy_meta_out=proxy_meta,
+-                        pool_by_k=raw_pool_by_k if use_gap_b else None,
++                        pool_by_k=raw_pool_by_k,
+                     )
+                     c1_events.extend(ev_px)
+                     timings["c1_proxy_s"] = round(time.perf_counter() - t_px0, 3)
+@@ -1889,7 +1973,7 @@
+                         blocks_by_k,
+                         validate_fn=_validate_and_wrap_block_reason,
+                         work_deadline=work_deadline,
+-                        pool_by_k=raw_pool_by_k if use_gap_b else None,
++                        pool_by_k=raw_pool_by_k,
+                     )
+                     log["gap_l"] = gap_l_info
+                 except Exception as exc:  # noqa: BLE001
+@@ -1914,6 +1998,10 @@
+ 
+             if use_gap_b and blocks_by_k:
+                 _refresh_diverse_pool()
++
++            portfolio["before"] = {"n": best_n, "blocks": {str(k): float(b["length"]) for k, b in blocks_by_k.items()}}
++            _portfolio_extra_c1(data, ks, blocks_by_k, raw_pool_by_k, seed, folder,
++                                work_deadline, workers, use_i1a, use_i1b, portfolio)
+ 
+             # 3. Phase C2: edge-profile block composition (wrapped in try per B1)
+             t_c2_0 = time.perf_counter()
+@@ -1935,6 +2023,9 @@
+                 p, l_val, n_k, m_used = parity.compose_blocks_c2(
+                     data, blocks, variants, target_n=target_n, fallback_budget=fallback_budget, deadline=work_deadline
+                 )
++                p, l_val, n_k, m_used = _portfolio_compose(
++                    data, blocks, raw_pool_by_k, target_n, (p, l_val, n_k, m_used),
++                    work_deadline, portfolio)
+                 return p, l_val, n_k, m_used, None
+ 
+             def run_c2_and_adopt(tag: str) -> list[dict[str, Any]]:
+@@ -2085,7 +2176,7 @@
+                                 use_i1b=use_i1b,
+                                 workers=workers,
+                                 reject_reasons=reject_reasons,
+-                                pool_by_k=raw_pool_by_k if use_gap_b else None,
++                                pool_by_k=raw_pool_by_k,
+                             )
+                             c1_events.extend(ev2)
+                             timings["c1_r2_s"] = round(time.perf_counter() - t_ext0, 3)
+@@ -2144,7 +2235,7 @@
+                             use_i1b=use_i1b,
+                             workers=workers,
+                             reject_reasons=reject_reasons,
+-                            pool_by_k=raw_pool_by_k if use_gap_b else None,
++                            pool_by_k=raw_pool_by_k,
+                         )
+                         c1_events.extend(ev2)
+                         timings["c1_r2_s"] = round(time.perf_counter() - t_ext0, 3)
+@@ -2199,6 +2290,7 @@
+     if proxy_reject_reasons:
+         log["c1_proxy_reject_reasons"] = dict(proxy_reject_reasons)
+     log["c1_extended"] = c1_extended
++    portfolio["after"] = {"n": best_n}
+     log["blocks"] = [
+         {"k": b["k"], "length": round(b["length"], 2), "kits_per_m": round(1000.0 * b["k"] / b["length"], 4)}
+         for b in blocks

@@ -1,0 +1,93 @@
+{
+  "method": "BOLT HYBRID V1 time-guard",
+  "entrypoint": "experiments/hybrid_v1/run.py",
+  "arguments": [
+    "--variant",
+    "time-guard"
+  ],
+  "seed": 42,
+  "cpus": 3,
+  "budget_s": 120,
+  "driver_sha256": "e5c5a442ae6acce1a4c05f4ce24be6bfd2c0ec6ccaf0cc688f0ff2ba936546b8",
+  "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "btc": {
+    "cases": 1000,
+    "valid": 1000,
+    "kits": 19236,
+    "coverage_pct": 83.0176596,
+    "wall_mean_s": 107.9098617,
+    "wall_max_s": 112.2329,
+    "min_gap_lb_mm": 1.012576,
+    "wins": 25,
+    "ties": 946,
+    "losses": 29
+  },
+  "combined": {
+    "cases": 5010,
+    "valid": 5010,
+    "kits": 108552,
+    "coverage_pct": 72.46134768463074,
+    "sources": {
+      "BTC": "guard1000/rows.jsonl",
+      "supplemental": "full5010/rows.jsonl (non-BTC only)"
+    }
+  },
+  "set_000125": {
+    "case_id": "set_000125",
+    "group": "BTC",
+    "part": "BTC1000",
+    "split": "dev_val",
+    "seed": 42,
+    "order": [
+      "H"
+    ],
+    "sha256": "0024c00baa44e1c44f13ae09e878e941bc52735da103fde3421fe676a04cbde4",
+    "method": "H",
+    "status": "OK",
+    "wall_s": 103.8374,
+    "timeout": false,
+    "crashed": false,
+    "exit_code": 0,
+    "n": 24,
+    "utilization": 0.875198,
+    "valid": true,
+    "checker_valid": true,
+    "margin_ok": true,
+    "min_gap_lb_mm": 1.043095,
+    "raw_n": 24,
+    "checker_errors": [],
+    "batch": "g013",
+    "cpus": [
+      0,
+      1,
+      2
+    ],
+    "budget": 120,
+    "run": "50511656694",
+    "details": {
+      "source": "multi",
+      "extension": {
+        "adopted": false,
+        "before": 24,
+        "detail": {
+          "method": "heterogeneous_maxrect_bands",
+          "attempts": 1,
+          "kits": 24,
+          "motifs": 0,
+          "elapsed_s": 8.218591
+        },
+        "elapsed": 8.57547749899993
+      },
+      "tile_rc": 0,
+      "reused_verified": true,
+      "u_cpu": 1,
+      "u_status": "OK",
+      "u_n": 24,
+      "u_ok": true,
+      "tile_n": 23,
+      "tile_ok": true,
+      "winner": "ultimate"
+    },
+    "layout": "4_H.json"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "cohorts": {
+    "smoke": {
+      "cases": 1,
+      "rows": 2,
+      "source": "ffeca9e59f0f8b2981def3a0c54e67afe1743712",
+      "runs": [
+        49282307234
+      ],
+      "accounts": 1,
+      "passed": true,
+      "independent_control90_regrade": true
+    },
+    "val": {
+      "cases": 49,
+      "rows": 98,
+      "source": "046f4edcfe3da459795098a54cfdab6c66055baf",
+      "runs": [
+        49283676839,
+        49283703176,
+        49283716586,
+        49283738808,
+        49283759278,
+        49283777064
+      ],
+      "accounts": 6,
+      "passed": false,
+      "independent_control90_regrade": true
+    }
+  },
+  "checker_unchanged": true,
+  "default_unchanged": true,
+  "locked_used": false,
+  "new_public_repositories": 0,
+  "native_work_on_laptop": false,
+  "stopped": true,
+  "no_additional_audits": true
+}

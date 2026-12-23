@@ -1,0 +1,142 @@
+{
+  "cases": [
+    {
+      "id": "dimensions_W_gt_L",
+      "group": "1",
+      "cpus": 3,
+      "file": "dimensions_W_gt_L.json",
+      "input_sha256": "23b59242636d6102b35e7a19b13c31a4a91894f40dbdd5dbb323a9d281d6278a",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "circles",
+      "group": "2",
+      "cpus": 3,
+      "file": "circles.json",
+      "input_sha256": "f5a7031fe909df801ac7b808f0c6e120a77884bcfd20f6e5ac03f88e6f5dff85",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "unplaceable",
+      "group": "3",
+      "cpus": 3,
+      "expect_empty": true,
+      "file": "unplaceable.json",
+      "input_sha256": "9becda5c6e841969cfcb4ad25bbb7e3cd84c82ff4e865036b09b00fd84676288",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "40pieces_256vertices_UB44",
+      "group": "4",
+      "cpus": 3,
+      "area_UB": 44,
+      "pieces_per_kit": 40,
+      "vertices_per_piece": 256,
+      "file": "40pieces_256vertices_UB44.json",
+      "input_sha256": "cdac9f5a71b551b1059e1ee6ede280d7c3f3ab89ddc8583ce0839528e00cd73b",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "one_core",
+      "group": "5",
+      "cpus": 1,
+      "file": "one_core.json",
+      "input_sha256": "c8e11d832b0424b3d745adb1c9b3d294315b959b057a09b1db86091c7fc44318",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "two_cores_noAVX2_branch",
+      "group": "5",
+      "cpus": 2,
+      "force_no_avx2": true,
+      "file": "two_cores_noAVX2_branch.json",
+      "input_sha256": "c8e11d832b0424b3d745adb1c9b3d294315b959b057a09b1db86091c7fc44318",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "serialization_precision",
+      "group": "6",
+      "cpus": 3,
+      "file": "serialization_precision.json",
+      "input_sha256": "ac219f4df571c7878db93151ad405a07d2ab290dd1fffce467e47beeef6f8beb",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "early_atomic_kill115",
+      "group": "7",
+      "cpus": 3,
+      "kill_launcher_at115": true,
+      "file": "early_atomic_kill115.json",
+      "input_sha256": "c8e11d832b0424b3d745adb1c9b3d294315b959b057a09b1db86091c7fc44318",
+      "origin": "Exact archived Round4 4G input, verified against original row hash",
+      "original_run": 49159003394
+    },
+    {
+      "id": "many_circles",
+      "group": "extra",
+      "file": "many_circles.json",
+      "cpus": 3,
+      "input_sha256": "bda0751991543c8bb2c6b6a367be721a37063d5e37fded0bf3068847a84b2f47",
+      "origin": "New lightweight synthetic case, not a quality benchmark"
+    },
+    {
+      "id": "very_narrow",
+      "group": "extra",
+      "file": "very_narrow.json",
+      "cpus": 3,
+      "input_sha256": "c36be85e1235af7190e128c7ef73e7e3500f63fad4d3cb6e9f1b58205c1302db",
+      "origin": "New lightweight synthetic case, not a quality benchmark"
+    },
+    {
+      "id": "one_piece_type",
+      "group": "extra",
+      "file": "one_piece_type.json",
+      "cpus": 3,
+      "input_sha256": "d711819d969f63cd05a95a7ed5f5f30f8a5061aa9cec4441e9d2ed153cee46b1",
+      "origin": "New lightweight synthetic case, not a quality benchmark"
+    }
+  ],
+  "budgets": [
+    20,
+    120
+  ],
+  "own_default_sha256": "ac920007767b04b9a5fc86fa9b71553d0950001b030dfd376bb451143ede8a0d",
+  "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "own_manifest": {
+    "IT_Hackathon_2026_FINAL_20261213/solve.py": "ac920007767b04b9a5fc86fa9b71553d0950001b030dfd376bb451143ede8a0d",
+    "IT_Hackathon_2026_FINAL_20261213/solver_v2.py": "9dfc17bcc083f6ee829313c5eafbde724468001daa12b496d2fc3d91d221ed93",
+    "IT_Hackathon_2026_FINAL_20261213/safety.py": "bb5d85aaaa4f2502c0ddfaa8fa644a0ffd647635afbd6a412325defa084f5180",
+    "IT_Hackathon_2026_SPARROW_20261211/final_solver.py": "f906a108d7d2279ef2adaeb960e6d465174fbcc77a4b81ef54b93b05ec5837d8",
+    "IT_Hackathon_2026_SPARROW_20261211/ps_rot.py": "275a81f1776976e657842b514a0861e607e80a825a0eafa50b31aac6e5c3f834",
+    "IT_Hackathon_2026_PS_WARM_20261210/warm.py": "2f7e8923de13ed14f862b8e32e4bfd46f5737504feef56a671ac1017800ff557",
+    "IT_Hackathon_2026_PS_WARM_20261210/bin/rebuilt_irregular": "98a30deb3fde63738f89ac77cb487b10a21f659f995416d711b398107a205286",
+    "IT_Hackathon_2026_PS_WARM_20261210/bin/warm_runner": "726dd8c107e929d626ea502a280c108468b7a3d744b87826db3ece4839b1038d",
+    "IT_Hackathon_2026_PS_DEEP_20261210/native.py": "09f70453c1394adb5b5cbb2bfc0fb0dc1acb5cef4c74e5ab0a6cf36691985fdc",
+    "IT_Hackathon_2026_PS_DEEP_20261210/solver.py": "522556e7e6ab6ec2f185742882552a71252383be6836d1b51c656ba44be59333",
+    "IT_Hackathon_2026_FIT_FIX_20261210/pipeline.py": "1fe6b0afb4d3c88597acf4235c13da89bae9cbf64521dcaf487ee24f7df5caa5",
+    "IT_Hackathon_2026_CHECKER_20261210/checker.py": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b"
+  },
+  "own_source_commit": "cb3a39d10651fdc1f02203dc6314be06bafd5bff",
+  "fixture_source_sha256": "99c2937eb4236841775e2ec7a3eaa1af0629d3cbd2cfa5d8a342b12a1aab4a6a",
+  "repository": "lenamkhanhh/geo-sweeps",
+  "minh_repository": "minhkoytech/it-hackathon-2026-nesting",
+  "minh_source_policy": "Clone at Actions build start; record commit, README build only; every worker clones same commit. No source or patch copied/committed.",
+  "measurement": "22 paired jobs,11 synthetic inputs x20/120s; same machine/CPU affinity within each pair; alternate method order. Own production solve.py and original dependency bytes, no research control90 wrapper.",
+  "ISA": "Group5 twoCPU case emulates installed native ELF artifacts with QEMU Nehalem, no source edits/forced branch; host Python and /proc/cpuinfo unchanged. Report incomplete if no native invocation.",
+  "early_output": "Observe solver output directly, no manufactured baseline. Group7 hard stop115s for nominal120s,20s for nominal20s; only kill if still running. Record not exercised if solver exits before cut. No sleeping launcher.",
+  "policies": {
+    "locked": false,
+    "default_change": false,
+    "solver_changes": false,
+    "new_public_repo": false,
+    "additional_quality_bench": false,
+    "stop_after_report": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "cohorts": {
+    "val": {
+      "cases": 49,
+      "rows": 98,
+      "receipts": 1,
+      "runtime_unchanged": true,
+      "source": "cf3f02b01ca1b1b6691f337104fc9ae37ab9e09a",
+      "independently_regraded": true,
+      "kit_CI": [
+        -7.0,
+        42.0
+      ]
+    }
+  },
+  "rows": 98,
+  "runtime_frozen": true,
+  "checker_unchanged": true,
+  "production_default_unchanged": true,
+  "locked_used": false,
+  "local_repair_implemented": false,
+  "public_repositories_created": 0,
+  "owned_workflows_terminal": [
+    {
+      "repository": "lenamkhanhh/geo-sweeps",
+      "run_id": 49231773770,
+      "conclusion": "success",
+      "headSha": "cf3f02b01ca1b1b6691f337104fc9ae37ab9e09a",
+      "status": "completed",
+      "url": "https://github.com/lenamkhanhh/geo-sweeps/actions/runs/49231773770"
+    }
+  ],
+  "unconditional_win_claim": false,
+  "effective_VAL_gate": "Explicituser totaldelta>0,worstloss<=2,valid/margin/wall110; CIreported, notusedtoclaimwin",
+  "finished": true
+}

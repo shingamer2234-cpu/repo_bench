@@ -1,0 +1,63 @@
+{
+  "cohort": "reference",
+  "cases": 33,
+  "candidate_kits": 683,
+  "accepted": 33,
+  "margin_ok": 33,
+  "max_wall": 98.36333458699997,
+  "budget": 120,
+  "cpus": 3,
+  "checker_unchanged": true,
+  "default_rerun": false,
+  "cached_default_is_different_runner": true,
+  "comparisons": {
+    "cached_minh33": {
+      "cases": 33,
+      "candidate_kits": 683,
+      "reference_kits": 700,
+      "kit_delta": -17,
+      "worst_kit_delta": -2,
+      "WTL": [
+        0,
+        17,
+        16
+      ],
+      "total_WA_delta": 5578650.0577765005,
+      "mean_WA_delta": 169050.00175080306,
+      "mean_WA_ci95": [
+        105810.12933774052,
+        235825.06080982694
+      ]
+    },
+    "same_runner_minh33": {
+      "cases": 33,
+      "candidate_kits": 683,
+      "reference_kits": 702,
+      "kit_delta": -19,
+      "worst_kit_delta": -2,
+      "WTL": [
+        0,
+        15,
+        18
+      ],
+      "total_WA_delta": 6289025.863181502,
+      "mean_WA_delta": 190576.54130853034,
+      "mean_WA_ci95": [
+        125157.28399752088,
+        257049.39382814922
+      ]
+    }
+  },
+  "minh_same_runner_accepted": 33,
+  "minh_max_wall": 105.03502688699996,
+  "fresh_pairing_same_runner": true,
+  "gates": {
+    "all_valid_margin": true,
+    "max_wall110": true,
+    "fresh_blackbox_valid": true,
+    "kits_ge_cached_minh33": false,
+    "kits_ge_same_runner_minh33": false
+  },
+  "passed": false,
+  "no_default_promotion": true
+}

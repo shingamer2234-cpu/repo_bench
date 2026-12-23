@@ -1,0 +1,1682 @@
+[
+  {
+    "batch": "p000",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "b85a08381c651efc1b2534bdf35a4789e553af9939f402c746df46664edea5a5"
+  },
+  {
+    "batch": "p001",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "06300af833db58963604fb014617cd0096d1b551c9ad7737438aefac8511a338"
+  },
+  {
+    "batch": "p002",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "6edee960e549a12b5827c35dc9f0173fb5eab7e528faaf5f6b0d8f41ce8efeb4"
+  },
+  {
+    "batch": "p003",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "410c15aa10e1119a4b5f4cf75076d3e0453400d33056a7212e9c9ffd20945f23"
+  },
+  {
+    "batch": "p004",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "0cc87ff91718c69d30cd4b6da1cac49210288c3e7aed8839669887ca596b8230"
+  },
+  {
+    "batch": "p005",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "d8155743b9816ba6b89d4fce804251ee9563b546ede0a42f9b602926e3de0254"
+  },
+  {
+    "batch": "p006",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464273408,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "4a363825f23ed0cfb1ee21d1f7ae623c173ae60dd4965d5f5766e62b7da1ee83"
+  },
+  {
+    "batch": "p007",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "9b41b638e62bbe7d21dec992978a49428f3bc5d3fe53d8a7956168c8102fad2c"
+  },
+  {
+    "batch": "p008",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "ea3b21b809c43f908cad8b7ca469781cb47bd63051e112a18198089f0b97852f"
+  },
+  {
+    "batch": "p009",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "5470f4b37553891cbab8588fbbcadb732b4c18b1efbbe72d46a4f3d597398cdd"
+  },
+  {
+    "batch": "p010",
+    "models": [
+      "Intel(R) Xeon(R) 6973P-C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "4295c585426980d1eb3e88a2cb88252f805ea29c3d29433dd828435f08613852"
+  },
+  {
+    "batch": "p011",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "5c2111bee0b4e9b435b4237fdd3a2716ea88d00c643acdef980dc3827c38e92c"
+  },
+  {
+    "batch": "p012",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "3b1af908ebd46902cb4c3effd9c7d57cf374d2d04493c0c0077a8b1a0c4f10e9"
+  },
+  {
+    "batch": "p013",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "9a96ffeeb585d6171005bd520f6d99d42c6f7078abe657a4319602b0f9ab308c"
+  },
+  {
+    "batch": "p014",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759279616,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "e49d9e84575183ac133b522978e48be0910af13a27701139bfadef233dbbaae2"
+  },
+  {
+    "batch": "p015",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759275520,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f2542df773485c94d268dc8eb009c1cf69b0ddceaed29b019f318d0271e6f761"
+  },
+  {
+    "batch": "p016",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "5e1ed7cbc074846141c6dc1125ed825dc1bbe9008d91e2d3c7f726acbf127f9f"
+  },
+  {
+    "batch": "p017",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "9fd1d9b81f311f145d8506e5844bce290825f00199bfdf6bb32a5080a08af03c"
+  },
+  {
+    "batch": "p018",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f3d13ca3d7ea0558744d4784a9273da3dbaa1c72a4c79097914edaf6b5de52f4"
+  },
+  {
+    "batch": "p019",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "22db0f00ead235b7291aa51af4d77edf98293419623290051d48a1ec7c7aadb8"
+  },
+  {
+    "batch": "p020",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "5e3dfa16a52e232e23dfd2a3eb5f8b75d582729f2e1b485e50aea770bb1aa6ca"
+  },
+  {
+    "batch": "p021",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "54439c78cac0656d1f2c3966ed32a7f0b87fa75795864960667ce1fd56eeeeb5"
+  },
+  {
+    "batch": "p022",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "06f0fde98e14f6f5f475dff66396bbaa8880ada89058d3c8193b408015fbac00"
+  },
+  {
+    "batch": "p023",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "5b39bccc4debc3a488074bc9d2969e56c273536fabfd05c474fbeb50c12c1ec9"
+  },
+  {
+    "batch": "p024",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "c7302b8848bdf5022b70b65af4f06e49a0619f9455281841e0680fb0ff123e32"
+  },
+  {
+    "batch": "p025",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "d6fcb9043fb089ca4608175b887f03b68aea4d89195ed26dd2e67141660237ef"
+  },
+  {
+    "batch": "p026",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464273408,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "3fbd04ea80b92c061b2b89081251a1c64083934a015612d03c4496da3087022e"
+  },
+  {
+    "batch": "p027",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "5daf31e6531f53c25eed9fe7aa2068e11356d527827b07be1aa3e1d59e4d3b23"
+  },
+  {
+    "batch": "p028",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "7c192ceccbf6a41fe25939a06edf16eec6cd4545f80d6efe7c32f24e00a2d739"
+  },
+  {
+    "batch": "p029",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f706ffd04f68f5b920063e8924a65e2a40d1d274efdc0732e7c8f4a4d41b0ed2"
+  },
+  {
+    "batch": "p030",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "078a3d6bfffc3827708261a3c62a703a32039c7614bebf97e6af633a5ff000f2"
+  },
+  {
+    "batch": "p031",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "5e299fbc1b257408672f2c17fda005aa1897c8048263ae665c1fa0c4f7032f14"
+  },
+  {
+    "batch": "p032",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "c357c788d8aace77af79364f3e52addfa99aebd4de1d0a6b65fbbe0258e7c84e"
+  },
+  {
+    "batch": "p033",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464265216,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "6e883b67a6e55a470c9301d575eb5ed5381ab453d6533dba4bef46f2b894fe3c"
+  },
+  {
+    "batch": "p034",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "3468621f40a497ed7095c7d70bc99afb278084cb1acc8b4a7e29e57501dad287"
+  },
+  {
+    "batch": "p035",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760324096,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "1abbbf536de177de1a557673f0110b44e670f387c662913b02bd7e08123295c0"
+  },
+  {
+    "batch": "p036",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "811cf8de5fb95b8ded82f0e068f233eced81c82656ecd4197cfd3c6a3a21a5fc"
+  },
+  {
+    "batch": "p037",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "b6a052c91d51226f173a22e65dd9d9884742c15b3611758cf86cf1dfb50467d8"
+  },
+  {
+    "batch": "p038",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464273408,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "394ada9218231562900fa825b83fe42b0da9461fa1d7acedcf997bdd62aba9fd"
+  },
+  {
+    "batch": "p039",
+    "models": [
+      "Intel(R) Xeon(R) 6973P-C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f0b89b619ab4c94208e4cf30ae43d2d7fdf5b665be891d8efb2c759630c9dd8c"
+  },
+  {
+    "batch": "p040",
+    "models": [
+      "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "033e25cac87c039ad7476c741547e4c66e7798afd3e5927e0e80cc1b48dbc0a4"
+  },
+  {
+    "batch": "p041",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "38eed7aa2ba6977564a3c3ccd96b46f56cf7dcd7e802b3654d93085738fd29fc"
+  },
+  {
+    "batch": "p042",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "ee4025f46153aadabb99a80f83839767ca09f6e180adc23d08f8e8b210a2e8c8"
+  },
+  {
+    "batch": "p043",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464269312,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "31365384f1f7f15fdb2858f7e7232b1f3722041d2f109d2df5d3b894bfc4f24d"
+  },
+  {
+    "batch": "p044",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "78ad2d2f8fa15cb472bb0adc3f61fb0ef0983ae4c266be7c722df867a081cefb"
+  },
+  {
+    "batch": "p045",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "0364295926859cf0fb023f73705419d1c9030a6a6c6aeaa792b76481881164d2"
+  },
+  {
+    "batch": "p046",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f159fda43261d779a79c5b14e104dbb092bb452b692bee0738051b3c14fc3db7"
+  },
+  {
+    "batch": "p047",
+    "models": [
+      "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "49f7045aa2b50e770165e961e95b71ede4e136b34c97cf9ce0ad1afd3a95b792"
+  },
+  {
+    "batch": "p048",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "4e20d82bd87317a107f1a1835ab609a7e279d71745fff59e9fa5f9cf57f60e00"
+  },
+  {
+    "batch": "p049",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f288a07e160b73e44e82a0edaef57b65fa8531d74f7b9d2b5cc89a99e9693fb7"
+  },
+  {
+    "batch": "p050",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760324096,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "196db25770ba1665f7866933af5014adc8b12e54d7629b1b10b9021a5d6ebfe6"
+  },
+  {
+    "batch": "p051",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759275520,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "e45080afac9bb759aaf85d2a1d5fb341302c9fad497bd17ffbf2679e8e2ddf24"
+  },
+  {
+    "batch": "p052",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760324096,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "06947038b605e7b30517f69dc714055d3dd766f73c3e466f75d1d759d66913bd"
+  },
+  {
+    "batch": "p053",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f9200d782f2a6962fabbfc9f7354eceb6dfbb4deb1f21bba770fde374324a1ab"
+  },
+  {
+    "batch": "p054",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "11c63649e406455bfcd7eadf8718983477a3962b127a7a83bb5d6fec29a4d45e"
+  },
+  {
+    "batch": "p055",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "4fe0224eacbb1b38b782ebdeccf4f7450a76f252db77092ed6f98af00682b61c"
+  },
+  {
+    "batch": "p056",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "007156050fa22892a338e94a41b58135c45ff5f56d0ccf06b7850b9a7a3b0cec"
+  },
+  {
+    "batch": "p057",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "e5eab370acb93e46f02e578df1dc931afa96fcb0b2ab2367846f43c5907a271a"
+  },
+  {
+    "batch": "p058",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f40635e609b5052ab97fec201960334a93fda406deb2437a895e5982ee69468a"
+  },
+  {
+    "batch": "p059",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "0123c3c9da679f8aee893365ef18e5d270df8a8ea1374ad0d0ec649e68d04749"
+  },
+  {
+    "batch": "p060",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464269312,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "052b714e19cafcb3a3e5274f5f954fc2ab214edbcd4d2c38098a67ce83a8b618"
+  },
+  {
+    "batch": "p061",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "2060fc46fb9b4f4c0b53ecb085ab9f567a4570c9c8fe69535ebb39e564eca87c"
+  },
+  {
+    "batch": "p062",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760324096,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "d39bb124231522ef202dd7923c137764ba6cc961aae5baf4ec1300d49920fe36"
+  },
+  {
+    "batch": "p063",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "2866c7550da0c389c8347eb74eedfa098d600571b6b9a67b09f4dca2c45a50f6"
+  },
+  {
+    "batch": "p064",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "b9c18bafc73029d5a931d933f0e01822afaffaa9e0061dd0b8de9bec81d609e1"
+  },
+  {
+    "batch": "p065",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "51222cd8f90583864e484c0d1a04236a6d25af72b0fedfc575dcdcf24f6fa8f6"
+  },
+  {
+    "batch": "p066",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "a9e295c3ce234beca37024caf171a57ef9163d52e16b9303fefd5950ac02b3fa"
+  },
+  {
+    "batch": "p067",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464273408,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "9bd779443807262ba1d925ae820943a785c76bf18a20f987a88bd18abf2cf17f"
+  },
+  {
+    "batch": "p068",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "13fd1e871e1d6c4d864dd5b296118862c47723cf366ca07b7055649e893da785"
+  },
+  {
+    "batch": "p069",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "8b670ce2c468ba3ebee54f41c753614be3a2083f419a8cf52316071eb7e6f84e"
+  },
+  {
+    "batch": "p070",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464273408,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "33eacb2a6cf3f40becab836965be0e384829742febad64d5262cb36b906aba55"
+  },
+  {
+    "batch": "p071",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "0898afa665c27b77b2801a28a306a5faf66960f9603e344c61f0ba6f743dc96e"
+  },
+  {
+    "batch": "p072",
+    "models": [
+      "Intel(R) Xeon(R) 6973P-C"
+    ],
+    "ram_bytes": 16759279616,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "6532d9f0c86ea10cbd55414e7896db7be62009a3fe092b34b32c2080a744f1f8"
+  },
+  {
+    "batch": "p073",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760311808,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "413952ebaf2e018544d9d240ed74e4d82430e9a6cf6b7d475b18975963593c0c"
+  },
+  {
+    "batch": "p074",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "c02c73ad7a04d8926ab50e39513fe095e1020453a65b7c5846bdcb7a43d25db4"
+  },
+  {
+    "batch": "p075",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "0a0baaa309084fb0a303af41be47a854dfc3b4967b2cc4cc41b639e7f865deb4"
+  },
+  {
+    "batch": "p076",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759279616,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f7c0aa35b29915a53821325f457bf7c8f26526654e8913fdc3ac619b87e19801"
+  },
+  {
+    "batch": "p077",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "28ed9f9894934005a48b5de819736b5d5a4b429e871d6c8ba7b0293a9fdfb8be"
+  },
+  {
+    "batch": "p078",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "817aa47d83ded4fc1424b0ac7140f882f7f6a97f26ac7e74290dda22b1afa853"
+  },
+  {
+    "batch": "p079",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "2822735f32178e80979e25e5da1d00f03719095622be9d4f94487ade0247016d"
+  },
+  {
+    "batch": "p080",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759279616,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "4896a4cb4ee035cf84b8da928aa68e4952bcf9024979feeb51b5be183deb7bb1"
+  },
+  {
+    "batch": "p081",
+    "models": [
+      "Intel(R) Xeon(R) 6973P-C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "fbfb29733ad01a37d472bd5a67d9337f82dbc30a5efbf06ac507a918eb4c636a"
+  },
+  {
+    "batch": "p082",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464273408,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "03b975d24a3656e5d4338f1faf0dd3f93d7e83be0ea471d9fbe742b77e3504d7"
+  },
+  {
+    "batch": "p083",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "a27f321b0da1609caa27bb3beb140efe1713adc07dea55f2613dce648e8dbd9a"
+  },
+  {
+    "batch": "p084",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "a52f5ec2e575fea553f166912d5bc67def6130cdd5e1f4d473b3cb1a6f6a74a1"
+  },
+  {
+    "batch": "p085",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "dc1074a7fefc775be933ed359e03e0c00ac705fc3e06a427e2fb224a92d45b17"
+  },
+  {
+    "batch": "p086",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "8871c171f6f17263da6ea8a600f5c00da52b5f9d6c9dbdb86fc5dbd0173b3687"
+  },
+  {
+    "batch": "p087",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "81719cbd92953e6945bb250f34a110989ad013c6d1f24d4e3295e63fcda91526"
+  },
+  {
+    "batch": "p088",
+    "models": [
+      "Intel(R) Xeon(R) 6973P-C"
+    ],
+    "ram_bytes": 16759271424,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "538fd8d3b718adef171663a218b405d452a4b2eb2279d3ea48a30fe37165ab4a"
+  },
+  {
+    "batch": "p089",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760311808,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "c2cdabcb0eeb0aaee57631f455c33adc7209bdf2bce9ee12111ae59eefcb90a7"
+  },
+  {
+    "batch": "p090",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "a8f936bf45e469392b226638c1a3dd4ce98af786fcde6b08b62bff88ab8059e2"
+  },
+  {
+    "batch": "p091",
+    "models": [
+      "Intel(R) Xeon(R) 6973P-C"
+    ],
+    "ram_bytes": 16759275520,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "996bf38b0c8d9a4662169fc286ea75b5d728b0efd01fa3f8c02661ae65aa06c5"
+  },
+  {
+    "batch": "p092",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "4ee200ba4a1a2fce165c5e188712f457ba9c053a1f3c3f171899a975e2153d56"
+  },
+  {
+    "batch": "p093",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "92061c104ac50fef55158516064af5a6cfdc5fe8c77c7a7c2b45e99478047b9a"
+  },
+  {
+    "batch": "p094",
+    "models": [
+      "Intel(R) Xeon(R) 6973P-C"
+    ],
+    "ram_bytes": 16759283712,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "32cc9360b4ba046d57ea30b84e799e406fc4fb42237ee5c09648637ed3fcdc4f"
+  },
+  {
+    "batch": "p095",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "4c93222f27e1e39f8038cdeb0c3047e244ab59c31d4bc2beb35bfe233d581fe2"
+  },
+  {
+    "batch": "p096",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "73706f147cdead4f4f4906ce13176b35a899fc4668e6efad04a3a2237b0672b1"
+  },
+  {
+    "batch": "p097",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "90fd216dae872e0ad5e947b5b6ea097c93e08ac8fc84f877dd807c13b252507d"
+  },
+  {
+    "batch": "p098",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "c377be32544f60a125884d93c55f2e19a7b3d0b7ad5d608820f4e0db32d07785"
+  },
+  {
+    "batch": "p099",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760324096,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "65d06057b31fe063fce7963965c4b1ad97e3ddb245b3274cc7e2f4ba52377c0a"
+  },
+  {
+    "batch": "p100",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "a181e44d1549084094e11c67631a5e4bae142fbd8203cdbe0eec3ebfda88ff03"
+  },
+  {
+    "batch": "p101",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464269312,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "732a1e4c2af7e9d9b2912041991fdda548813faf54d2957fa83e12b14ac07f68"
+  },
+  {
+    "batch": "p102",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "c5651e25c22ecc9bf4e4e7791c53d8ca6374006e0f6f40e7b6b7c056fa113e08"
+  },
+  {
+    "batch": "p103",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "cdbb335df8347f8ffc0201e7eced900cacafa42cad75ed0e50bca69637d10002"
+  },
+  {
+    "batch": "p104",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "9f91d92d4fb4791ddabd18ccb06ecf5d2c255216b35f78d506a1f06b6c8ab8f3"
+  },
+  {
+    "batch": "p105",
+    "models": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "ram_bytes": 16759279616,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "1645f9f8f713b89b35f9013caac9d5a74cf61bc94dfd96b06b510466084ed425"
+  },
+  {
+    "batch": "p106",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "e57fdd5066281caed5a21c4fcece41c13612ecff56427181b548ad020adbbd64"
+  },
+  {
+    "batch": "p107",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "a5a0927ba8759b47f1ea976c8d8e0af6d7bf0ded5322e8bc16672488b1b61ad2"
+  },
+  {
+    "batch": "p108",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "d7d5434628bb0569b019ea795306a5211a6bd695b9933cdca9d35b174d3d4f8a"
+  },
+  {
+    "batch": "p109",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "d1133ff714684fc93620eb3b301902ca349ae5131db53e9496e789cba5ea4195"
+  },
+  {
+    "batch": "p110",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "dda8daf84c4cc59fee6b8a3ffa60c76b5b67bbb63045d9f34a194f0bd988ea4e"
+  },
+  {
+    "batch": "p111",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "9cce620fb4a8cfee0cf9ed0759ea6e8db30d11ac86f9b5d565265911fd727bb7"
+  },
+  {
+    "batch": "p112",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "bcb4e14218cc401fcbcb0b799cffb7af9d77035da9bb78e6feede6474856e4b1"
+  },
+  {
+    "batch": "p113",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "8e489cefb8c41ed03efd80e38d812f9283cf215778e04d436addb6564a8952d9"
+  },
+  {
+    "batch": "p114",
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "2a934bd96229e735deb8b9a3e979633887c40c039fb509402584c4fbd3eed202"
+  },
+  {
+    "batch": "p115",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760315904,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "41a44ba063b4ffd7e1748814b6dab3044b6aff72508f22efd158aed47b3fd452"
+  },
+  {
+    "batch": "p116",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "f56bef99a7d30606068954109d546698742ff9076d7afcec1db1ad43d5624e66"
+  },
+  {
+    "batch": "p117",
+    "models": [
+      "AMD EPYC 7763 64-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "d5c1c6de79fc24b35a4cc59e8be073d6d62cc9dcf9299d8b0c46be0a08d65f72"
+  },
+  {
+    "batch": "p118",
+    "models": [
+      "Intel(R) Xeon(R) 6975P-C"
+    ],
+    "ram_bytes": 16464277504,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "9eba9fedff60625cf4b6bcf9fa82e7b0cbc4f7cf3ee5a7f8c566b352b7b20d62"
+  },
+  {
+    "batch": "p119",
+    "models": [
+      "AMD EPYC 9V45 96-Core Processor"
+    ],
+    "ram_bytes": 16760320000,
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "affinity": [
+      0,
+      1,
+      2
+    ],
+    "source_sha256": "807706001b897737c520a183805d3c3adf20d1d0102362539347dd1e9eef9e15"
+  }
+]

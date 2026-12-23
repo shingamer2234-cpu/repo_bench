@@ -1,0 +1,66 @@
+{
+  "epoch": "V5_5C_EARLYCHECKPOINT_SMOKE",
+  "component": "5C_early_checkpoint",
+  "cohort": "val",
+  "cases": [
+    {
+      "id": "lt_bien_nhieu_dinh_043",
+      "family": "34c97da08d71772b8d3f3ecf40d55fc9e7fdfa194e9cd34fe7d6622d111caf3a",
+      "source": "Vinh",
+      "group": "lt_bien_nhieu_dinh",
+      "input_sha256": "2ef0d40667a4af1528b9b852a17b7f0200f4690becc238d71620e083b5afc343",
+      "features": {
+        "area_upper_bound": 109,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.49757352210807376,
+        "kit_area_mm2": 81978.19619647769,
+        "pieces_per_kit": 36,
+        "types": 10,
+        "vertices_max": 224
+      },
+      "file": "lt_bien_nhieu_dinh_043.json",
+      "split": "val"
+    }
+  ],
+  "methods": {
+    "control": {
+      "script": "lib/m_arch/e2e_solver.py",
+      "budget": 120,
+      "args": []
+    },
+    "stack": {
+      "script": "lib/m_arch/round5_solver.py",
+      "budget": 120,
+      "args": [
+        "--components",
+        "[\"dense\"]"
+      ]
+    }
+  },
+  "seed": 42,
+  "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "data_dir": "val49_data",
+  "data_archive": "e2e26/val49.tar.enc",
+  "repositories": [
+    "lenamkhanhh/geo-sweeps",
+    "wibulord2k7/geo-sweeps",
+    "KenGieth/geo-sweeps",
+    "thegayaic-cpu/geo-sweeps",
+    "lenamkhanh070820072-cloud/geo-sweeps",
+    "user07080403-lab/geo-sweeps"
+  ],
+  "owners": [
+    0
+  ],
+  "noise_gate": {
+    "total_threshold": 8.32666399786453,
+    "CI_sum_lower_floor": -8.32666399786453,
+    "worst_loss_limit": 2
+  },
+  "requires_internal_control90": true,
+  "selection": "Actualcontrol90 same105s first; observe existing unchanged margin audits and publish atomic certified control bundle early. Parent recovers bundle across cut/mirror-write interruption; reuse certificate only for exact unchanged dense JSON readback. Same120s total/110s gate; no native parameters changed.",
+  "effective_gate": "One VAL49 totalDelta>0,worstloss<=2,allvalid/margin>=1.0001,wall<=110. CI reportonly. Also independently verify final>=actual internal control90, exact output if equal, original internal budget105.",
+  "original_control_source": "06271c99815bba72c6abb8b81662eb7e300de8e4",
+  "smoke_gate": "Previous81-kit loss case must return>=82 kits and independent control floor valid,margin,wall110",
+  "new_reference_or_BTC_audits_authorized": false
+}

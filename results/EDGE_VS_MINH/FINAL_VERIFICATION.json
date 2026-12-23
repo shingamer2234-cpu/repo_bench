@@ -1,0 +1,37 @@
+{
+  "rows": 44,
+  "inputs": 11,
+  "budgets": [
+    20,
+    120
+  ],
+  "independently_rejudged": true,
+  "runtime": {
+    "commit": "8f9aabd9b6d3f4f2bcc973dba9d4b29a7bf158b6",
+    "files": {
+      "e2e26/edge_compare.py": "16f4209dba304bcddebf960cb1d06ce135a33f3b64bbf2b058ffbf4805a73d0b",
+      "e2e26/edge_payload.enc": "3d89222e0e025fdc91017ec4725dd266a50bb55bc194efb3f94a72a010278304",
+      ".github/workflows/e2e26-edge-vs-minh.yml": "37b50189c87c291135388f66a9ad8df98012929b812fcb1789d9ae594f41e50e"
+    },
+    "no_minhs_code_committed": true
+  },
+  "workflow": {
+    "run_id": 49328948375,
+    "url": "https://github.com/lenamkhanhh/geo-sweeps/actions/runs/49328948375",
+    "source": "8f9aabd9b6d3f4f2bcc973dba9d4b29a7bf158b6"
+  },
+  "workflow_completed": true,
+  "default_unchanged": true,
+  "checker_unchanged": true,
+  "no_minhs_code_committed": true,
+  "locked_used": false,
+  "solver_changes": false,
+  "additional_quality_bench": false,
+  "interruption_test_exercised": false,
+  "transient_invalid_JSON_observed": [
+    "minh:40pieces_256vertices_UB44:20s",
+    "minh:serialization_precision:120s",
+    "minh:early_atomic_kill115:20s"
+  ],
+  "stopped": true
+}

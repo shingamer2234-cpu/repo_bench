@@ -1,0 +1,206 @@
+--- a/parity_i1.py
++++ b/parity_i1.py
+@@ -997,6 +997,105 @@
+     return out_blocks, events
+ 
+ 
++
++def _c12_search(data, blocks, variants, pool, ub, deadline, diag):
++    """Bounded beam over true cumulative envelopes, not additive block lengths.
++
++    Retain different terminal profiles at each kit count. Every state includes
++    the envelope of ALL preceding blocks; pairwise-only shift is not sufficient.
++    """
++    vv = list(variants)
++    for k in sorted(pool):
++        if time.perf_counter() >= deadline:
++            break
++        base = next((b for b in blocks if int(b["k"]) == k), None)
++        if base is None:
++            continue
++        # C1 already generated and validated these; no additional Sparrow calls.
++        sig = json.dumps(base["items"], sort_keys=True)
++        for b in sorted(pool[k], key=lambda z: z["length"]):
++            if time.perf_counter() >= deadline:
++                break
++            if b is base or float(b["length"]) > float(base["length"]) * 1.15:
++                continue
++            if json.dumps(b["items"], sort_keys=True) == sig:
++                continue
++            vv.extend(parity._prepare_block_variants(data, [b]))
++            break  # two candidates/k maximum, including original shortest
++    diag["pool_variants"] = len(vv)
++    diag["baseline_variants"] = len(variants)
++    cap = min(int(ub), 200)
++    states = [[] for _ in range(cap + 1)]
++    states[0] = [(0.0, (), None)]
++    expanded = 0
++    # Frontier shape plus terminal variant prevent a narrow scalar-length beam
++    # from discarding complementary edges useful to the next block.
++    def prune(items):
++        picked, seen = [], set()
++        for end, seq, prof in sorted(items, key=lambda z: z[0]):
++            sample = prof[::max(1, len(prof)//16)][:16]
++            key = (seq[-1], tuple(np.nan_to_num(sample-end, neginf=-1e9).round(-1)))
++            if key in seen:
++                continue
++            seen.add(key)
++            picked.append((end, seq, prof))
++            if len(picked) >= 8:
++                break
++        return picked
++    for n in range(cap + 1):
++        if time.perf_counter() >= deadline:
++            break
++        if n:
++            states[n] = prune(states[n])
++        for end, seq, prof in states[n]:
++            for ti, v in enumerate(vv):
++                nn = n + int(v["k"])
++                if nn > cap:
++                    continue
++                for oi in (0, 1):
++                    if time.perf_counter() >= deadline:
++                        diag["timeout"] = True
++                        diag["expanded"] = diag.get("expanded", 0) + expanded
++                        return vv, states
++                    dx = 0.0 if prof is None else max(0.0, parity.pairwise_shift(prof, v["left"][oi]))
++                    ne = max(end, dx + float(v["length"]))
++                    # Beyond 8% excess cannot help the unchanged 1% C3 gate.
++                    if ne > float(data["L"]) * 1.08:
++                        continue
++                    npf = v["right"][oi].copy() if prof is None else np.maximum(prof, v["right"][oi] + dx)
++                    states[nn].append((ne, seq + ((ti, oi),), npf))
++                    expanded += 1
++                    if len(states[nn]) > 32:
++                        states[nn] = prune(states[nn])
++    diag["expanded"] = diag.get("expanded", 0) + expanded
++    return vv, states
++
++
++def _c12_pick(data, search, target_n, baseline, deadline, diag):
++    vv, states = search
++    bp, bl, bn, bm = baseline
++    targets = [target_n] if target_n is not None else range(len(states)-1, max(0, bn-1), -1)
++    for n in targets:
++        if n is None or n <= 0 or n >= len(states):
++            continue
++        for _, seq, _ in sorted(states[n], key=lambda z: z[0])[:3]:
++            if time.perf_counter() >= deadline:
++                return baseline
++            placed, length = parity.place_profile_sequence(data, list(seq), vv)
++            if target_n is None and length > float(data["L"]) + 1e-6:
++                continue
++            if bp is not None and (n < bn or (n == bn and length >= bl - 1e-6)):
++                continue
++            wide = data if length <= float(data["L"]) else dict(data, L=int(math.ceil(length + 10.0)))
++            doc = st.warm_doc(wide, placed, n)
++            ok, verdict, _ = parity.check_with_margin(wide, sb.to_output(wide, doc))
++            if ok and int(verdict.get("n", 0)) == n:
++                diag["adoptions"] = diag.get("adoptions", 0) + 1
++                diag["last"] = {"n": n, "length": length, "baseline_n": bn,
++                                "baseline_length": bl if math.isfinite(bl) else None}
++                return placed, length, n, "c12_cumulative_beam"
++    return baseline
++
+ def _safe_round(val: Any, ndigits: int = 3) -> float | None:
+     if val is None:
+         return None
+@@ -1177,6 +1276,8 @@
+                 if warm_blk is not None:
+                     warm_len = float(warm_blk["length"])
+                     chosen_blk = warm_blk
++                    if pool_by_k is not None:
++                        pool_by_k.setdefault(int(k), []).append(warm_blk)
+                     comp_len: float | None = None
+                     if rem_per >= 4.0:
+                         try:
+@@ -1194,6 +1295,8 @@
+                                 base_doc_override=None,
+                             )
+                             if comp_blk is not None:
++                                if pool_by_k is not None:
++                                    pool_by_k.setdefault(int(k), []).append(comp_blk)
+                                 comp_len = float(comp_blk["length"])
+                                 if comp_len < warm_len:
+                                     chosen_blk = comp_blk
+@@ -1776,7 +1879,7 @@
+                     workers=workers,
+                     reject_reasons=reject_reasons,
+                     slot_weights=c1_slot_weights,
+-                    pool_by_k=raw_pool_by_k if use_gap_b else None,
++                    pool_by_k=raw_pool_by_k,
+                     smallkit_used=smallkit_used,
+                 )
+                 c1_events.extend(ev1)
+@@ -1863,7 +1966,7 @@
+                         reject_reasons=proxy_reject_reasons,
+                         proxy_delta=PROXY_DEFAULT_DELTA,
+                         proxy_meta_out=proxy_meta,
+-                        pool_by_k=raw_pool_by_k if use_gap_b else None,
++                        pool_by_k=raw_pool_by_k,
+                     )
+                     c1_events.extend(ev_px)
+                     timings["c1_proxy_s"] = round(time.perf_counter() - t_px0, 3)
+@@ -1889,7 +1992,7 @@
+                         blocks_by_k,
+                         validate_fn=_validate_and_wrap_block_reason,
+                         work_deadline=work_deadline,
+-                        pool_by_k=raw_pool_by_k if use_gap_b else None,
++                        pool_by_k=raw_pool_by_k,
+                     )
+                     log["gap_l"] = gap_l_info
+                 except Exception as exc:  # noqa: BLE001
+@@ -1918,6 +2021,10 @@
+             # 3. Phase C2: edge-profile block composition (wrapped in try per B1)
+             t_c2_0 = time.perf_counter()
+             blocks = [blocks_by_k[k] for k in sorted(blocks_by_k)]
++
++            c12_diag = log.setdefault("c12", {"variant": "cumulative_beam8", "adoptions": 0})
++            c12_cache = {}
++            c12_remaining = [4.0]
+ 
+             def _compose_c2(target_n: int | None, fallback_budget: float) -> tuple[list[dict[str, Any]] | None, float, int, str, dict[str, Any] | None]:
+                 if use_gap_b and diverse_pool_by_k:
+@@ -1935,6 +2042,23 @@
+                 p, l_val, n_k, m_used = parity.compose_blocks_c2(
+                     data, blocks, variants, target_n=target_n, fallback_budget=fallback_budget, deadline=work_deadline
+                 )
++                baseline = (p, l_val, n_k, m_used)
++                now_c12 = time.perf_counter()
++                if c12_remaining[0] > 0.05 and now_c12 < work_deadline - 1.0:
++                    end_c12 = min(work_deadline - 1.0, now_c12 + min(2.0, c12_remaining[0]))
++                    try:
++                        key = tuple(id(b) for b in blocks)
++                        if key not in c12_cache:
++                            c12_cache[key] = _c12_search(data, blocks, variants, raw_pool_by_k, ub,
++                                                       end_c12 - 0.25, c12_diag)
++                        p, l_val, n_k, m_used = _c12_pick(data, c12_cache[key], target_n,
++                                                        baseline, end_c12, c12_diag)
++                    except Exception as exc:
++                        c12_diag["error"] = f"{type(exc).__name__}: {exc}"
++                    finally:
++                        spent = time.perf_counter() - now_c12
++                        c12_remaining[0] -= spent
++                        c12_diag["seconds"] = round(4.0 - c12_remaining[0], 4)
+                 return p, l_val, n_k, m_used, None
+ 
+             def run_c2_and_adopt(tag: str) -> list[dict[str, Any]]:
+@@ -2085,7 +2209,7 @@
+                                 use_i1b=use_i1b,
+                                 workers=workers,
+                                 reject_reasons=reject_reasons,
+-                                pool_by_k=raw_pool_by_k if use_gap_b else None,
++                                pool_by_k=raw_pool_by_k,
+                             )
+                             c1_events.extend(ev2)
+                             timings["c1_r2_s"] = round(time.perf_counter() - t_ext0, 3)
+@@ -2144,7 +2268,7 @@
+                             use_i1b=use_i1b,
+                             workers=workers,
+                             reject_reasons=reject_reasons,
+-                            pool_by_k=raw_pool_by_k if use_gap_b else None,
++                            pool_by_k=raw_pool_by_k,
+                         )
+                         c1_events.extend(ev2)
+                         timings["c1_r2_s"] = round(time.perf_counter() - t_ext0, 3)

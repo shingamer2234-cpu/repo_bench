@@ -1,0 +1,8 @@
+{
+  "cohort": "reference",
+  "cases": 33,
+  "original_source_bytes_matched": true,
+  "canonical_json_equality_verified": 3,
+  "payload_sha256": "3ea53ed94ff2910fe75601366999e60c755e9e135d976deb3b83f9834eccda6e",
+  "solver_executed": false
+}

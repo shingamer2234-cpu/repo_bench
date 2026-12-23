@@ -1,0 +1,11 @@
+{
+  "independently_rejudged": true,
+  "rows": 44,
+  "inputs": 11,
+  "budgets": [
+    20,
+    120
+  ],
+  "minh_commit": "c367503e20714d6fee51553b6cf210b7a70d798e",
+  "solver_sources_modified": false
+}

@@ -1,0 +1,41 @@
+{
+  "cohort": "btc",
+  "cases": 790,
+  "candidate_kits": 14737,
+  "accepted": 790,
+  "margin_ok": 790,
+  "empty_output_cases": 0,
+  "max_wall": 101.04177095899999,
+  "budget": 120,
+  "cpus": 3,
+  "checker_unchanged": true,
+  "default_rerun": false,
+  "cached_default_is_different_runner": true,
+  "comparisons": {
+    "cached_default": {
+      "cases": 790,
+      "candidate_kits": 14737,
+      "reference_kits": 14627,
+      "kit_delta": 110,
+      "worst_kit_delta": -8,
+      "WTL": [
+        165,
+        579,
+        46
+      ],
+      "total_WA_delta": -42322724.1343705,
+      "mean_WA_delta": -53573.068524519615,
+      "mean_WA_ci95": [
+        -69232.70593369122,
+        -37966.4304585889
+      ]
+    }
+  },
+  "gates": {
+    "all_valid_margin": true,
+    "max_wall110": true,
+    "kits_gt_cached790": true
+  },
+  "passed": true,
+  "no_default_promotion": true
+}

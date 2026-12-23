@@ -1,0 +1,310 @@
+{
+ "purpose": "Robustness check on the team practice set (VinhTg/xep-rap-song-song luyen-tap-1000.zip): 5 cases per group x 10 groups, seed 20261212.",
+ "dataset": "https://github.com/VinhTg/xep-rap-song-song",
+ "dataset_commit": "56d4b38b3b6b01691a7e9ba48fe17ef51bc9c331",
+ "archive": "Demo_Hackathon/luyen-tap-1000.zip",
+ "budget_seconds": 120,
+ "seed": 42,
+ "cases": [
+  {
+   "id": "lt_bien_nhieu_dinh_013",
+   "stratum": 0,
+   "group": "lt_bien_nhieu_dinh",
+   "sha256": "e97cae77057f75e642b8a3bf5dfd122d31eff5ba5ab032d3701bfb0a421c2f55"
+  },
+  {
+   "id": "lt_bien_nhieu_dinh_021",
+   "stratum": 0,
+   "group": "lt_bien_nhieu_dinh",
+   "sha256": "16f2e14f405607fef96fab5b1bde334f76842f0313b33d8e38051abd7dc4a784"
+  },
+  {
+   "id": "lt_bien_nhieu_dinh_035",
+   "stratum": 0,
+   "group": "lt_bien_nhieu_dinh",
+   "sha256": "9ef2123be34c27bca46b21b0d54ca0a874647d9040d40b5afae9738a8c5b6ffe"
+  },
+  {
+   "id": "lt_bien_nhieu_dinh_037",
+   "stratum": 0,
+   "group": "lt_bien_nhieu_dinh",
+   "sha256": "9761325b597143a55622d9d5922123dd21b176ade502449a06658f95917deec2"
+  },
+  {
+   "id": "lt_bien_nhieu_dinh_039",
+   "stratum": 0,
+   "group": "lt_bien_nhieu_dinh",
+   "sha256": "c07a2c1ea26b2b707b818002f3aaca717052a88d1a2e5091b4286e4de12dde53"
+  },
+  {
+   "id": "lt_chenh_kich_thuoc_063",
+   "stratum": 1,
+   "group": "lt_chenh_kich_thuoc",
+   "sha256": "d17d5c16d31b6d232c0ef0156c7d09626a765a43f7399d8b842bd4784095d194"
+  },
+  {
+   "id": "lt_chenh_kich_thuoc_070",
+   "stratum": 1,
+   "group": "lt_chenh_kich_thuoc",
+   "sha256": "77caea7538f91445aec4474f2ea3499423fdf8161e11d2876b6347043c3d17c1"
+  },
+  {
+   "id": "lt_chenh_kich_thuoc_082",
+   "stratum": 1,
+   "group": "lt_chenh_kich_thuoc",
+   "sha256": "a728cbc958dbb4edd392b773355bcfc0ee9bef69c96335634f53244b5f11ca6a"
+  },
+  {
+   "id": "lt_chenh_kich_thuoc_083",
+   "stratum": 1,
+   "group": "lt_chenh_kich_thuoc",
+   "sha256": "cf8109306a1b23f3219e0197173e74261146a4f5b36a6308aa6b91061eff2ae7"
+  },
+  {
+   "id": "lt_chenh_kich_thuoc_089",
+   "stratum": 1,
+   "group": "lt_chenh_kich_thuoc",
+   "sha256": "d383ab27a75d628bdf6820dd57f5cb6b2c831b95fd8710fba836d261645ca226"
+  },
+  {
+   "id": "lt_dinh_thang_hang_002",
+   "stratum": 2,
+   "group": "lt_dinh_thang_hang",
+   "sha256": "e86cd8f36eda1e8150ae3c62dfb7d6ff04cea5b3404245ed6a3945c6c73b97c8"
+  },
+  {
+   "id": "lt_dinh_thang_hang_011",
+   "stratum": 2,
+   "group": "lt_dinh_thang_hang",
+   "sha256": "df3871cb2a435a587d869effb25d48e82bd6bdcabdddd2da971526b691380f38"
+  },
+  {
+   "id": "lt_dinh_thang_hang_017",
+   "stratum": 2,
+   "group": "lt_dinh_thang_hang",
+   "sha256": "f4d3052a5e71e7e97b63aaf8a80fd9b4a6d9f1c56eacb918730178383166c0e1"
+  },
+  {
+   "id": "lt_dinh_thang_hang_079",
+   "stratum": 2,
+   "group": "lt_dinh_thang_hang",
+   "sha256": "309281199f0895e13a057355d78ff5e53118ea28c3c7bceb3b6325db02bc3809"
+  },
+  {
+   "id": "lt_dinh_thang_hang_083",
+   "stratum": 2,
+   "group": "lt_dinh_thang_hang",
+   "sha256": "0d128cba18148183de10d746e0313a5b0f8fcdfd49959089ceccb0a5e9094072"
+  },
+  {
+   "id": "lt_luoi_tron_030",
+   "stratum": 3,
+   "group": "lt_luoi_tron",
+   "sha256": "e8b749e58e66029750a538a97340c1a9de94fe08463a7e47f2c8522bf332baa3"
+  },
+  {
+   "id": "lt_luoi_tron_047",
+   "stratum": 3,
+   "group": "lt_luoi_tron",
+   "sha256": "28bba722b2dc00e35447c320337904235c66c8222dd9ed0dbeca6ed9b6721201"
+  },
+  {
+   "id": "lt_luoi_tron_060",
+   "stratum": 3,
+   "group": "lt_luoi_tron",
+   "sha256": "1f8396614b66cf335631c712ed28c55f6ed3ee7077d7c3f44379d4bcd74fc789"
+  },
+  {
+   "id": "lt_luoi_tron_095",
+   "stratum": 3,
+   "group": "lt_luoi_tron",
+   "sha256": "739aad5546687a266b13c8d8100ece6318aad3b4502cdb8a80d8816f46441001"
+  },
+  {
+   "id": "lt_luoi_tron_096",
+   "stratum": 3,
+   "group": "lt_luoi_tron",
+   "sha256": "5bd80afa49db93a18b5ec215755d7a59150149bc528e47c4e500cb3b9e62af8a"
+  },
+  {
+   "id": "lt_nhieu_loai_013",
+   "stratum": 4,
+   "group": "lt_nhieu_loai",
+   "sha256": "7162e54f84c8e3f6568328cd0ba657e4f7d4bf04fcefe138dcfc6b1f604ea30c"
+  },
+  {
+   "id": "lt_nhieu_loai_038",
+   "stratum": 4,
+   "group": "lt_nhieu_loai",
+   "sha256": "84c5a64f53d7cce893c8b04389dd8002ff45bdf7442d8b90099c2c2243fd6498"
+  },
+  {
+   "id": "lt_nhieu_loai_049",
+   "stratum": 4,
+   "group": "lt_nhieu_loai",
+   "sha256": "1e08677c327ee6e3685a0d97648d90d6ac3d68d29be3fd964e976834d5ab06bb"
+  },
+  {
+   "id": "lt_nhieu_loai_064",
+   "stratum": 4,
+   "group": "lt_nhieu_loai",
+   "sha256": "232b22853d0afa8405816a36f987a67de4498e09dcb972d677f48948240a6d4c"
+  },
+  {
+   "id": "lt_nhieu_loai_075",
+   "stratum": 4,
+   "group": "lt_nhieu_loai",
+   "sha256": "50d2649c581f8f69b109525deecc9b3755faf919e24682c917236411a51137c8"
+  },
+  {
+   "id": "lt_rang_long_056",
+   "stratum": 5,
+   "group": "lt_rang_long",
+   "sha256": "fd67451561bb37d96632ecb223266bc26683e7ecdefa746315a0308250db7d06"
+  },
+  {
+   "id": "lt_rang_long_063",
+   "stratum": 5,
+   "group": "lt_rang_long",
+   "sha256": "57e9a80acc1037e2f2653f612839a5c84d7cd8bcd6004aa22a9ea62673a87608"
+  },
+  {
+   "id": "lt_rang_long_066",
+   "stratum": 5,
+   "group": "lt_rang_long",
+   "sha256": "dcc07fee4c67aea0f976f34e2b33fb8600204e88c905821e242f7c2822a3a2c9"
+  },
+  {
+   "id": "lt_rang_long_071",
+   "stratum": 5,
+   "group": "lt_rang_long",
+   "sha256": "3be0517a5d7e7886e86881d74e1f961169dc125b758523b23e41d0bcc5f06d39"
+  },
+  {
+   "id": "lt_rang_long_100",
+   "stratum": 5,
+   "group": "lt_rang_long",
+   "sha256": "b58e977f845303e90a4d2366ab0e0f746972daa7a41cfddf2b1813b8e646200c"
+  },
+  {
+   "id": "lt_rap_trai_phai_035",
+   "stratum": 6,
+   "group": "lt_rap_trai_phai",
+   "sha256": "e680f8474be7a1293bcd2f868c5f5234281a9704d40f8adc163183451b2fb00b"
+  },
+  {
+   "id": "lt_rap_trai_phai_040",
+   "stratum": 6,
+   "group": "lt_rap_trai_phai",
+   "sha256": "65a3f13424689fa4b915f38f1299add7af8d1e3490542af57c963ec723416abe"
+  },
+  {
+   "id": "lt_rap_trai_phai_043",
+   "stratum": 6,
+   "group": "lt_rap_trai_phai",
+   "sha256": "c3d53552fab92f6a9676f016d6caea74c07aa28bf15d4ca61f1480081428a6c6"
+  },
+  {
+   "id": "lt_rap_trai_phai_056",
+   "stratum": 6,
+   "group": "lt_rap_trai_phai",
+   "sha256": "4d10db9fb971cd666b3b3b4c0998d037013d085fe0d76af88853b50203fb407b"
+  },
+  {
+   "id": "lt_rap_trai_phai_085",
+   "stratum": 6,
+   "group": "lt_rap_trai_phai",
+   "sha256": "939eac3e617d533b045618ccaa3302006cfc974d32b4a88fd80b1f7916f703cd"
+  },
+  {
+   "id": "lt_tron_khe_1mm_012",
+   "stratum": 7,
+   "group": "lt_tron_khe_1mm",
+   "sha256": "9e8be414a0a60025ea1321ea275c9faebb5417e4fcd5389a74e789d31d83d80b"
+  },
+  {
+   "id": "lt_tron_khe_1mm_013",
+   "stratum": 7,
+   "group": "lt_tron_khe_1mm",
+   "sha256": "b064230480b75d82e8ebb5e384d20beb65cf51580d6f504d1913c7dfd160776e"
+  },
+  {
+   "id": "lt_tron_khe_1mm_072",
+   "stratum": 7,
+   "group": "lt_tron_khe_1mm",
+   "sha256": "e290d870a133044617035c4a14f995c19115d9c4d22e9844b35a26c0569ca808"
+  },
+  {
+   "id": "lt_tron_khe_1mm_074",
+   "stratum": 7,
+   "group": "lt_tron_khe_1mm",
+   "sha256": "0ef45c3528ddc7fc95d69c29aff4fedbfa0168d94bfd96595ad85e3011019199"
+  },
+  {
+   "id": "lt_tron_khe_1mm_086",
+   "stratum": 7,
+   "group": "lt_tron_khe_1mm",
+   "sha256": "54b2761a4529fb6d038e4d5417836a3e84e012bd63faf83be5fa6346731a380c"
+  },
+  {
+   "id": "lt_tron_trong_rap_L_023",
+   "stratum": 8,
+   "group": "lt_tron_trong_rap_L",
+   "sha256": "b1dee43a1e087fe7d4ee1e88f79d329b13a62fd5280cbc584405a9c5c56c16dc"
+  },
+  {
+   "id": "lt_tron_trong_rap_L_084",
+   "stratum": 8,
+   "group": "lt_tron_trong_rap_L",
+   "sha256": "cbb49232fd924765c594a92f1f77228f0093c01ae5cfdfcf637235921fa2155b"
+  },
+  {
+   "id": "lt_tron_trong_rap_L_093",
+   "stratum": 8,
+   "group": "lt_tron_trong_rap_L",
+   "sha256": "60a27f91d45bbf80a63346175ccc3a1e1f72b1b7f39bbd0052668736d728dec3"
+  },
+  {
+   "id": "lt_tron_trong_rap_L_095",
+   "stratum": 8,
+   "group": "lt_tron_trong_rap_L",
+   "sha256": "d1d70013afe2ab10ade0bb25376ac993c0bc0632149d9dfb517d67a8a1ab8a4c"
+  },
+  {
+   "id": "lt_tron_trong_rap_L_099",
+   "stratum": 8,
+   "group": "lt_tron_trong_rap_L",
+   "sha256": "259a8ac2fcf691af0fa0c630fb11d398803653d36085ea48f7aab97c26097011"
+  },
+  {
+   "id": "lt_xoay_cheo_009",
+   "stratum": 9,
+   "group": "lt_xoay_cheo",
+   "sha256": "0d7dbbd3f7ce7b3c7f5b9dad4aeea6979a7c289eb353d4b335ccfea80eb0dfc0"
+  },
+  {
+   "id": "lt_xoay_cheo_017",
+   "stratum": 9,
+   "group": "lt_xoay_cheo",
+   "sha256": "672769184739ff2c0346ff46085c015c1ae51ac8f95414eaefc9821b9c2d480a"
+  },
+  {
+   "id": "lt_xoay_cheo_044",
+   "stratum": 9,
+   "group": "lt_xoay_cheo",
+   "sha256": "284a9e990c9f63df0f814d8cb1226a61d79a26e4a271a0e8a6d612ced06682fe"
+  },
+  {
+   "id": "lt_xoay_cheo_049",
+   "stratum": 9,
+   "group": "lt_xoay_cheo",
+   "sha256": "209d853d46149510f2a723484eb8b58c737c34731f96958407a6ff9a896162f9"
+  },
+  {
+   "id": "lt_xoay_cheo_081",
+   "stratum": 9,
+   "group": "lt_xoay_cheo",
+   "sha256": "3778186483c50a059d0f8c4c76b4579f0ee5acfd6849751683cd0f020efd15b3"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "rows": 26,
+    "independently_rejudged": true,
+    "plan_sha256": "18552037b39422346e0aa8f1be69cbbd70fee4923442dceca107dfbc6384588b",
+    "sources_sha256": "f5b71a32a8b49074c1c81b1b84f765c8c2130edc7e03d47a8a1ae3c7418bdb12"
+  },
+  {
+    "repository": "wibulord2k7/geo-sweeps",
+    "rows": 24,
+    "independently_rejudged": true,
+    "plan_sha256": "18552037b39422346e0aa8f1be69cbbd70fee4923442dceca107dfbc6384588b",
+    "sources_sha256": "f5b71a32a8b49074c1c81b1b84f765c8c2130edc7e03d47a8a1ae3c7418bdb12"
+  },
+  {
+    "repository": "KenGieth/geo-sweeps",
+    "rows": 24,
+    "independently_rejudged": true,
+    "plan_sha256": "18552037b39422346e0aa8f1be69cbbd70fee4923442dceca107dfbc6384588b",
+    "sources_sha256": "f5b71a32a8b49074c1c81b1b84f765c8c2130edc7e03d47a8a1ae3c7418bdb12"
+  }
+]

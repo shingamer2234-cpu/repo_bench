@@ -1,0 +1,8 @@
+{
+  "cohort": "btc",
+  "cases": 790,
+  "original_source_bytes_matched": true,
+  "canonical_json_equality_verified": 90,
+  "payload_sha256": "a6c1e753f64156a98679f05640f41c4200b82906389080933558f09bd33a52e8",
+  "solver_executed": false
+}

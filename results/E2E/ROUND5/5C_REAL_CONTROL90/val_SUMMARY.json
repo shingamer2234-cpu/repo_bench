@@ -1,0 +1,108 @@
+{
+  "cohort": "val",
+  "cases": 49,
+  "gates": {
+    "valid_margin": true,
+    "wall110": true,
+    "valid_reference": true,
+    "total_positive": false,
+    "worstloss_le2": false,
+    "actual_control90_present": false,
+    "actual_control90_valid": false,
+    "actual_control90_preserved": false,
+    "exact_control_output_when_equal": false,
+    "original_control90_budget": false
+  },
+  "maxwall": 109.024440185,
+  "own_kits": 1168,
+  "CI_report_only": true,
+  "unconditional_win_claim": false,
+  "comparison": {
+    "cases": 49,
+    "candidate_kits": 1168,
+    "reference_kits": 1239,
+    "kit_delta": -71,
+    "worst_loss": 81,
+    "WTL": [
+      3,
+      44,
+      2
+    ],
+    "kit_delta_sum_CI95": [
+      -242.0,
+      26.0
+    ],
+    "candidate_total_WA": 110802379.80888844,
+    "reference_total_WA": 106226722.93770966,
+    "WA_delta": 4575656.871178788
+  },
+  "WA_delta_sum_CI95": [
+    -5717348.6784315,
+    19920701.67574408
+  ],
+  "sources": {
+    "BTC": {
+      "cases": 29,
+      "candidate_kits": 552,
+      "reference_kits": 552,
+      "kit_delta": 0,
+      "worst_loss": 1,
+      "WTL": [
+        1,
+        27,
+        1
+      ],
+      "kit_delta_sum_CI95": [
+        -3.0,
+        3.0
+      ],
+      "candidate_total_WA": 49185086.299285494,
+      "reference_total_WA": 49156042.351688996,
+      "WA_delta": 29043.947596500628
+    },
+    "Vinh": {
+      "cases": 20,
+      "candidate_kits": 616,
+      "reference_kits": 687,
+      "kit_delta": -71,
+      "worst_loss": 81,
+      "WTL": [
+        2,
+        17,
+        1
+      ],
+      "kit_delta_sum_CI95": [
+        -242.0,
+        27.0
+      ],
+      "candidate_total_WA": 61617293.50960294,
+      "reference_total_WA": 57070680.586020656,
+      "WA_delta": 4546612.9235822875
+    }
+  },
+  "losses": [
+    {
+      "case_id": "set_000688",
+      "control_n": 29,
+      "n": 28,
+      "delta": -1
+    },
+    {
+      "case_id": "lt_bien_nhieu_dinh_043",
+      "control_n": 82,
+      "n": 1,
+      "delta": -81
+    }
+  ],
+  "passed": false,
+  "internal_control90_total": 1167,
+  "optional_gain_over_internal_control90": 0,
+  "functional_preservation_passed": false,
+  "performance_gate_passed": false,
+  "internal_control90_losses": [
+    "lt_bien_nhieu_dinh_043"
+  ],
+  "internal_control90_cases": 48,
+  "own_kits_on_internal_control_cases": 1167,
+  "internal_control_comparison_scope": "Only cases with an archived real internal control90 output; missing control outputs are failures, not zero-kit controls."
+}

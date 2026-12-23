@@ -1,0 +1,46 @@
+{
+  "cohort": "smoke",
+  "cases": 1,
+  "own_kits": 82,
+  "maxwall": 106.68082209800002,
+  "CI_report_only": true,
+  "gates": {
+    "n_ge82": true,
+    "valid_margin": true,
+    "wall110": true,
+    "actual_control90_present": true,
+    "actual_control90_valid": true,
+    "actual_control90_preserved": true,
+    "exact_control_output_when_equal": true,
+    "original_control90_budget": true
+  },
+  "internal_control90_cases": 1,
+  "internal_control90_completed_cases": 1,
+  "early_checkpoint_recovered_cases": 0,
+  "internal_control90_total": 82,
+  "own_kits_on_internal_control_cases": 82,
+  "optional_gain_over_internal_control90": 0,
+  "functional_preservation_passed": true,
+  "performance_gate_passed": true,
+  "internal_control90_losses": [],
+  "comparison": {
+    "cases": 1,
+    "candidate_kits": 82,
+    "reference_kits": 82,
+    "kit_delta": 0,
+    "worst_loss": 0,
+    "WTL": [
+      0,
+      1,
+      0
+    ],
+    "kit_delta_sum_CI95": [
+      0.0,
+      0.0
+    ],
+    "candidate_total_WA": 2277787.9118888294,
+    "reference_total_WA": 2277787.9118888294,
+    "WA_delta": 0.0
+  },
+  "passed": true
+}

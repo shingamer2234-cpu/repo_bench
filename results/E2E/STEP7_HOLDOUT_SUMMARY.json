@@ -1,0 +1,98 @@
+{
+  "cohort": "holdout",
+  "cases": 100,
+  "candidate_kits": 1860,
+  "accepted": 100,
+  "margin_ok": 100,
+  "max_wall": 98.84408318599998,
+  "budget": 120,
+  "cpus": 3,
+  "checker_unchanged": true,
+  "default_rerun": false,
+  "cached_default_is_different_runner": true,
+  "comparisons": {
+    "cached_default": {
+      "cases": 100,
+      "candidate_kits": 1860,
+      "reference_kits": 1850,
+      "kit_delta": 10,
+      "worst_kit_delta": -1,
+      "WTL": [
+        17,
+        76,
+        7
+      ],
+      "total_WA_delta": -2811084.6418850003,
+      "mean_WA_delta": -28110.846418850004,
+      "mean_WA_ci95": [
+        -61565.291996139495,
+        5374.403326481258
+      ]
+    },
+    "exclude_DEV40": {
+      "cases": 95,
+      "candidate_kits": 1767,
+      "reference_kits": 1757,
+      "kit_delta": 10,
+      "worst_kit_delta": -1,
+      "WTL": [
+        16,
+        73,
+        6
+      ],
+      "total_WA_delta": -2918448.5271774996,
+      "mean_WA_delta": -30720.510812394732,
+      "mean_WA_ci95": [
+        -64468.01469763987,
+        3595.9417994086957
+      ]
+    },
+    "exclude_DEV40_VAL49": {
+      "cases": 91,
+      "candidate_kits": 1666,
+      "reference_kits": 1656,
+      "kit_delta": 10,
+      "worst_kit_delta": -1,
+      "WTL": [
+        14,
+        73,
+        4
+      ],
+      "total_WA_delta": -2781830.9635539996,
+      "mean_WA_delta": -30569.57102806593,
+      "mean_WA_ci95": [
+        -63948.74294747898,
+        2670.5438467343333
+      ]
+    }
+  },
+  "overlap": {
+    "dev_overlap": [
+      "set_000056",
+      "set_000204",
+      "set_000673",
+      "set_000753",
+      "set_000871"
+    ],
+    "val_overlap": [
+      "set_000198",
+      "set_000674",
+      "set_000749",
+      "set_000831"
+    ],
+    "report_counts": [
+      100,
+      95,
+      91
+    ],
+    "not_claimed_wholly_unseen": true
+  },
+  "gates": {
+    "all_valid_margin": true,
+    "max_wall110": true,
+    "WA_ci_entirely_negative": false,
+    "no_loss_over_one": true
+  },
+  "passed": false,
+  "no_default_promotion": true
+}

@@ -1,0 +1,31 @@
+--- a/parity_i1.py
++++ b/parity_i1.py
+@@ -2126,6 +2126,28 @@
+                                 "excess": round(excess_n1, 6),
+                             }
+                         )
++                        gf_t = time.perf_counter()
++                        gf_end = work_deadline - 1.6
++                        gf_d = log["gf"] = dict(arm="L",target=int(best_n+1),before=int(best_n),
++                                              attempted=False,adopted=False,available=round(gf_end-gf_t,3))
++                        if p_n1 and n_n1==best_n+1 and gf_end>gf_t+.5:
++                            next_branch = "gf_lns"
++                            import types
++                            sys.modules["pj_host"] = types.SimpleNamespace(**globals())
++                            gf_d["attempted"] = True
++                            gf_i = {}
++                            try:
++                                gf_mod = __import__("gf_lns")
++                                gf_out = gf_mod.improve(data,copy.deepcopy(p_n1),int(best_n+1),copy.deepcopy(blocks),gf_end,seed,gf_i)
++                                gf_d["returned"] = bool(gf_out)
++                                if gf_out and len(gf_out)==len(p_n1) and time.perf_counter()<hard_deadline:
++                                    gf_cand = sb.to_output(data,st.warm_doc(data,gf_out,best_n+1))
++                                    gf_d["adopted"]=update_incumbent(gf_cand,"gf_lns")
++                            except Exception as gf_exc:
++                                gf_d["error"]=repr(gf_exc)[:300]
++                            finally:
++                                gf_d["elapsed"]=round(time.perf_counter()-gf_t,3)
++                                gf_d["detail"]=json.loads(json.dumps(gf_i,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)[:100]))
+                     elif not can_c3 and rem >= 12.0:
+                         next_branch = "r2"
+                         c1_extended = True

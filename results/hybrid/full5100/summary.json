@@ -1,0 +1,239 @@
+{
+  "part:BTC1000": {
+    "cases": 1000,
+    "valid": 1000,
+    "kits": 19236,
+    "coverage_pct": 83.0176596
+  },
+  "part:BoundStress-1000": {
+    "cases": 1000,
+    "valid": 1000,
+    "kits": 37978,
+    "coverage_pct": 77.9837459
+  },
+  "part:Syn-Adv-2000": {
+    "cases": 2000,
+    "valid": 2000,
+    "kits": 34920,
+    "coverage_pct": 62.139656249999994
+  },
+  "part:Syn-Disk-100": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 1969,
+    "coverage_pct": 81.28284000000001
+  },
+  "part:Syn-Morph-1000": {
+    "cases": 1000,
+    "valid": 1000,
+    "kits": 17683,
+    "coverage_pct": 76.68633609999999
+  },
+  "group:ANTI_SOLVER_TRAPS": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 2828,
+    "coverage_pct": 76.971816
+  },
+  "group:BIMODAL_LARGE_TINY": {
+    "cases": 20,
+    "valid": 20,
+    "kits": 234,
+    "coverage_pct": 78.681375
+  },
+  "group:BTC": {
+    "cases": 1000,
+    "valid": 1000,
+    "kits": 19236,
+    "coverage_pct": 83.0176596
+  },
+  "group:CONCAVE_HOST_GUEST": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 3241,
+    "coverage_pct": 71.7343616
+  },
+  "group:DPV_MANY_TYPES_NFP_EXPLOSION": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 4180,
+    "coverage_pct": 62.366077600000004
+  },
+  "group:DPV_NON_90_ANGLE_TRAP": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 5036,
+    "coverage_pct": 71.275356
+  },
+  "group:DPV_OUTWARD_SIMPLIFY_SERRATION": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 2164,
+    "coverage_pct": 61.74113679999999
+  },
+  "group:DPV_POLYLABEL_THIN_CAVITY_TRAP": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 4179,
+    "coverage_pct": 44.069656800000004
+  },
+  "group:HIGH_VERTEX_CURVED": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 1001,
+    "coverage_pct": 77.1022544
+  },
+  "group:LNK_82PCT_DENSITY_CLIFF": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 5689,
+    "coverage_pct": 45.5569824
+  },
+  "group:LNK_DIRECT_TRIG_HIGH_VERTEX": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 2555,
+    "coverage_pct": 64.999202
+  },
+  "group:LNK_LONG_THIN_SWARM_360": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 7225,
+    "coverage_pct": 78.0713976
+  },
+  "group:LNK_MULTI_SCALE_CIRCLES_CONCAVE": {
+    "cases": 250,
+    "valid": 250,
+    "kits": 3892,
+    "coverage_pct": 69.0374408
+  },
+  "group:LONG_THIN_SLIVERS_INTERLOCK": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 1520,
+    "coverage_pct": 76.3350752
+  },
+  "group:MICRO_FRAGMENTS": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 4000,
+    "coverage_pct": 85.7904984
+  },
+  "group:MICRO_SWARM_HIGH_QTY": {
+    "cases": 20,
+    "valid": 20,
+    "kits": 798,
+    "coverage_pct": 83.359015
+  },
+  "group:MULTI_SCALE_APOLLONIAN": {
+    "cases": 20,
+    "valid": 20,
+    "kits": 350,
+    "coverage_pct": 84.025075
+  },
+  "group:MULTI_SCALE_CIRCLES": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 1663,
+    "coverage_pct": 79.4543792
+  },
+  "group:NEAR_W_GAP_TRAPS": {
+    "cases": 20,
+    "valid": 20,
+    "kits": 306,
+    "coverage_pct": 83.99846
+  },
+  "group:OBLIQUE_TILTED_NON_ORTHO": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 1983,
+    "coverage_pct": 77.5511096
+  },
+  "group:UNIFORM_HEX_PACKING": {
+    "cases": 20,
+    "valid": 20,
+    "kits": 281,
+    "coverage_pct": 76.350275
+  },
+  "group:WEIRD_STAR_ORGANIC_HYBRID": {
+    "cases": 125,
+    "valid": 125,
+    "kits": 1447,
+    "coverage_pct": 68.5511944
+  },
+  "group:lt_bien_nhieu_dinh": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 5244,
+    "coverage_pct": 77.954633
+  },
+  "group:lt_chenh_kich_thuoc": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 1923,
+    "coverage_pct": 43.123181
+  },
+  "group:lt_dinh_thang_hang": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 9486,
+    "coverage_pct": 96.461745
+  },
+  "group:lt_luoi_tron": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 1332,
+    "coverage_pct": 78.579049
+  },
+  "group:lt_nhieu_loai": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 4703,
+    "coverage_pct": 83.103413
+  },
+  "group:lt_rang_long": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 2922,
+    "coverage_pct": 88.484469
+  },
+  "group:lt_rap_trai_phai": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 3696,
+    "coverage_pct": 87.711684
+  },
+  "group:lt_tron_khe_1mm": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 308,
+    "coverage_pct": 62.406817999999994
+  },
+  "group:lt_tron_trong_rap_L": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 6070,
+    "coverage_pct": 70.766642
+  },
+  "group:lt_xoay_cheo": {
+    "cases": 100,
+    "valid": 100,
+    "kits": 2294,
+    "coverage_pct": 91.245825
+  },
+  "ALL": {
+    "cases": 5100,
+    "valid": 5100,
+    "kits": 111786,
+    "coverage_pct": 72.56771335294118
+  },
+  "G2_comparison": {
+    "cases": 4100,
+    "G2": 88264,
+    "BOLT": 92550,
+    "wins": 1600,
+    "ties": 2286,
+    "losses": 214,
+    "delta_pp": 3.73988343902439
+  }
+}

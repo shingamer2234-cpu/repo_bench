@@ -1,0 +1,8 @@
+{
+  "cohort": "holdout",
+  "cases": 100,
+  "original_source_bytes_matched": true,
+  "canonical_json_equality_verified": 10,
+  "payload_sha256": "5478c8b82282c2f3975522ab12c30c55e1bd924c0b1ec0c44dc7c2324ff6a3e0",
+  "solver_executed": false
+}

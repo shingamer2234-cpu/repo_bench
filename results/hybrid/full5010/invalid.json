@@ -1,0 +1,48 @@
+[
+  {
+    "case_id": "set_000125",
+    "group": "BTC",
+    "part": "BTC1000",
+    "split": "dev_val",
+    "seed": 42,
+    "order": [
+      "H"
+    ],
+    "sha256": "0024c00baa44e1c44f13ae09e878e941bc52735da103fde3421fe676a04cbde4",
+    "method": "H",
+    "status": "TIMEOUT",
+    "wall_s": 120.8574,
+    "timeout": true,
+    "crashed": false,
+    "exit_code": 0,
+    "n": 0,
+    "utilization": 0.0,
+    "valid": false,
+    "checker_valid": true,
+    "margin_ok": true,
+    "min_gap_lb_mm": 1.02159,
+    "raw_n": 23,
+    "checker_errors": [],
+    "batch": "s056",
+    "cpus": [
+      0,
+      1,
+      2
+    ],
+    "budget": 120,
+    "run": "50365088836",
+    "details": {
+      "source": null,
+      "tile_rc": 0,
+      "u_cpu": 1,
+      "u_status": "TIMEOUT",
+      "u_n": 23,
+      "u_ok": true,
+      "tile_n": 23,
+      "tile_ok": true,
+      "winner": "ultimate"
+    },
+    "layout": "5_H.json",
+    "artifact_dir": "hvfull5010a\\s056"
+  }
+]

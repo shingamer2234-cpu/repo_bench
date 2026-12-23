@@ -1,0 +1,60 @@
+{
+  "cohorts": {
+    "smoke": {
+      "cases": 1,
+      "rows": 1,
+      "source": "7fa24afd0a3ab1644f7d70bd34581d7883f3122c",
+      "runs": [
+        49239144565
+      ],
+      "independently_rejudged": true,
+      "passed": true
+    },
+    "val": {
+      "cases": 49,
+      "rows": 98,
+      "source": "1c6c74c6854927a09c27aa0b382cb5b9b5ae3e48",
+      "runs": [
+        49240433237
+      ],
+      "independently_rejudged": true,
+      "passed": true
+    },
+    "reference": {
+      "cases": 33,
+      "rows": 66,
+      "source": "0b16831836fd567bf1f47005bb00aa6175a0afc9",
+      "runs": [
+        49242809347
+      ],
+      "independently_rejudged": true,
+      "passed": false
+    },
+    "btc": {
+      "cases": 790,
+      "rows": 1580,
+      "source": "09bfa4f30682ae551b9cdffedda344149345664a",
+      "runs": [
+        49243116052,
+        49243129677,
+        49243142547,
+        49243153846,
+        49243167392
+      ],
+      "independently_rejudged": true,
+      "passed": false
+    }
+  },
+  "frozen_runtime": true,
+  "checker_unchanged": true,
+  "default_unchanged": true,
+  "locked_used": false,
+  "public_repositories_created": 0,
+  "stopped": true,
+  "unconditional_win_claim": false,
+  "target_10_5_met": false,
+  "selection_audit": "SELECTION_AUDIT.json",
+  "selection_audit_outputs": 873,
+  "all_six_existing_Actions_enabled": true,
+  "no_additional_native_work_after_audits": true
+}

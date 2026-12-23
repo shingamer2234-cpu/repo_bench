@@ -1,0 +1,8 @@
+{
+  "before_files": 28729,
+  "before_bytes": 7395249690,
+  "after_files": 2111,
+  "after_bytes": 68141165,
+  "method": "sum Git blob sizes per tracked HEAD path; history unchanged",
+  "strict_validation_gate": false
+}

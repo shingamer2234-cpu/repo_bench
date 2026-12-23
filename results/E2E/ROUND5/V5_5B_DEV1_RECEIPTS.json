@@ -1,0 +1,18 @@
+[
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49219885773",
+    "rows": 22,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "bc0c3d8c1fad1570bae851b55fe0ffaba52861ffceaa900701996914f4e65dc0"
+  },
+  {
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49220576032",
+    "rows": 58,
+    "independently_rejudged": true,
+    "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+    "source_manifest_sha256": "ea721b912843c553649098771c2f25b605f8eea76ba31811f8378409d55d4b5f"
+  }
+]

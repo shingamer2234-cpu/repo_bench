@@ -1,0 +1,278 @@
+{
+  "epoch": "R2_DEV1",
+  "results": {
+    "gap102": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 990,
+        "reference_kits": 990,
+        "kit_delta": 0,
+        "worst_kit_delta": -1,
+        "WTL": [
+          4,
+          32,
+          4
+        ],
+        "total_WA_delta": -173057.78203939553,
+        "mean_WA_delta": -4326.444550984888,
+        "mean_WA_ci95": [
+          -52937.99875782847,
+          42114.91956682306
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 530,
+          "reference_kits": 531,
+          "kit_delta": -1,
+          "worst_kit_delta": -1,
+          "WTL": [
+            2,
+            23,
+            3
+          ],
+          "total_WA_delta": 102963.14796700142,
+          "mean_WA_delta": 3677.255284535765,
+          "mean_WA_ci95": [
+            -63318.72451903568,
+            63881.01519864152
+          ]
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 460,
+          "reference_kits": 459,
+          "kit_delta": 1,
+          "worst_kit_delta": -1,
+          "WTL": [
+            2,
+            9,
+            1
+          ],
+          "total_WA_delta": -276020.93000639696,
+          "mean_WA_delta": -23001.744167199748,
+          "mean_WA_ci95": [
+            -85796.0611871314,
+            27320.639872663578
+          ]
+        }
+      },
+      "max_wall": 103.98183903300003,
+      "accepted": 40,
+      "cases": 40,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": true,
+        "BTC_improves": false,
+        "margin_fallback_no_increase": true
+      },
+      "passed": false,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": 1.0032969660180555,
+          "early_abort_cases": 0,
+          "fallback_cases": 2
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 2,
+          "true_minimum_gap_mm": 1.0086761078464122,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        }
+      },
+      "default_comparison": null
+    },
+    "gap101": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 993,
+        "reference_kits": 990,
+        "kit_delta": 3,
+        "worst_kit_delta": -1,
+        "WTL": [
+          4,
+          35,
+          1
+        ],
+        "total_WA_delta": -704272.1361260777,
+        "mean_WA_delta": -17606.803403151942,
+        "mean_WA_ci95": [
+          -58587.26818211449,
+          22364.99037325671
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 532,
+          "reference_kits": 531,
+          "kit_delta": 1,
+          "worst_kit_delta": -1,
+          "WTL": [
+            2,
+            25,
+            1
+          ],
+          "total_WA_delta": -450601.0153804999,
+          "mean_WA_delta": -16092.893406446425,
+          "mean_WA_ci95": [
+            -76339.93769273211,
+            37346.26907391071
+          ]
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 461,
+          "reference_kits": 459,
+          "kit_delta": 2,
+          "worst_kit_delta": 0,
+          "WTL": [
+            2,
+            10,
+            0
+          ],
+          "total_WA_delta": -253671.12074557785,
+          "mean_WA_delta": -21139.26006213149,
+          "mean_WA_ci95": [
+            -52808.33131139438,
+            0.0
+          ]
+        }
+      },
+      "max_wall": 104.23246646400003,
+      "accepted": 40,
+      "cases": 40,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": true,
+        "BTC_improves": true,
+        "margin_fallback_no_increase": true
+      },
+      "passed": true,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": 1.006472344344786,
+          "early_abort_cases": 0,
+          "fallback_cases": 2
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 2,
+          "true_minimum_gap_mm": 1.0086761078464122,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        }
+      },
+      "default_comparison": null
+    },
+    "gap1006": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 992,
+        "reference_kits": 990,
+        "kit_delta": 2,
+        "worst_kit_delta": -1,
+        "WTL": [
+          4,
+          34,
+          2
+        ],
+        "total_WA_delta": -938663.6043673968,
+        "mean_WA_delta": -23466.59010918492,
+        "mean_WA_ci95": [
+          -64408.76563114339,
+          10784.990416032077
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 532,
+          "reference_kits": 531,
+          "kit_delta": 1,
+          "worst_kit_delta": -1,
+          "WTL": [
+            2,
+            25,
+            1
+          ],
+          "total_WA_delta": -662642.6743609998,
+          "mean_WA_delta": -23665.809798607137,
+          "mean_WA_ci95": [
+            -78231.55370130356,
+            18210.981600607145
+          ]
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 460,
+          "reference_kits": 459,
+          "kit_delta": 1,
+          "worst_kit_delta": -1,
+          "WTL": [
+            2,
+            9,
+            1
+          ],
+          "total_WA_delta": -276020.93000639696,
+          "mean_WA_delta": -23001.744167199748,
+          "mean_WA_ci95": [
+            -85796.0611871314,
+            27320.639872663578
+          ]
+        }
+      },
+      "max_wall": 103.526417046,
+      "accepted": 40,
+      "cases": 40,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": true,
+        "BTC_improves": true,
+        "margin_fallback_no_increase": true
+      },
+      "passed": true,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": 1.001213731302272,
+          "early_abort_cases": 0,
+          "fallback_cases": 2
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 2,
+          "true_minimum_gap_mm": 1.0086761078464122,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        }
+      },
+      "default_comparison": null
+    }
+  },
+  "selected": "gap1006",
+  "bootstrap_cases": 10000,
+  "bootstrap_seed": 20261213,
+  "seed": 42,
+  "locked_read": false,
+  "default_changed": false
+}

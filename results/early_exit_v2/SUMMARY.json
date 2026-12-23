@@ -1,0 +1,363 @@
+{
+  "cohort": "BTC790 cases 101..300 (200 unlocked cases: set_000133..set_000382)",
+  "config": {
+    "seed": 42,
+    "cpus": 3,
+    "budget_s": 120,
+    "paired_same_runner": true
+  },
+  "runs": [
+    {
+      "repo": "lenamkhanhh/geo-sweeps",
+      "run_id": 49613157786,
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "repo": "lenamkhanhh/geo-sweeps",
+      "run_id": 49613981275,
+      "slots": [
+        0
+      ]
+    },
+    {
+      "repo": "wibulord2k7/geo-sweeps",
+      "run_id": 49613164560,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "repo": "KenGieth/geo-sweeps",
+      "run_id": 49613173170,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "repo": "thegayaic-cpu/geo-sweeps",
+      "run_id": 49613180512,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "repo": "lenamkhanh070820072-cloud/geo-sweeps",
+      "run_id": 49613190357,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "repo": "user07080403-lab/geo-sweeps",
+      "run_id": 49613197546,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "linux_pytest": "104 passed in 13.54s",
+  "telemetry_checks": {
+    "total_rows": 600,
+    "stdout_json_ok": 600,
+    "metrics_json_ok": 600,
+    "stdout_matches_metrics": 600
+  },
+  "variants": {
+    "A": {
+      "total_n": 3872,
+      "mean_util": 0.810933,
+      "valid": 200,
+      "crashed": 0,
+      "timeout": 0,
+      "early_exit_triggered": 0,
+      "wall_mean": 99.61,
+      "wall_p50": 99.09,
+      "wall_p99": 103.01,
+      "wall_max": 103.25,
+      "t_reach_p50": 58.22,
+      "t_reach_p99": 101.41
+    },
+    "B": {
+      "total_n": 3873,
+      "mean_util": 0.810761,
+      "valid": 200,
+      "crashed": 0,
+      "timeout": 0,
+      "early_exit_triggered": 123,
+      "wall_mean": 75.77,
+      "wall_p50": 60.51,
+      "wall_p99": 102.84,
+      "wall_max": 103.16,
+      "t_reach_p50": 58.23,
+      "t_reach_p99": 101.33
+    },
+    "C": {
+      "total_n": 3876,
+      "mean_util": 0.811574,
+      "valid": 200,
+      "crashed": 0,
+      "timeout": 0,
+      "early_exit_triggered": 164,
+      "wall_mean": 67.14,
+      "wall_p50": 59.54,
+      "wall_p99": 102.71,
+      "wall_max": 102.96,
+      "t_reach_p50": 58.24,
+      "t_reach_p99": 101.37
+    }
+  },
+  "comparisons": {
+    "B_minus_A": {
+      "delta_n": 1,
+      "ci95_lo": -4.0,
+      "ci95_hi": 6.0,
+      "wins": 4,
+      "ties": 193,
+      "losses": 3,
+      "mean_wall_delta_s": -23.85,
+      "median_wall_delta_s": -38.29,
+      "nonzero_cases": [
+        {
+          "case_id": "set_000134",
+          "n_A": 26,
+          "n_B": 27,
+          "delta": 1,
+          "excess_A": 0.007412086123748329,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 26,
+          "wall_A": 102.411,
+          "wall_B": 60.897
+        },
+        {
+          "case_id": "set_000138",
+          "n_A": 23,
+          "n_B": 22,
+          "delta": -1,
+          "excess_A": 0.0001738059425751004,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 22,
+          "wall_A": 103.246,
+          "wall_B": 102.403
+        },
+        {
+          "case_id": "set_000169",
+          "n_A": 35,
+          "n_B": 36,
+          "delta": 1,
+          "excess_A": 0.00483791125192079,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 35,
+          "wall_A": 102.665,
+          "wall_B": 61.005
+        },
+        {
+          "case_id": "set_000191",
+          "n_A": 16,
+          "n_B": 15,
+          "delta": -1,
+          "excess_A": 0.010759040196164582,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 15,
+          "wall_A": 102.524,
+          "wall_B": 101.929
+        },
+        {
+          "case_id": "set_000220",
+          "n_A": 10,
+          "n_B": 9,
+          "delta": -1,
+          "excess_A": 0.0019572149500013403,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 9,
+          "wall_A": 101.347,
+          "wall_B": 101.144
+        },
+        {
+          "case_id": "set_000281",
+          "n_A": 13,
+          "n_B": 14,
+          "delta": 1,
+          "excess_A": 0.010363314883324426,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 13,
+          "wall_A": 102.027,
+          "wall_B": 102.077
+        },
+        {
+          "case_id": "set_000326",
+          "n_A": 35,
+          "n_B": 36,
+          "delta": 1,
+          "excess_A": 0.009576160447507753,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 35,
+          "wall_A": 101.835,
+          "wall_B": 102.739
+        }
+      ]
+    },
+    "C_minus_A": {
+      "delta_n": 4,
+      "ci95_lo": 0.0,
+      "ci95_hi": 9.0,
+      "wins": 5,
+      "ties": 194,
+      "losses": 1,
+      "mean_wall_delta_s": -32.47,
+      "median_wall_delta_s": -38.78,
+      "nonzero_cases": [
+        {
+          "case_id": "set_000140",
+          "n_A": 11,
+          "n_C": 12,
+          "delta": 1,
+          "excess_A": 0.004607821485087316,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 11,
+          "wall_A": 101.943,
+          "wall_C": 60.441
+        },
+        {
+          "case_id": "set_000191",
+          "n_A": 16,
+          "n_C": 15,
+          "delta": -1,
+          "excess_A": 0.010759040196164582,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 15,
+          "wall_A": 102.524,
+          "wall_C": 59.523
+        },
+        {
+          "case_id": "set_000231",
+          "n_A": 20,
+          "n_C": 21,
+          "delta": 1,
+          "excess_A": 0.001877796854774072,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 20,
+          "wall_A": 101.328,
+          "wall_C": 101.623
+        },
+        {
+          "case_id": "set_000326",
+          "n_A": 35,
+          "n_C": 36,
+          "delta": 1,
+          "excess_A": 0.009576160447507753,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 35,
+          "wall_A": 101.835,
+          "wall_C": 102.707
+        },
+        {
+          "case_id": "set_000329",
+          "n_A": 35,
+          "n_C": 36,
+          "delta": 1,
+          "excess_A": 0.002358472049038829,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 35,
+          "wall_A": 102.152,
+          "wall_C": 102.829
+        },
+        {
+          "case_id": "set_000352",
+          "n_A": 36,
+          "n_C": 37,
+          "delta": 1,
+          "excess_A": 0.002664964354716526,
+          "next_branch_A": "c3",
+          "n_after_c2r1_A": 36,
+          "wall_A": 101.781,
+          "wall_C": 61.203
+        }
+      ]
+    }
+  },
+  "excess_table_A": [
+    {
+      "bucket": "≤ 0,5%",
+      "cases": 17,
+      "branch_c3": 17,
+      "branch_r2": 0,
+      "branch_none": 0,
+      "gained_cases": 5,
+      "gained_kits": 5,
+      "gained_r2_cases": 0,
+      "gained_r2_kits": 0,
+      "gained_c3_cases": 5,
+      "gained_c3_kits": 5
+    },
+    {
+      "bucket": "0,5–1%",
+      "cases": 21,
+      "branch_c3": 21,
+      "branch_r2": 0,
+      "branch_none": 0,
+      "gained_cases": 0,
+      "gained_kits": 0,
+      "gained_r2_cases": 0,
+      "gained_r2_kits": 0,
+      "gained_c3_cases": 0,
+      "gained_c3_kits": 0
+    },
+    {
+      "bucket": "1–2%",
+      "cases": 44,
+      "branch_c3": 44,
+      "branch_r2": 0,
+      "branch_none": 0,
+      "gained_cases": 1,
+      "gained_kits": 1,
+      "gained_r2_cases": 0,
+      "gained_r2_kits": 0,
+      "gained_c3_cases": 1,
+      "gained_c3_kits": 1
+    },
+    {
+      "bucket": "> 2%",
+      "cases": 118,
+      "branch_c3": 0,
+      "branch_r2": 118,
+      "branch_none": 0,
+      "gained_cases": 0,
+      "gained_kits": 0,
+      "gained_r2_cases": 0,
+      "gained_r2_kits": 0,
+      "gained_c3_cases": 0,
+      "gained_c3_kits": 0
+    }
+  ]
+}

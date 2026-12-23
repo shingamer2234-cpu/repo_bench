@@ -1,0 +1,43 @@
+{
+  "cohorts": {
+    "smoke": {
+      "cases": 3,
+      "runs": [
+        49273099252,
+        49273128481,
+        49273141060
+      ],
+      "accounts": 3,
+      "passed": true,
+      "independent_control90_regrade": true
+    },
+    "val": {
+      "cases": 49,
+      "runs": [
+        49274719850,
+        49274733536,
+        49274745008,
+        49274758991,
+        49274776276,
+        49274790775
+      ],
+      "accounts": 6,
+      "passed": false,
+      "independent_control90_regrade": true
+    }
+  },
+  "checker_unchanged": true,
+  "default_unchanged": true,
+  "locked_used": false,
+  "new_public_repositories": 0,
+  "native_work_on_laptop": false,
+  "stopped": true,
+  "no_additional_audits": true,
+  "requested_preservation_met": false,
+  "internal_control_available_cases": 48,
+  "total_VAL_cases": 49,
+  "failed_case": "lt_bien_nhieu_dinh_043",
+  "failure": "Parent watchdog cuts before late control90 checkpoint; checked minimum retained instead",
+  "VAL_runs_consumed": 1,
+  "post_VAL_solver_edits": false
+}

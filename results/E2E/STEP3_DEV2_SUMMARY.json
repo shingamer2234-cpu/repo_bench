@@ -1,0 +1,88 @@
+{
+  "rows": 80,
+  "cases": 40,
+  "methods": {
+    "control90": {
+      "kits": 987,
+      "WA": 91597773.36807333,
+      "accepted": 40,
+      "margin_ok": 38,
+      "max_wall": 98.844172017
+    },
+    "tuned_serial": {
+      "kits": 950,
+      "WA": 82427696.26672512,
+      "accepted": 40,
+      "margin_ok": 40,
+      "max_wall": 95.960863818
+    }
+  },
+  "comparisons": {
+    "control90": {
+      "kit_delta": -37,
+      "worst_kit_delta": -12,
+      "paired_seed_WTL": [
+        5,
+        22,
+        13
+      ],
+      "mean_case_wa_delta": -229251.9275337055,
+      "wa_delta_ci95": [
+        -926433.0080526029,
+        265348.84501367185
+      ],
+      "sources": {
+        "BTC": {
+          "kit_delta": -5
+        },
+        "Vinh": {
+          "kit_delta": -32
+        }
+      }
+    }
+  },
+  "grow": {
+    "runs": 40,
+    "runs_ge25": 0,
+    "all_cases_both_seeds_ge25": 0,
+    "requested_ge25": 0,
+    "over_limit": 0,
+    "early_fit": 0,
+    "grow_errors": 0,
+    "native_timeouts": 0,
+    "hard_kills": 0,
+    "invalid_warm": 0,
+    "empty_grow": 40,
+    "all_cases_all_seeds_ge25": 0
+  },
+  "gates": {
+    "valid_and_margin": true,
+    "max_wall_110": true,
+    "no_loss_over_one": false,
+    "dev_pilot_only": true,
+    "val_passed": false,
+    "default_promoted": false
+  },
+  "grow30": {
+    "cases": 40,
+    "actual_ge30": 0,
+    "actual_ge35": 0,
+    "success": 0,
+    "skipped_excess": 0
+  },
+  "acceptance": {
+    "block_confirmation_pass": true,
+    "nonworse_kits": false,
+    "btc_nondecreasing": false,
+    "all_valid_margin": true,
+    "max_wall_110": true,
+    "validation_used": false,
+    "dev_pass": false
+  },
+  "step": 3,
+  "attempt": 2,
+  "not_validation": true,
+  "not_default_promotion": true,
+  "valid_experiment": false,
+  "invalid_reason": "All40candidate executions failed to start native due to permission; scores are the paid default fallback, not the tuned candidate"
+}

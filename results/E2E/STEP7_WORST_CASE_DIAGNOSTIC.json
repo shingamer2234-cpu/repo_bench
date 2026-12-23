@@ -1,0 +1,146 @@
+{
+  "case": {
+    "case_id": "set_000169",
+    "candidate": 27,
+    "reference": 35,
+    "delta": -8,
+    "repository": "lenamkhanhh/geo-sweeps",
+    "run_id": "49121410950"
+  },
+  "artifact_manifest_verified": true,
+  "read_only": true,
+  "no_solver_rerun": true,
+  "audit_outcomes_not_used_for_tuning": true,
+  "metrics": {
+    "engine": "control90",
+    "default_promoted": false,
+    "requested_budget": 120.0,
+    "internal_budget": 105.0,
+    "no_avx2_plain_fallback": false,
+    "engine_meta": {
+      "checker_version": "1.0.1",
+      "valid": true,
+      "n": 27,
+      "WA": 3180206.281797,
+      "utilization": 0.646643746467,
+      "proposed_kits": 27,
+      "placement_count": 891,
+      "checked_pairs": 1432,
+      "max_rigid_residual_mm": 3.701375270816176e-12,
+      "epsilon_mm": 1e-06,
+      "gap_mm": 1.0,
+      "errors": [],
+      "source": "baseline",
+      "log": {
+        "ks": [
+          1,
+          2
+        ],
+        "grow": []
+      },
+      "elapsed": 93.326712671,
+      "margin": {
+        "checker_valid": true,
+        "margin_ok": false,
+        "minimum_gap_lower_bound_mm": 0.9999999999954525,
+        "nearby_minimum_observed_mm": 0.9999999999954525,
+        "nearby_pairs": 2088,
+        "search_radius_mm": 1.05,
+        "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+      }
+    },
+    "source": "timed_original_default",
+    "fallback_meta": {
+      "checker_version": "1.0.1",
+      "valid": true,
+      "n": 27,
+      "WA": 3180206.281797,
+      "utilization": 0.646643746467,
+      "proposed_kits": 27,
+      "placement_count": 891,
+      "checked_pairs": 0,
+      "max_rigid_residual_mm": 3.638422869199817e-12,
+      "epsilon_mm": 1e-06,
+      "gap_mm": 1.0,
+      "errors": [],
+      "backend": "research_search",
+      "profile": "gap102",
+      "seed": 42,
+      "workers": 3,
+      "baseline_n": 27,
+      "area_upper_bound": 41,
+      "reference_incumbent_n": null,
+      "attempts": [],
+      "budget_seconds": 5.379756235000002,
+      "elapsed_seconds": 0.3559063520000336,
+      "architecture_stage": "G_ONLY",
+      "default_promoted": false,
+      "construction_gap_mm": 1.02,
+      "input_angle_step": "hybrid",
+      "requested_budget_seconds": 10.379756235000002,
+      "engine_budget_seconds": 5.379756235000002,
+      "requested_threads": 3,
+      "native_spacing_trace": [],
+      "jitter": {
+        "applied": true,
+        "changed_polygons": 890,
+        "max_abs_angle_rad": 9.988776655443322e-07,
+        "margin": {
+          "checker_valid": true,
+          "margin_ok": true,
+          "minimum_gap_lower_bound_mm": 1.0197710442961456,
+          "nearby_minimum_observed_mm": 1.0197710442961456,
+          "nearby_pairs": 2094,
+          "search_radius_mm": 1.05,
+          "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+        }
+      },
+      "margin": {
+        "checker_valid": true,
+        "margin_ok": true,
+        "minimum_gap_lower_bound_mm": 1.0197710442961456,
+        "nearby_minimum_observed_mm": 1.0197710442961456,
+        "nearby_pairs": 2094,
+        "search_radius_mm": 1.05,
+        "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+      },
+      "wrapper_elapsed_seconds": 0.9193690519999791
+    },
+    "jitter": {
+      "applied": true,
+      "changed_polygons": 890,
+      "max_abs_angle_rad": 9.988776655443322e-07,
+      "margin": {
+        "checker_valid": true,
+        "margin_ok": true,
+        "minimum_gap_lower_bound_mm": 1.019542088603926,
+        "nearby_minimum_observed_mm": 1.019542088603926,
+        "nearby_pairs": 2094,
+        "search_radius_mm": 1.05,
+        "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+      }
+    },
+    "elapsed": 95.32680056700002,
+    "checker_version": "1.0.1",
+    "valid": true,
+    "n": 27,
+    "WA": 3180206.281797,
+    "utilization": 0.646643746467,
+    "proposed_kits": 27,
+    "placement_count": 891,
+    "checked_pairs": 0,
+    "max_rigid_residual_mm": 3.6662903532026344e-12,
+    "epsilon_mm": 1e-06,
+    "gap_mm": 1.0,
+    "errors": [],
+    "margin": {
+      "checker_valid": true,
+      "margin_ok": true,
+      "minimum_gap_lower_bound_mm": 1.019542088603926,
+      "nearby_minimum_observed_mm": 1.019542088603926,
+      "nearby_pairs": 2094,
+      "search_radius_mm": 1.05,
+      "scope": "Certified lower bound; pairs outside expanded bounding boxes are farther than search radius"
+    }
+  }
+}

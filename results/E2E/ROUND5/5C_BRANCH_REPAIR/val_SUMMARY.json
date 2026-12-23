@@ -1,0 +1,117 @@
+{
+  "cohort": "val",
+  "cases": 49,
+  "gates": {
+    "valid_margin": true,
+    "wall110": true,
+    "valid_reference": true,
+    "total_positive": true,
+    "worstloss_le2": true
+  },
+  "maxwall": 96.63948975199997,
+  "own_kits": 1290,
+  "CI_report_only": true,
+  "unconditional_win_claim": false,
+  "comparison": {
+    "cases": 49,
+    "candidate_kits": 1290,
+    "reference_kits": 1245,
+    "kit_delta": 45,
+    "worst_loss": 2,
+    "WTL": [
+      10,
+      33,
+      6
+    ],
+    "kit_delta_sum_CI95": [
+      3.0,
+      113.0
+    ],
+    "candidate_total_WA": 98166231.45326807,
+    "reference_total_WA": 104940381.68252663,
+    "WA_delta": -6774150.22925857
+  },
+  "WA_delta_sum_CI95": [
+    -20894517.261172608,
+    1656465.4736034407
+  ],
+  "sources": {
+    "BTC": {
+      "cases": 29,
+      "candidate_kits": 549,
+      "reference_kits": 551,
+      "kit_delta": -2,
+      "worst_loss": 1,
+      "WTL": [
+        2,
+        23,
+        4
+      ],
+      "kit_delta_sum_CI95": [
+        -7.0,
+        3.0
+      ],
+      "candidate_total_WA": 50696017.3096945,
+      "reference_total_WA": 49614007.447309494,
+      "WA_delta": 1082009.862385
+    },
+    "Vinh": {
+      "cases": 20,
+      "candidate_kits": 741,
+      "reference_kits": 694,
+      "kit_delta": 47,
+      "worst_loss": 2,
+      "WTL": [
+        8,
+        10,
+        2
+      ],
+      "kit_delta_sum_CI95": [
+        7.0,
+        111.0
+      ],
+      "candidate_total_WA": 47470214.14357357,
+      "reference_total_WA": 55326374.23521713,
+      "WA_delta": -7856160.09164357
+    }
+  },
+  "losses": [
+    {
+      "case_id": "set_000104",
+      "control_n": 31,
+      "n": 30,
+      "delta": -1
+    },
+    {
+      "case_id": "lt_nhieu_loai_034",
+      "control_n": 45,
+      "n": 44,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000277",
+      "control_n": 22,
+      "n": 21,
+      "delta": -1
+    },
+    {
+      "case_id": "set_000615",
+      "control_n": 10,
+      "n": 9,
+      "delta": -1
+    },
+    {
+      "case_id": "lt_rang_long_030",
+      "control_n": 28,
+      "n": 26,
+      "delta": -2
+    },
+    {
+      "case_id": "set_000462",
+      "control_n": 20,
+      "n": 19,
+      "delta": -1
+    }
+  ],
+  "passed": true
+}

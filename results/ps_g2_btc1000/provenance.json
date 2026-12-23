@@ -1,0 +1,13 @@
+{
+  "raw_rows_sha256": "1790bd94cc475b06825283c6a8c5c2cb3853243417e9616c5d29c37c4396d340",
+  "published_rows_sha256": "b5455f9a919e2997d98e6642ee5e07ec9f59bc54116c7e77caaf55afb6c0b343",
+  "removed_fields": [
+    "artifact_dir (absolute local extraction path only)"
+  ],
+  "full_cases": 1000,
+  "rows": 2000,
+  "paired_on_same_runner": true,
+  "source_tag": "psg2btc1000a",
+  "google_doc": "https://docs.google.com/document/d/1SlCEXWrLN_4wvJboAZExR6BKYkx-PgC5nmmBeCqXxaQ",
+  "no_default_change": true
+}

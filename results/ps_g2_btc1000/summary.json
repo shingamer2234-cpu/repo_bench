@@ -1,0 +1,34 @@
+{
+  "methods": [
+    {
+      "method": "PS",
+      "cases": 1000,
+      "valid": 1000,
+      "kits": 17842,
+      "coverage_pct": 77.1701714,
+      "wall_mean": 39.299978,
+      "wall_max": 72.955,
+      "timeouts": 0,
+      "crashes": 0
+    },
+    {
+      "method": "G2",
+      "cases": 1000,
+      "valid": 1000,
+      "kits": 18952,
+      "coverage_pct": 81.7869728,
+      "wall_mean": 75.250338,
+      "wall_max": 104.224,
+      "timeouts": 0,
+      "crashes": 0
+    }
+  ],
+  "G2_vs_PS": {
+    "delta": 1110,
+    "wins": 744,
+    "ties": 254,
+    "losses": 2
+  },
+  "Docs_updated": false,
+  "default_changed": false
+}

@@ -1,0 +1,102 @@
+{
+  "epoch": "R2_VAL",
+  "results": {
+    "gap1006": {
+      "comparison": {
+        "cases": 49,
+        "candidate_kits": 1239,
+        "reference_kits": 1245,
+        "kit_delta": -6,
+        "worst_kit_delta": -3,
+        "WTL": [
+          6,
+          35,
+          8
+        ],
+        "total_WA_delta": 95437.21838740539,
+        "mean_WA_delta": 1947.6983344368446,
+        "mean_WA_ci95": [
+          -55601.09925105146,
+          57231.971977667316
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 29,
+          "candidate_kits": 551,
+          "reference_kits": 549,
+          "kit_delta": 2,
+          "worst_kit_delta": -1,
+          "WTL": [
+            4,
+            23,
+            2
+          ],
+          "total_WA_delta": -798420.1529719997,
+          "mean_WA_delta": -27531.729412827575,
+          "mean_WA_ci95": [
+            -90299.98133754004,
+            31185.79238815519
+          ]
+        },
+        "Vinh": {
+          "cases": 20,
+          "candidate_kits": 688,
+          "reference_kits": 696,
+          "kit_delta": -8,
+          "worst_kit_delta": -3,
+          "WTL": [
+            2,
+            12,
+            6
+          ],
+          "total_WA_delta": 893857.3713594051,
+          "mean_WA_delta": 44692.868567970254,
+          "mean_WA_ci95": [
+            -57497.97553121578,
+            146103.61681431555
+          ]
+        }
+      },
+      "max_wall": 107.271959995,
+      "accepted": 49,
+      "cases": 49,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": false,
+        "BTC_improves": true,
+        "WA_ci_negative": false,
+        "worst_loss_le1": false,
+        "margin_fallback_no_increase": true
+      },
+      "passed": false,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": 1.0046482087061124,
+          "early_abort_cases": 0,
+          "fallback_cases": 1
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 3,
+          "true_minimum_gap_mm": 1.018642687611554,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        }
+      },
+      "default_comparison": null
+    }
+  },
+  "selected": null,
+  "bootstrap_cases": 10000,
+  "bootstrap_seed": 20261213,
+  "seed": 42,
+  "locked_read": false,
+  "default_changed": false
+}

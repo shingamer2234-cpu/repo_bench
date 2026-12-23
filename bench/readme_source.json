@@ -1,0 +1,9 @@
+{
+  "source": "_research/IT_Hackathon_2026_NEXT_20261213/README_NEW.md",
+  "sha256": "d940e0c604a3991a0a8abdbe2833d7fc03feb6426887587db99aa45b1be87f1d",
+  "allowed_numeric_corrections": {
+    "473–513": "462–484",
+    "engine 105 s": "engine 100 s"
+  },
+  "content_added": false
+}

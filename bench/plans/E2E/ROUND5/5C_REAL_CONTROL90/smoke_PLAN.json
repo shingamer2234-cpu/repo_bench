@@ -1,0 +1,103 @@
+{
+  "epoch": "V5_5C_REALCONTROL_SMOKE",
+  "component": "5C_real_control90",
+  "cohort": "val",
+  "cases": [
+    {
+      "id": "lt_dinh_thang_hang_021",
+      "family": "b0ace01ed1eafe85f4bc1975f78e8d0bf7399dfd192c366e863ca0f2d80e5e49",
+      "source": "Vinh",
+      "group": "lt_dinh_thang_hang",
+      "input_sha256": "cf86e8aa13092eb6ae80889dad40b5ff8a004d06804acc574a6502425203d64e",
+      "features": {
+        "area_upper_bound": 95,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 1.0,
+        "kit_area_mm2": 94600.0,
+        "pieces_per_kit": 8,
+        "types": 2,
+        "vertices_max": 256
+      },
+      "file": "lt_dinh_thang_hang_021.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000104",
+      "family": "64bfc8259753a07819648cc3aaa80b1eb3fa350bfea497df499fc1aea669d9ec",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "6c38f46dcb2e430f61966dec55818d4b284a8a1f38d2b716e83d6d6060ae36e4",
+      "features": {
+        "area_upper_bound": 37,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.41745734334309637,
+        "kit_area_mm2": 239594.340972,
+        "pieces_per_kit": 20,
+        "types": 13,
+        "vertices_max": 89
+      },
+      "file": "set_000104.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000615",
+      "family": "8330bb1b5284371e26ae1223d2587e2ad8325b7ebf671440c61276dcab90a725",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "c65a2bffe7dec179c33325495ea8c900a00e3ff16917daa8790a6f3153096137",
+      "features": {
+        "area_upper_bound": 12,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8498949443679842,
+        "kit_area_mm2": 745307.0081994999,
+        "pieces_per_kit": 28,
+        "types": 12,
+        "vertices_max": 89
+      },
+      "file": "set_000615.json",
+      "split": "val"
+    }
+  ],
+  "methods": {
+    "control": {
+      "script": "lib/m_arch/e2e_solver.py",
+      "budget": 120,
+      "args": []
+    },
+    "stack": {
+      "script": "lib/m_arch/round5_solver.py",
+      "budget": 120,
+      "args": [
+        "--components",
+        "[\"dense\"]"
+      ]
+    }
+  },
+  "seed": 42,
+  "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "data_dir": "val49_data",
+  "data_archive": "e2e26/val49.tar.enc",
+  "repositories": [
+    "lenamkhanhh/geo-sweeps",
+    "wibulord2k7/geo-sweeps",
+    "KenGieth/geo-sweeps",
+    "thegayaic-cpu/geo-sweeps",
+    "lenamkhanh070820072-cloud/geo-sweeps",
+    "user07080403-lab/geo-sweeps"
+  ],
+  "owners": [
+    0,
+    1,
+    2
+  ],
+  "noise_gate": {
+    "total_threshold": 8.32666399786453,
+    "CI_sum_lower_floor": -8.32666399786453,
+    "worst_loss_limit": 2
+  },
+  "requires_internal_control90": true,
+  "selection": "Run actual unchanged control90 first with original105s internal allocation; atomic actual output;5C reuses captured blocks and uses only common clock remainder;120s total,110s wall gate. No independent120s per branch.",
+  "effective_gate": "One VAL49 totalDelta>0,worstloss<=2,allvalid/margin>=1.0001,wall<=110. CI reportonly. Also independently verify final>=actual internal control90, exact output if equal, original internal budget105.",
+  "original_control_source": "09bfa4f30682ae551b9cdffedda344149345664a",
+  "new_reference_or_BTC_audits_authorized": false
+}

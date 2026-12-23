@@ -1,0 +1,226 @@
+{
+  "epoch": "R1_DEV1",
+  "results": {
+    "cut55": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 986,
+        "reference_kits": 984,
+        "kit_delta": 2,
+        "worst_kit_delta": -1,
+        "WTL": [
+          3,
+          36,
+          1
+        ],
+        "total_WA_delta": -652342.2672345005,
+        "mean_WA_delta": -16308.556680862512,
+        "mean_WA_ci95": [
+          -56230.57466719998,
+          15046.931448624935
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 532,
+          "reference_kits": 531,
+          "kit_delta": 1,
+          "worst_kit_delta": -1,
+          "WTL": [
+            2,
+            25,
+            1
+          ],
+          "total_WA_delta": -589481.7672345005,
+          "mean_WA_delta": -21052.92025837502,
+          "mean_WA_ci95": [
+            -78231.55370130356,
+            23436.760681071384
+          ]
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 454,
+          "reference_kits": 453,
+          "kit_delta": 1,
+          "worst_kit_delta": 0,
+          "WTL": [
+            1,
+            11,
+            0
+          ],
+          "total_WA_delta": -62860.5,
+          "mean_WA_delta": -5238.375,
+          "mean_WA_ci95": [
+            -15715.125,
+            0.0
+          ]
+        }
+      },
+      "max_wall": 98.71583217399998,
+      "accepted": 40,
+      "cases": 40,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": true,
+        "BTC_improves": true,
+        "fallback35": false,
+        "default_loss_le1": false
+      },
+      "passed": false,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 3,
+          "fallback_cases": 4
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        }
+      },
+      "default_comparison": {
+        "cases": 40,
+        "candidate_kits": 986,
+        "reference_kits": 950,
+        "kit_delta": 36,
+        "worst_kit_delta": -5,
+        "WTL": [
+          13,
+          24,
+          3
+        ],
+        "total_WA_delta": -7198981.047955887,
+        "mean_WA_delta": -179974.5261988972,
+        "mean_WA_ci95": [
+          -343687.5768717505,
+          -47027.58148900418
+        ]
+      }
+    },
+    "cut65": {
+      "comparison": {
+        "cases": 40,
+        "candidate_kits": 986,
+        "reference_kits": 984,
+        "kit_delta": 2,
+        "worst_kit_delta": -1,
+        "WTL": [
+          3,
+          36,
+          1
+        ],
+        "total_WA_delta": -652342.2672345005,
+        "mean_WA_delta": -16308.556680862512,
+        "mean_WA_ci95": [
+          -56230.57466719998,
+          15046.931448624935
+        ]
+      },
+      "sources": {
+        "BTC": {
+          "cases": 28,
+          "candidate_kits": 532,
+          "reference_kits": 531,
+          "kit_delta": 1,
+          "worst_kit_delta": -1,
+          "WTL": [
+            2,
+            25,
+            1
+          ],
+          "total_WA_delta": -589481.7672345005,
+          "mean_WA_delta": -21052.92025837502,
+          "mean_WA_ci95": [
+            -78231.55370130356,
+            23436.760681071384
+          ]
+        },
+        "Vinh": {
+          "cases": 12,
+          "candidate_kits": 454,
+          "reference_kits": 453,
+          "kit_delta": 1,
+          "worst_kit_delta": 0,
+          "WTL": [
+            1,
+            11,
+            0
+          ],
+          "total_WA_delta": -62860.5,
+          "mean_WA_delta": -5238.375,
+          "mean_WA_ci95": [
+            -15715.125,
+            0.0
+          ]
+        }
+      },
+      "max_wall": 99.54990721800002,
+      "accepted": 40,
+      "cases": 40,
+      "gates": {
+        "valid_margin": true,
+        "max_wall110": true,
+        "finite_scores": true,
+        "control_valid_margin": true,
+        "control_maxwall110": true,
+        "total_nondecreasing": true,
+        "BTC_improves": true,
+        "fallback35": false,
+        "default_loss_le1": false
+      },
+      "passed": false,
+      "diagnostics": {
+        "candidate": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 3,
+          "fallback_cases": 4
+        },
+        "control": {
+          "jitter_repaired_cases": 0,
+          "margin_fallback_cases": 0,
+          "true_minimum_gap_mm": null,
+          "early_abort_cases": 0,
+          "fallback_cases": 4
+        }
+      },
+      "default_comparison": {
+        "cases": 40,
+        "candidate_kits": 986,
+        "reference_kits": 950,
+        "kit_delta": 36,
+        "worst_kit_delta": -5,
+        "WTL": [
+          13,
+          24,
+          3
+        ],
+        "total_WA_delta": -7198981.047955887,
+        "mean_WA_delta": -179974.5261988972,
+        "mean_WA_ci95": [
+          -343687.5768717505,
+          -47027.58148900418
+        ]
+      }
+    }
+  },
+  "selected": null,
+  "bootstrap_cases": 10000,
+  "bootstrap_seed": 20261213,
+  "seed": 42,
+  "locked_read": false,
+  "default_changed": false,
+  "audit_correction": "Raw child fallback_reserve_met only covered no-certified-block abort. Corrected gate audits every actual fallback budget. Already rejected; no native rerun, parameter change or reselection."
+}

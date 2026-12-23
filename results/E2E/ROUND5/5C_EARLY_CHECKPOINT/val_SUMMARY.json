@@ -1,0 +1,107 @@
+{
+  "cohort": "val",
+  "cases": 49,
+  "gates": {
+    "valid_margin": true,
+    "wall110": true,
+    "valid_reference": true,
+    "total_positive": false,
+    "worstloss_le2": false,
+    "actual_control90_present": true,
+    "actual_control90_valid": true,
+    "actual_control90_preserved": true,
+    "exact_control_output_when_equal": true,
+    "original_control90_budget": true
+  },
+  "maxwall": 105.996212894,
+  "own_kits": 1243,
+  "CI_report_only": true,
+  "unconditional_win_claim": false,
+  "comparison": {
+    "cases": 49,
+    "candidate_kits": 1243,
+    "reference_kits": 1249,
+    "kit_delta": -6,
+    "worst_loss": 7,
+    "WTL": [
+      2,
+      45,
+      2
+    ],
+    "kit_delta_sum_CI95": [
+      -22.0,
+      4.0
+    ],
+    "candidate_total_WA": 105219564.25075649,
+    "reference_total_WA": 103927303.40010764,
+    "WA_delta": 1292260.8506488558
+  },
+  "WA_delta_sum_CI95": [
+    -1457146.5679292455,
+    5060744.180336894
+  ],
+  "sources": {
+    "BTC": {
+      "cases": 29,
+      "candidate_kits": 551,
+      "reference_kits": 552,
+      "kit_delta": -1,
+      "worst_loss": 1,
+      "WTL": [
+        0,
+        28,
+        1
+      ],
+      "kit_delta_sum_CI95": [
+        -3.0,
+        0.0
+      ],
+      "candidate_total_WA": 49614007.447309494,
+      "reference_total_WA": 49185086.299285494,
+      "WA_delta": 428921.1480240002
+    },
+    "Vinh": {
+      "cases": 20,
+      "candidate_kits": 692,
+      "reference_kits": 697,
+      "kit_delta": -5,
+      "worst_loss": 7,
+      "WTL": [
+        2,
+        17,
+        1
+      ],
+      "kit_delta_sum_CI95": [
+        -21.0,
+        4.0
+      ],
+      "candidate_total_WA": 55605556.80344699,
+      "reference_total_WA": 54742217.100822136,
+      "WA_delta": 863339.7026248556
+    }
+  },
+  "losses": [
+    {
+      "case_id": "set_000198",
+      "control_n": 18,
+      "n": 17,
+      "delta": -1
+    },
+    {
+      "case_id": "lt_xoay_cheo_039",
+      "control_n": 13,
+      "n": 6,
+      "delta": -7
+    }
+  ],
+  "passed": false,
+  "internal_control90_cases": 49,
+  "internal_control90_completed_cases": 49,
+  "early_checkpoint_recovered_cases": 0,
+  "internal_control90_total": 1243,
+  "own_kits_on_internal_control_cases": 1243,
+  "optional_gain_over_internal_control90": 0,
+  "functional_preservation_passed": true,
+  "performance_gate_passed": false,
+  "internal_control90_losses": []
+}

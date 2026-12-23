@@ -1,0 +1,112 @@
+--- a/parity_i1.py
++++ b/parity_i1.py
+@@ -497,6 +497,8 @@
+     tune_params: dict[str, Any] | None = None,
+     compress_io_reserve: int = 2,
+     startup_reserve: int = 2,
++    sparrow_exe: str | None = None,
++    invocation_info: dict[str, Any] | None = None,
+ ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+     """Run Sparrow in an isolated folder with strict SIGINT -> terminate/kill deadline enforcement."""
+     folder.mkdir(parents=True, exist_ok=True)
+@@ -510,7 +512,7 @@
+     if exact_geom:
+         env["SPARROW_EXACT_GEOM"] = "1"
+ 
+-    exe = _sparrow_exe(for_grow=(target_width is not None))
++    exe = sparrow_exe if sparrow_exe is not None else _sparrow_exe(for_grow=(target_width is not None))
+     run_s = max(1.0, float(seconds))
+     if target_width is not None:
+         e_arg = max(1, int(run_s) - 4)
+@@ -541,12 +543,18 @@
+         tune_path.write_text(json.dumps(tune_params, sort_keys=True), encoding="utf-8")
+         cmd.extend(["--tune-file", str(tune_path.resolve())])
+ 
++    if invocation_info is not None:
++        invocation_info.update({"binary": exe, "command": list(cmd), "seconds": float(seconds),
++                                "seed": int(seed), "workers": max(1, int(workers)),
++                                "compress_only": bool(compress_only), "started": False})
+     t0 = time.perf_counter()
+     sent_sig = False
+     hard_killed = False
+     rc: int | str = -1
+     with (folder / "process.log").open("w", encoding="utf-8") as logf:
+         proc = subprocess.Popen(cmd, cwd=folder, env=env, stdout=logf, stderr=subprocess.STDOUT)
++        if invocation_info is not None:
++            invocation_info["started"] = True
+         try:
+             proc.wait(timeout=max(0.5, run_s - 1.5))
+             rc = int(proc.returncode)
+@@ -593,6 +601,8 @@
+         "exact_geom": exact_geom,
+         "tuned": tune_params is not None,
+     }
++    if invocation_info is not None:
++        invocation_info.update(info)
+     return result, info
+ 
+ 
+@@ -654,6 +664,8 @@
+     use_i1a: bool = True,
+     use_i1b: bool = True,
+     base_doc_override: dict[str, Any] | None = None,
++    sparrow_exe: str | None = None,
++    invocation_info: dict[str, Any] | None = None,
+ ) -> tuple[dict[str, Any] | None, str | None]:
+     if seconds < 4.0:
+         return None, "budget_too_small"
+@@ -675,6 +687,10 @@
+     if base_doc_override is not None:
+         # Leave extra room for Sparrow preprocessing on simplified high-vertex proxy instances
+         call_kwargs["startup_reserve"] = 5 if seconds >= 9.0 else 3
++    if sparrow_exe is not None:
++        call_kwargs["sparrow_exe"] = sparrow_exe
++    if invocation_info is not None:
++        call_kwargs["invocation_info"] = invocation_info
+     res, info = run_sparrow_deadline(call_doc, folder, **call_kwargs)
+     if res is None:
+         return None, _classify_sparrow_none_reason(info)
+@@ -1178,6 +1194,7 @@
+                     warm_len = float(warm_blk["length"])
+                     chosen_blk = warm_blk
+                     comp_len: float | None = None
++                    hp_call: dict[str, Any] = {}
+                     if rem_per >= 4.0:
+                         try:
+                             comp_blk, comp_reason = _make_one_block_i1_with_reason(
+@@ -1188,6 +1205,8 @@
+                                 folder / f"c1_{round_tag}_A_k{k}",
+                                 workers=eff_workers,
+                                 warm_doc=warm_sdoc,
++                                sparrow_exe=str(ROOT / "SHT.bin") if k == 3 else None,
++                                invocation_info=hp_call if k == 3 else None,
+                                 compress_only=True,
+                                 use_i1a=use_i1a,
+                                 use_i1b=use_i1b,
+@@ -1217,6 +1236,8 @@
+                         "compress_length": _safe_round(comp_len, 3),
+                         "reason": trial_reason,
+                     }
++                    if hp_call:
++                        warm_meta["hp_call"] = hp_call
+                     record(chosen_blk, k, f"{round_tag}_A", None, extra={"warm": warm_meta})
+                 else:
+                     if rem_per < 4.0:
+@@ -2193,6 +2214,17 @@
+             if not best.get("placements") and not reached_ub:
+                 _invoke_legacy("timed_original_default")
+ 
++    hp_calls = [
++        {"tag": ev["tag"], "k": ev["k"], **ev["warm"]["hp_call"]}
++        for ev in c1_events if ev.get("warm", {}).get("hp_call")
++    ]
++    log["hp"] = {
++        "route": "C1_progressive_warm_k3_only",
++        "binary": str(ROOT / "SHT.bin"),
++        "attempted": len(hp_calls),
++        "invocations": sum(bool(call.get("started")) for call in hp_calls),
++        "calls": hp_calls,
++    }
+     log["c1_events"] = c1_events
+     log["trial"] = _summarize_trial_from_events(c1_events)
+     log["c1_reject_reasons"] = dict(reject_reasons)
