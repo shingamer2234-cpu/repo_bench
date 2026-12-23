@@ -798,7 +798,7 @@ def search_tiles(
             if target_div % cand_k == 0 and cand_k != best_k_so_far and cand_k * per_set <= 115:
                 alt_k = cand_k
                 break
-        wave_b_jobs = [(best_k_so_far, next(seeds)), (alt_k, next(seeds))][:runs]
+        wave_b_jobs = [(best_k_so_far, next(seeds)), (alt_k, next(seeds)), (guess, next(seeds))][:runs]
         if deadline - perf_counter() >= 25:
             offer(
                 _solve_batch(

@@ -93,10 +93,10 @@ def choose_phase1_budget(
     if not use_two_phase:
         return False, usable, reserve_s
 
-    # Wave 3 schedule: ~215s Phase 1 (2B+ on 2 CPUs + Orthogonal CPU-3 Solver with Shared Bus)
-    # + ~73s ALL-3-CPU Phase 2 (Homotopy L-BFGS-B + Rust Fixed-Box L=6000 on top-2 topologies)
-    # + strict 12s time-guard reserve (0 timeouts).
-    p1 = min(215.0, usable * 0.75)
+    # Wave 3.5 schedule: ~240s Phase 1 (ALL-CPU 2B+ on general garment instances so 2B+ gets
+    # full 2-CPU on 2-vCPU runners & full 3-CPU on 3-CPU contest boxes -> runs >= 2 active!)
+    # + ~48s ALL-CPU Phase 2 (Homotopy L-BFGS-B + Rust Fixed-Box L=6000) + strict 12s reserve.
+    p1 = min(240.0, usable * 0.833)
     return True, round(p1, 2), reserve_s
 
 
@@ -306,19 +306,20 @@ def solve_bsz(
             cores_2a = cores
             cores_2b = cores
 
-        # ---------------- Phase 1: Parallel 2B+ (2 CPUs) + CPU-3 Orthogonal / 2A (1 CPU) ----------------
+        # ---------------- Phase 1: ALL-CPU 2B+ on general garments, 2A+2B+ on special cases ----------------
         phase1_end = min(search_hard_end, t0 + phase1_budget)
-        use_ortho_cpu3 = bool(
+        all_cpu_2b = bool(
             use_two_phase
             and arm == "H"
-            and len(cores) >= 2
             and not has_disk
             and not heavy
             and not small_kit
             and float(data["L"]) >= float(data["W"])
         )
-        nbest_2a = out_2a.with_suffix(".n_best")
-        nbest_2b = out_2b.with_suffix(".n_best")
+        if all_cpu_2b:
+            cores_2a = []
+            cores_2b = cores
+
         tile_proc = None
         if arm in ("H", "V"):
             tile_limit = phase1_end - 2.0
@@ -326,8 +327,6 @@ def solve_bsz(
                 sys.executable, "-B", "hv_tile.py",
                 str(inp_copy), str(out_2b), str(tile_limit), mode, prof,
             ]
-            if use_ortho_cpu3:
-                tile_cmd.append(str(nbest_2a))
             tile_proc = _launch_proc(
                 tile_cmd,
                 cwd=root,
@@ -337,53 +336,30 @@ def solve_bsz(
             )
 
         rc_2a: int | str | None = None
-        if arm in ("H", "U"):
-            if use_ortho_cpu3:
-                ortho_report = root / "ortho_report.json"
-                proc_2a = _launch_proc(
-                    [
-                        sys.executable, "-B", "orthogonal_solver.py",
-                        "--root", str(root),
-                        "--input", str(inp_copy),
-                        "--output", str(out_2a),
-                        "--mode", mode,
-                        "--deadline", str(phase1_end - 2.0),
-                        "--seed", str(seed),
-                        "--workers", str(len(cores_2a)),
-                        "--peer-nbest", str(nbest_2b),
-                        "--workdir", str(root / "work_ortho"),
-                        "--report", str(ortho_report),
-                    ],
-                    cwd=root,
-                    env=vinh_env,
-                    log_path=log_dir / "branch_ortho_cpu3.log",
-                    cores=cores_2a,
-                )
-                rc_2a = _join_proc(proc_2a, phase1_end - 0.5)
-            else:
-                solve_budget = max(5.0, (phase1_end - time.monotonic()) - 1.5)
-                proc_2a = _launch_proc(
-                    [
-                        sys.executable, "-B", str(root / "solver" / "solve.py"),
-                        "--input", str(inp_copy),
-                        "--output", str(out_2a),
-                        "--seed", str(seed),
-                        "--budget", str(solve_budget),
-                        "--threads", str(len(cores_2a)),
-                        "--early-exit-excess", c3_ex,
-                    ],
-                    cwd=root,
-                    env=base_env,
-                    log_path=log_dir / "branch_2a.log",
-                    cores=cores_2a,
-                )
-                rc_2a = _join_proc(proc_2a, phase1_end - 0.5)
+        if (arm == "U") or (arm == "H" and not all_cpu_2b):
+            solve_budget = max(5.0, (phase1_end - time.monotonic()) - 1.5)
+            proc_2a = _launch_proc(
+                [
+                    sys.executable, "-B", str(root / "solver" / "solve.py"),
+                    "--input", str(inp_copy),
+                    "--output", str(out_2a),
+                    "--seed", str(seed),
+                    "--budget", str(solve_budget),
+                    "--threads", str(max(1, len(cores_2a))),
+                    "--early-exit-excess", c3_ex,
+                ],
+                cwd=root,
+                env=base_env,
+                log_path=log_dir / "branch_2a.log",
+                cores=cores_2a or cores[:1],
+            )
+            rc_2a = _join_proc(proc_2a, phase1_end - 0.5)
 
         rc_2b: int | str | None = None
         if tile_proc is not None:
             rc_2b = _join_proc(tile_proc, phase1_end)
 
-        ok_2a, v_2a, aud_2a = _grade_file(data, out_2a, mode) if arm in ("H", "U") else (False, {"n": 0}, {})
+        ok_2a, v_2a, aud_2a = _grade_file(data, out_2a, mode) if ((arm == "U") or (arm == "H" and not all_cpu_2b)) else (False, {"n": 0}, {})
         ok_2b, v_2b, aud_2b = _grade_file(data, out_2b, mode) if arm in ("H", "V") else (False, {"n": 0}, {})
 
         winner = "none"
@@ -394,8 +370,7 @@ def solve_bsz(
         if ok_2b and (not ok_2a or int(v_2b.get("n", 0)) > int(v_2a.get("n", 0))):
             winner, chosen_path, chosen_v, chosen_aud = "2B_tile", out_2b, v_2b, aud_2b
         elif ok_2a:
-            winner = "ortho_cpu3" if use_ortho_cpu3 else "2A_blocks"
-            chosen_path, chosen_v, chosen_aud = out_2a, v_2a, aud_2a
+            winner, chosen_path, chosen_v, chosen_aud = "2A_blocks", out_2a, v_2a, aud_2a
 
         phase1_n = int(chosen_v.get("n", 0))
         p1_hash = _file_sha256(chosen_path) if chosen_path is not None else None

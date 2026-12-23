@@ -736,12 +736,12 @@ def test_sliding_window_lns_partition_and_window_doc():
 
 
 def test_audit_fixes_time_guard_adaptive_phase1_and_v1_300s_baseline():
-    # Wave 3: Strict 12s time-guard reserve on 300s + 215s Phase 1 + ~73s 3-CPU Phase 2
+    # Wave 3.5: Strict 12s time-guard reserve on 300s + ~240s ALL-CPU 2B+ Phase 1 + ~48s Phase 2
     use_p2_s, p1_s, res_s = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=350, profile="300s", arm="H")
-    assert use_p2_s is True and p1_s == 215.0 and res_s == 12.0
+    assert use_p2_s is True and p1_s == 239.9 and res_s == 12.0
 
     use_p2_l, p1_l, res_l = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=650, profile="300s", arm="H")
-    assert use_p2_l is True and p1_l == 215.0 and res_l == 12.0
+    assert use_p2_l is True and p1_l == 239.9 and res_l == 12.0
 
     use_p2_120, p1_120, res_120 = run_bsz.choose_phase1_budget(120.0, est_pieces_n1=350, profile="120s", arm="H")
     assert use_p2_120 is False and p1_120 == 110.0 and res_120 == 10.0
