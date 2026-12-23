@@ -174,7 +174,8 @@ jobs:
           path: all_shards
       - name: Aggregate paired report vs V1 300s (83.6138%) & guard1000
         run: |
-          cat all_shards/*/rows.jsonl > all_rows.jsonl
+          find all_shards -type f -name 'rows.jsonl' | sort | xargs cat > all_rows.jsonl
+          echo "Collected $(wc -l < all_rows.jsonl) rows"
           python experiments/hybrid_bsz/eval_btc.py report \
             all_rows.jsonl \
             --budget "${{ needs.plan.outputs.budget }}" \
