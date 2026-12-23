@@ -1,10 +1,9 @@
 {
-  "run_tag": "btc1000-300s-wave1-shard66",
+  "run_tag": "btc1000-300s-wave2",
   "suite": "btc1000",
   "mode": "Z",
   "budget": 300,
   "profile": "300s",
   "shards": 100,
-  "shard_list": ["66/100"],
   "paired_ab": false
 }

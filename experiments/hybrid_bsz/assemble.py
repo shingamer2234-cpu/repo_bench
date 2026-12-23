@@ -50,6 +50,7 @@ def assemble(dest: Path, *, frozen_dir: Path = FROZEN_DIR, src_dir: Path = SRC_D
     overlay_files = [
         ("orientation.py", "orientation.py"),
         ("bsz_checker.py", "bsz_checker.py"),
+        ("compensated_milp.py", "compensated_milp.py"),
         ("hv_tile.py", "hv_tile.py"),
         ("lns_multiscale.py", "lns_multiscale.py"),
         ("phase2_search.py", "phase2_search.py"),

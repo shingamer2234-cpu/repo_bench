@@ -33,6 +33,7 @@ for _p in (HYBRID_BSZ_DIR, SRC_DIR, SRC_DIR / "vinh", FROZEN_DIR / "checker", FR
 
 import assemble as bsz_assemble  # noqa: E402
 import bsz_checker  # noqa: E402
+import compensated_milp as cmilp  # noqa: E402
 import eval_btc  # noqa: E402
 import lns_multiscale as lns_ms  # noqa: E402
 import orientation as ori  # noqa: E402
@@ -435,7 +436,7 @@ def test_frozen_integrity_and_run_bsz_verify_only():
     assert res["status"] == "OK"
     assert res["frozen_verified"] is True
     assert res["frozen_files"] == 81
-    assert res["assembled_compiled"] == 15
+    assert res["assembled_compiled"] == 16
     assert run_bsz.resolve_profile("auto", 300.0) == "300s"
     assert run_bsz.resolve_profile("auto", 120.0) == "120s"
 
@@ -595,19 +596,17 @@ def test_phase2_candidate_selection_and_strategy_plan():
     picked = phase2_search.select_best_n1_candidate(cands, target_n=2, data=prob)
     assert picked is not None and picked["source"] == "2B_tile" and picked["length"] == 6040.0
 
-    # Small piece count (<=480) with 2% excess -> warm + lbfgs + cold whole-sheet enabled
-    plan_small = phase2_search.decide_phase2_plan(target_n=12, npk=25, warm_length=6120.0, L=6000.0, remaining_s=150.0)
-    assert plan_small["run_warm_seam_release"] is True
-    assert plan_small["run_lbfgs_basin_hopping"] is True
-    assert plan_small["run_cold_whole_sheet"] is True
-    assert plan_small["run_deep_tile_3cpu"] is False
+    # Wave 2 3-weapon plan: 2% excess -> L-BFGS-B + Rust Fixed-Box + Compensated MILP enabled
+    plan_close = phase2_search.decide_phase2_plan(target_n=12, npk=25, warm_length=6120.0, L=6000.0, remaining_s=50.0, milp_eligible=True)
+    assert plan_close["run_lbfgs_basin_hopping"] is True
+    assert plan_close["run_rust_fixed_box"] is True
+    assert plan_close["run_compensated_milp"] is True
 
-    # Large piece count (>480) with 5% excess -> warm + deep_tile_3cpu enabled, cold whole-sheet disabled
-    plan_large = phase2_search.decide_phase2_plan(target_n=30, npk=22, warm_length=6300.0, L=6000.0, remaining_s=150.0)
-    assert plan_large["run_warm_seam_release"] is True
-    assert plan_large["run_lbfgs_basin_hopping"] is False
-    assert plan_large["run_cold_whole_sheet"] is False
-    assert plan_large["run_deep_tile_3cpu"] is True
+    # 6% excess -> L-BFGS-B skipped (>4.5%), Rust Fixed-Box (<=7.5%) and MILP enabled
+    plan_far = phase2_search.decide_phase2_plan(target_n=30, npk=22, warm_length=6360.0, L=6000.0, remaining_s=50.0, milp_eligible=True)
+    assert plan_far["run_lbfgs_basin_hopping"] is False
+    assert plan_far["run_rust_fixed_box"] is True
+    assert plan_far["run_compensated_milp"] is True
 
 
 def test_eval_btc_stratified_splits_and_paired_report():
@@ -733,17 +732,17 @@ def test_sliding_window_lns_partition_and_window_doc():
 
 
 def test_audit_fixes_time_guard_adaptive_phase1_and_v1_300s_baseline():
-    # Fix 1 & 4: Strict 12s time-guard reserve on 300s + adaptive Phase 1 (95s small vs 185s large)
+    # Wave 2: Strict 12s time-guard reserve on 300s + 232s Phase 1 floor protection
     use_p2_s, p1_s, res_s = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=350, profile="300s", arm="H")
-    assert use_p2_s is True and p1_s == 95.0 and res_s == 12.0
+    assert use_p2_s is True and p1_s == 231.84 and res_s == 12.0
 
     use_p2_l, p1_l, res_l = run_bsz.choose_phase1_budget(300.0, est_pieces_n1=650, profile="300s", arm="H")
-    assert use_p2_l is True and p1_l == 185.0 and res_l == 12.0
+    assert use_p2_l is True and p1_l == 231.84 and res_l == 12.0
 
     use_p2_120, p1_120, res_120 = run_bsz.choose_phase1_budget(120.0, est_pieces_n1=350, profile="120s", arm="H")
     assert use_p2_120 is False and p1_120 == 110.0 and res_120 == 10.0
 
-    # Fix 3: True V1 300s baseline (19,379 kits, 83.6138%) is loaded by default for 300s eval
+    # True V1 300s baseline (19,379 kits, 83.6138%) is loaded by default for 300s eval
     idx300 = eval_btc.load_guard1000_index(baseline_ref="v1_300s")
     assert sum(m["base_n"] for m in idx300.values()) == 19379
     assert abs(float(np.mean([m["base_util"] for m in idx300.values()])) - 83.6138) < 0.005
@@ -752,10 +751,42 @@ def test_audit_fixes_time_guard_adaptive_phase1_and_v1_300s_baseline():
     assert sum(m["base_n"] for m in idx120.values()) == 19236
     assert abs(float(np.mean([m["base_util"] for m in idx120.values()])) - 83.0177) < 0.005
 
-    # Fix 2: Rotational micro_jitter guard present in assembled parity_i1.py
+    # Rotational micro_jitter guard present in assembled parity_i1.py
     with tempfile.TemporaryDirectory(prefix="bsz_jit_") as tmpdir:
         assembled = bsz_assemble.assemble(Path(tmpdir) / "tree", verify_frozen=False)
         pi1_txt = (assembled / "solver" / "parity_i1" / "parity_i1.py").read_text(encoding="utf-8")
         assert '_bsz_parse_spec(data).mode == "Z"' in pi1_txt
         assert '_bsz_spec.mode == "Z" and src not in' in pi1_txt
+
+
+def test_compensated_milp_and_pairwise_interlocking():
+    # 1. Pairwise interlocking on concave L-shape saves ~29.75% bbox area (exact geometric optimum)!
+    pair = cmilp.find_best_interlocking_pair(_l_shape(), frozen_core, sep=1.015, base_angles=[0.0])
+    assert pair is not None
+    assert pair["savings_ratio"] > 0.29
+    items2 = cmilp.build_pair_tile_items(0, pair)
+    assert len(items2) == 2 and items2[0]["transformation"]["rotation"] == 0.0 and items2[1]["transformation"]["rotation"] == 180.0
+
+    # 2. Exact MILP selects compensated (O_plus + O_minus) when strictly shorter than 2 * O_base!
+    # Kit = [1 A, 2 B]. Target = 6 kits -> [6 A, 12 B].
+    # Tile 0 (base, 2 kits): [2, 4], len=1000
+    # Tile 1 (plus):         [3, 4], len=1080  (3rd A interlocks tightly!)
+    # Tile 2 (minus):        [1, 4], len=840   (total plus+minus = 1920 < 2000!)
+    vecs = [[2, 4], [3, 4], [1, 4]]
+    lens = [1000.0, 1080.0, 840.0]
+    counts, obj = cmilp.solve_compensated_milp(vecs, lens, [6, 12], sep=1.0, min_compensated_tiles=2, compensated_indices=[1, 2])
+    assert counts is not None
+    assert counts[1] == counts[2] and counts[1] >= 1
+    assert sum(counts[t] * vecs[t][0] for t in range(3)) == 6
+    assert sum(counts[t] * vecs[t][1] for t in range(3)) == 12
+    assert obj < 3 * (1000.0 + 1.0) - 50.0  # strictly shorter than 3 base tiles!
+
+    # 3. Compensation spec respects S-mode even delta=2 vs Z/B delta=1
+    prob_z = _sample_problem(mode="Z", with_circle=True)
+    comp_z = cmilp.select_compensation_spec(prob_z)
+    assert comp_z is not None and comp_z["delta"] == 1 and comp_z["big_id"] == "L_main"
+
+    prob_s = _sample_problem(mode="S", with_circle=True)
+    comp_s = cmilp.select_compensation_spec(prob_s)
+    assert comp_s is not None and comp_s["delta"] == 2 and comp_s["minus_vec"][comp_s["big_idx"]] >= 1
 

@@ -58,21 +58,23 @@ def resolve_tile_profile(profile: str | None = None) -> dict:
     """Return profile parameters for '120s' (V1 baseline) or '300s' (Finals high-density)."""
     p = (profile or os.environ.get("BOLT_PROFILE") or "120s").strip().lower()
     if p in ("300s", "300", "finals", "aggressive"):
+        # Wave 2: preserve proven V1-300s 2B floor (ITEMS_PER_TILE=56, multi_run_min=1, aligned_orientations)
+        # while applying safe tight-gap relief & wider 3.5% squeeze reach!
         return dict(
             name="300s",
-            seam=1.008,
-            separation=1.012,
-            squeeze_separation=1.006,
-            squeeze_relief=0.0008,
-            squeeze_relief_max=0.0044,  # min effective sep = 1.0016 > 1.0001
-            height_trim=0.01,
-            squeeze_reach=1.04,
-            squeeze_round=16,
+            seam=1.016,
+            separation=1.018,
+            squeeze_separation=1.010,
+            squeeze_relief=0.001,
+            squeeze_relief_max=0.008,  # min effective sep = 1.002 > 1.0001
+            height_trim=0.02,
+            squeeze_reach=1.035,
+            squeeze_round=12,
             squeeze_stale_limit=2,
-            items_per_tile=96,
-            multi_run_min=2,
-            allow_continuous_tile=True,
-            initial_share=0.45,
+            items_per_tile=56,
+            multi_run_min=1,
+            allow_continuous_tile=False,
+            initial_share=0.55,
         )
     return dict(
         name="120s",

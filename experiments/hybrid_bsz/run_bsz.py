@@ -78,8 +78,13 @@ def choose_phase1_budget(
 ) -> tuple[bool, float, float]:
     """Return `(use_two_phase, phase1_budget_s, final_reserve_s)`.
 
-    Honors BTC strict wall-clock safety (12s reserve on 300s, 10s on 120s) and
-    protects Branch 2B's late tile gains on large-kit cases (`est_pieces_n1 > 520`).
+    Wave 2 schedule (proven by 990-case Wave 1 telemetry):
+      - Protect Branch 2B's full V1-300s floor (~232s Phase 1 on 300s) so we NEVER
+        lose -299 kits from premature 2B cutoff.
+      - Dedicate the final ~56s (232s -> 288s) on ALL 3 CPUs to our 3 high-yield
+        Phase 2 weapons: Tight-Gap L-BFGS-B Basin Hopping, Native Rust Fixed-Box
+        L=6000, and Compensated Non-Homogeneous MILP Tiles.
+      - Keep strict 12s time-guard reserve (288s -> 300s) for 0 timeouts.
     """
     b = float(budget)
     reserve_s = 12.0 if b >= 180.0 else min(10.0, max(4.0, b * 0.085))
@@ -88,12 +93,8 @@ def choose_phase1_budget(
     if not use_two_phase:
         return False, usable, reserve_s
 
-    if int(est_pieces_n1) <= ADAPTIVE_SMALL_PIECES_THRESHOLD:
-        # High-leverage n <= 15 group: 95s Phase 1, ~193s Phase 2 (Whole-Sheet + Basin Hopping + LNS + Multi-Scale)
-        p1 = min(95.0, usable * 0.34)
-    else:
-        # Large-kit n > 15 group: keep 185s in Phase 1 so Branch 2B never loses its late +199 kits!
-        p1 = min(185.0, usable * 0.65)
+    # Preserve V1-300s 2B strength (~80% of usable budget) + ~56s 3-CPU Phase 2 cascade
+    p1 = min(232.0, usable * 0.805)
     return True, round(p1, 2), reserve_s
 
 
@@ -193,6 +194,7 @@ def verify_all() -> dict[str, Any]:
         for rel in (
             "orientation.py",
             "bsz_checker.py",
+            "compensated_milp.py",
             "hv_tile.py",
             "lns_multiscale.py",
             "phase2_search.py",
