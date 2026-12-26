@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from math import ceil, gcd
+import threading
 from time import monotonic
 from typing import Any, Mapping
 
@@ -21,6 +22,9 @@ from ..schema import Instance, Limits
 from .column_gen import Column, column_fits_table
 
 _SPECIAL_RESID_TAGS = frozenset({"prop", "gcd_comp", "resid", "pair_exch"})
+# SciPy's vendored HiGHS C++ runtime uses global scheduler state that can SIGSEGV on Linux
+# when invoked concurrently from multiple Python threads (e.g. parallel slp_pass + MILP).
+HIGHS_LOCK = threading.Lock()
 
 
 @dataclass
@@ -125,7 +129,8 @@ def lp_dual_prices(instance: Instance, columns: list[Column], limits: Limits | N
     if marker_cost_mm:
         cost = cost + float(marker_cost_mm) / U
     try:
-        lp = linprog(cost, A_eq=A, b_eq=D, bounds=(0.0, None), method="highs")
+        with HIGHS_LOCK:
+            lp = linprog(cost, A_eq=A, b_eq=D, bounds=(0.0, None), method="highs")
     except Exception:  # noqa: BLE001 - guard against missing/broken HiGHS backend
         return None
     if lp.status != 0 or lp.eqlin is None or lp.eqlin.marginals is None:
@@ -257,15 +262,20 @@ def _prune_by_reduced_cost(sizes: list[str], D: np.ndarray, cols: list[tuple[Col
     if _HAS_SCIPY and linprog is not None:
         A = _build_matrix(sizes, cols)
         try:
-            options = {} if deadline is None else {"time_limit": max(0.0, deadline - monotonic())}
-            lp = linprog(cost, A_eq=A, b_eq=D, bounds=[(0.0, float(u)) for u in U], method="highs", options=options)
-            if lp.status == 0 and lp.x is not None and lp.eqlin is not None and lp.eqlin.marginals is not None:
-                marginals = np.asarray(lp.eqlin.marginals, dtype=float)
-                if np.all(np.isfinite(marginals)):
-                    r = cost - A.T @ marginals
-                    lp_basic = [j for j in range(m) if lp.x[j] > 1e-9]
-                    chosen.update(lp_basic)
-                    have_lp = True
+            rem_lp = None if deadline is None else deadline - monotonic()
+            if rem_lp is not None and rem_lp <= 1e-4:
+                have_lp = False
+            else:
+                options = {} if rem_lp is None else {"time_limit": max(0.01, rem_lp)}
+                with HIGHS_LOCK:
+                    lp = linprog(cost, A_eq=A, b_eq=D, bounds=[(0.0, float(u)) for u in U], method="highs", options=options)
+                if lp.status == 0 and lp.x is not None and lp.eqlin is not None and lp.eqlin.marginals is not None:
+                    marginals = np.asarray(lp.eqlin.marginals, dtype=float)
+                    if np.all(np.isfinite(marginals)):
+                        r = cost - A.T @ marginals
+                        lp_basic = [j for j in range(m) if lp.x[j] > 1e-9]
+                        chosen.update(lp_basic)
+                        have_lp = True
         except Exception:  # noqa: BLE001 - fall back to efficiency/residual ranking
             have_lp = False
 
@@ -541,11 +551,13 @@ def solve_cop_milp(instance: Instance, columns: list[Column], limits: Limits, *,
 
     A = _build_matrix(sizes, cols)
     use_y = marker_cost_mm > 0.0 or max_markers is not None or int(min_plies) > 1
+    rem_milp = max(0.01, deadline - monotonic())
     if not use_y:
         # Pure integer cutting-stock MILP (no binary y / big-M rows): solves in milliseconds
         rows = [LinearConstraint(csc_matrix(A), D, D)]
-        res = milp(L * wt, constraints=rows, integrality=np.ones(m), bounds=Bounds(np.zeros(m), U),
-                   options={"time_limit": max(0.0, deadline - monotonic()), "mip_rel_gap": float(mip_rel_gap), "disp": False})
+        with HIGHS_LOCK:
+            res = milp(L * wt, constraints=rows, integrality=np.ones(m), bounds=Bounds(np.zeros(m), U),
+                       options={"time_limit": rem_milp, "mip_rel_gap": float(mip_rel_gap), "disp": False})
     else:
         mp = np.minimum(np.maximum(1, int(min_plies)), U)          # a marker never needs more plies than U
         cost = np.concatenate([L * wt, np.full(m, y_cost)])
@@ -558,8 +570,9 @@ def solve_cop_milp(instance: Instance, columns: list[Column], limits: Limits, *,
             rows.append(LinearConstraint(csc_matrix(np.hstack([np.zeros((1, m)), np.ones((1, m))])), 0.0,
                                          float(max_markers)))
         ub = np.concatenate([U, np.ones(m)])
-        res = milp(cost, constraints=rows, integrality=np.ones(2 * m), bounds=Bounds(np.zeros(2 * m), ub),
-                   options={"time_limit": max(0.0, deadline - monotonic()), "mip_rel_gap": float(mip_rel_gap), "disp": False})
+        with HIGHS_LOCK:
+            res = milp(cost, constraints=rows, integrality=np.ones(2 * m), bounds=Bounds(np.zeros(2 * m), ub),
+                       options={"time_limit": rem_milp, "mip_rel_gap": float(mip_rel_gap), "disp": False})
 
     milp_assign: list[tuple[int, int]] | None = None
     milp_obj = float("inf")

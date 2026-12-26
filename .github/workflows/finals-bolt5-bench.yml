@@ -104,8 +104,13 @@ jobs:
           rustc --edition=2021 -O -C target-cpu=native --crate-type cdylib finals_core/nesting/kernel_v2.rs -o finals_core/nesting/libfast_v2.so
           ls -lh finals_core/nesting/libfast_v2.so
       - name: Run unit tests & comparison script self-test
+        env:
+          PYTHONFAULTHANDLER: "1"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
         run: |
-          pytest -q finals_core/tests/test_optimizer.py finals_core/tests/test_r5_upgrades.py \
+          pytest -v --tb=short finals_core/tests/test_optimizer.py finals_core/tests/test_r5_upgrades.py \
             finals_core/tests/test_checker.py finals_core/tests/test_cop.py finals_core/tests/test_nesting.py \
             finals_core/tests/test_milp_upgrades.py finals_core/tests/test_stress_compliance.py \
             finals_core/tests/test_lock_slp.py

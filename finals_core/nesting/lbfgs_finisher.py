@@ -99,10 +99,17 @@ def _eval_kernel(
     width: float,
     wall: float,
 ) -> tuple[float, np.ndarray]:
+    offsets = np.ascontiguousarray(offsets, dtype=np.int32)
+    vertices = np.ascontiguousarray(vertices, dtype=np.float64)
+    radii = np.ascontiguousarray(radii, dtype=np.float64)
+    state = np.ascontiguousarray(state, dtype=np.float64)
+    n = len(radii)
+    if len(offsets) != n + 1 or int(offsets[-1]) * 2 != vertices.size or state.size != 3 * n:
+        raise ValueError("invalid kernel buffer dimensions")
     grad = np.zeros_like(state)
     dp = ctypes.POINTER(ctypes.c_double)
     val = fn(
-        len(radii),
+        n,
         offsets.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
         vertices.ctypes.data_as(dp),
         radii.ctypes.data_as(dp),

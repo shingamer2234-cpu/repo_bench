@@ -11,6 +11,7 @@ monotonic strip-length reduction.
 from __future__ import annotations
 
 import math
+import threading
 import time
 from typing import Any
 
@@ -20,6 +21,11 @@ from scipy.sparse import csc_matrix
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import nearest_points
 from shapely.strtree import STRtree
+
+try:
+    from finals_core.cop.milp_planner import HIGHS_LOCK as _HIGHS_LOCK
+except Exception:  # pragma: no cover
+    _HIGHS_LOCK = threading.Lock()
 
 TARGET_GAP = 1.0006
 MIN_ACCEPT_GAP = 1.0003
@@ -265,14 +271,15 @@ def _run_slp_pass(
         A_ub = csc_matrix((vals, (rows, cols)), shape=(r_idx, n_vars))
         b_ub = np.asarray(rhs, dtype=float)
 
-        res = linprog(
-            c_obj,
-            A_ub=A_ub,
-            b_ub=b_ub,
-            bounds=var_bounds,
-            method="highs",
-            options={"time_limit": max(0.2, min(1.5, deadline - time.perf_counter()))},
-        )
+        with _HIGHS_LOCK:
+            res = linprog(
+                c_obj,
+                A_ub=A_ub,
+                b_ub=b_ub,
+                bounds=var_bounds,
+                method="highs",
+                options={"time_limit": max(0.2, min(1.5, deadline - time.perf_counter()))},
+            )
         if not res.success or res.x is None:
             delta_xy *= 0.5
             delta_th *= 0.5
