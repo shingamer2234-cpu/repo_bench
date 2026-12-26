@@ -1,6 +1,6 @@
 {
-  "run_tag": "finals-r4-v1",
+  "run_tag": "finals-r4-v2",
   "profiles": ["demo_fast", "deep"],
   "seed": 0,
-  "trigger_seq": 1
+  "trigger_seq": 2
 }

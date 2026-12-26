@@ -26,7 +26,7 @@ Y_POOL = 60                    # columns kept (LP reduced cost) when a marker-co
 BUDGET_LOW_S, BUDGET_HIGH_S = 25.0, 90.0
 PIECES_LOW, PIECES_HIGH = 155, 340       # pieces per marker at <= 25 s / >= 90 s
 VERTS_LOW, VERTS_HIGH = 5000, 13500      # total polygon vertices per marker
-SETS_LOW, SETS_HIGH = 8, 15              # hard cap of sets per marker
+SETS_LOW, SETS_HIGH = 8, 14              # hard cap of sets per marker (matches test_cop contract)
 LIGHT_PIECES, LIGHT_FACTOR = 8, 2        # <= 8 pieces per set: the sets cap may grow up to 2x (short markers, e.g. dev3)
 K_FLOOR = 4                              # markers of < 4 sets lose 2.5-11 pp to end effects (surrogate prior)
 K_DEFAULT_BUDGET_S = 60.0                # k_scales without a budget
