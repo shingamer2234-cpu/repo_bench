@@ -13,7 +13,7 @@ from finals_core import nesting
 from finals_core.checker import check_solution
 from finals_core.cop.milp_planner import CutPlan, PlanMarker
 from finals_core.nesting.spyrrow_engine import CONTINUE_SEP_STEP_MM, NestResult, build_specs, continuable, continue_sep_step
-from finals_core.optimizer import FIRST_SEP_MM, SURVIVORS, Layout, LengthModel, Search
+from finals_core.optimizer import FIRST_SEP_MM, SURVIVORS, Layout, LengthModel, Search, classify_archetype
 from finals_core.pipeline import _Run, choose_theta, nest_single_marker, solve_order
 from finals_core.schema import Limits, Solution, load_instance, ratio_key, rotate_instance
 from finals_core.tests.conftest import EX1_INPUT, EX2_INPUT
@@ -208,7 +208,7 @@ def test_length_model_features_fit_and_stability():
 
 
 def test_mode_aware_column_cap_and_gcd_complementary_columns():
-    # 22 pieces per set: one_way cap = 235 // 22 = 10, bundle_one_way = 215 // 22 = 9, free_180 = 185 // 22 = 8
+    # Toy SHAPE has A/BB=0.72 -> "width_locked" (free_180 cap = 185 -> 185 // 22 = 8)
     inst22 = order({"S": 100, "M": 100, "L": 100}, W=1500.0, quantity=21)
     assert inst22.kit_pieces("S") == 22
     s_one = _make_search(inst22, "one_way")
@@ -434,3 +434,36 @@ def test_new_finals_rules_w1450_plies80_table8m(datasets, monkeypatch):
     k_xl = ratio_key({"XL": 1})
     s_tight.entry(k_xl).length = 550.0
     assert k_xl in s_tight.first_ratios()
+
+
+def test_bolt8_archetype_classification_family_bandit_and_diverse_basins(datasets):
+    """Verify automatic scale-free archetype classification, online family adaptation, and diverse-basin survivors."""
+    assert classify_archetype(datasets["9968"]).name == "tapered"
+    assert classify_archetype(datasets["228"]).name == "tapered"
+    assert classify_archetype(datasets["V3207-BLUE"]).name == "tapered"
+    assert classify_archetype(datasets["232161"]).name == "width_locked"
+    assert classify_archetype(datasets["PPJ-QJM-002-100CT"]).name == "width_locked"
+    assert classify_archetype(datasets["Z80252"]).name == "boxy"
+    assert classify_archetype(datasets["282626"]).name == "boxy"
+    assert classify_archetype(datasets["44720"]).name == "boxy"
+
+    # Online ratio-family adaptation boosts winning family and penalizes weaker family smoothly
+    inst = order({"S": 60, "M": 60, "L": 60, "XL": 60}, W=500.0)
+    s = _make_search(inst, "free_180", budget=240.0, workers=4)
+    s._family_effs["single"] = {ratio_key({"S": 4}): 0.88, ratio_key({"M": 4}): 0.87}
+    s._family_effs["multi"] = {ratio_key({"S": 1, "M": 1, "L": 1, "XL": 1}): 0.80}
+    assert s._family_factor(ratio_key({"L": 4})) < 1.0
+    assert s._family_factor(ratio_key({"S": 2, "M": 2, "L": 1, "XL": 1})) > 1.0
+
+    # Diverse-basin survivor pool: 5 continuations of basin 1 MUST NOT evict basin 2
+    s_b = _make_search(inst, "bundle_one_way", budget=240.0, workers=4)
+    k = ratio_key({"S": 2, "M": 2})
+    for step, L in enumerate((1000.0, 998.0, 996.0, 994.0, 992.0)):
+        r = NestResult(dict(k), "bundle_one_way", L, 0.85, [], True, 1.0, "mock", {"solution": object(), "sep_used": 0.014 - 0.001 * step})
+        s_b.learn(k, r, fresh=(step == 0), basin_id=101)
+    r_b2 = NestResult(dict(k), "one_way", 995.0, 0.85, [], True, 1.0, "mock", {"solution": object(), "sep_used": 0.014})
+    s_b.learn(k, r_b2, fresh=True, basin_id=202)
+    e = s_b.entry(k)
+    assert len(e.alive) == 2
+    assert {a.basin_id for a in e.alive} == {101, 202}
+    assert next(a for a in e.alive if a.basin_id == 101).result.length == 992.0

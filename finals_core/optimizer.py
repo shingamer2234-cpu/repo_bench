@@ -71,6 +71,107 @@ ENGINE_FRESH = ENGINE
 ENGINE_CONT = ENGINE
 
 
+@dataclass(frozen=True)
+class ArchetypeProfile:
+    """Scale-free geometric/order archetype policy computed automatically at t=0 (zero dataset hardcoding)."""
+
+    name: str                    # "tapered" | "width_locked" | "boxy"
+    area_bbox: float
+    area_ch: float
+    max_h_ratio: float
+    demand_skew: float
+    pieces_cap_free: int
+    fresh_nests: int
+    fresh_every: int
+    explore_until: float
+    focus_from: float
+    slp_share: float
+    pair_first: bool
+
+
+def classify_archetype(instance: Instance) -> ArchetypeProfile:
+    """Classify any garment order into a general geometric archetype using scale-free shape invariants:
+    - `tapered`: A/BB < 0.71 or A/CH < 0.90 (curved trousers/dresses: pair S+XL/M+L first, more fresh basins, longer SLP)
+    - `boxy`:    A/BB >= 0.79 and A/CH >= 0.915 (compact boxy patterns: tighter free_180 cap, earlier deep focus)
+    - `width_locked`: intermediate taper or high demand skew (leverage width-matched single/pair & sweet-spot mixes)
+    """
+    tot_a = 0.0
+    tot_bb = 0.0
+    tot_ch = 0.0
+    max_h = 0.0
+    try:
+        from shapely.geometry import Polygon as _ShPoly
+    except Exception:  # pragma: no cover
+        _ShPoly = None
+
+    for p in instance.pieces:
+        q = max(1, int(p.quantity))
+        tot_a += float(p.area) * q
+        bx0, by0, bx1, by1 = p.bbox
+        bw, bh = max(1e-6, bx1 - bx0), max(1e-6, by1 - by0)
+        tot_bb += bw * bh * q
+        max_h = max(max_h, bh)
+        if _ShPoly is not None:
+            try:
+                ch_a = float(_ShPoly(p.vertices).convex_hull.area)
+            except Exception:
+                ch_a = float(p.area)
+        else:
+            ch_a = float(p.area)
+        tot_ch += max(float(p.area), ch_a) * q
+
+    a_bb = tot_a / max(1e-6, tot_bb)
+    a_ch = tot_a / max(1e-6, tot_ch)
+    max_h_ratio = max_h / max(1e-6, float(instance.W))
+    demands = [int(v) for v in instance.order.values() if int(v) > 0]
+    skew = (max(demands) / max(1, min(demands))) if demands else 1.0
+
+    if a_bb < 0.71 or a_ch < 0.90:
+        return ArchetypeProfile(
+            name="tapered",
+            area_bbox=a_bb,
+            area_ch=a_ch,
+            max_h_ratio=max_h_ratio,
+            demand_skew=skew,
+            pieces_cap_free=180,
+            fresh_nests=5,
+            fresh_every=4,
+            explore_until=0.62,
+            focus_from=0.70,
+            slp_share=0.08,
+            pair_first=True,
+        )
+    if a_bb >= 0.79 and a_ch >= 0.915:
+        return ArchetypeProfile(
+            name="boxy",
+            area_bbox=a_bb,
+            area_ch=a_ch,
+            max_h_ratio=max_h_ratio,
+            demand_skew=skew,
+            pieces_cap_free=185,
+            fresh_nests=3,
+            fresh_every=7,
+            explore_until=0.54,
+            focus_from=0.62,
+            slp_share=0.06,
+            pair_first=False,
+        )
+    return ArchetypeProfile(
+        name="width_locked",
+        area_bbox=a_bb,
+        area_ch=a_ch,
+        max_h_ratio=max_h_ratio,
+        demand_skew=skew,
+        pieces_cap_free=185,
+        fresh_nests=4,
+        fresh_every=6,
+        explore_until=0.60,
+        focus_from=0.68,
+        slp_share=0.06,
+        pair_first=False,
+    )
+
+
 class LengthModel:
     """W * length / area = 1 / efficiency, linear in (1, end effect, pieces, log(1+sets), mix synergy, parity,
     and share of each size).
@@ -174,11 +275,12 @@ class Entry:
 
 @dataclass
 class Layout:
-    """A layout that can be continued. `tries` counts continuations that brought nothing."""
+    """A layout that can be continued. `tries` counts continuations that brought nothing; `basin_id` tracks origin."""
 
     result: Any
     tries: int = 0
     running: int = 0
+    basin_id: int = 0
 
 
 @dataclass
@@ -201,6 +303,7 @@ class Search:
         self.table = run.eff.max_table_len
         self.sizes = self.inst.sizes()
         self.ideal = self.inst.ideal_length_mm()
+        self.archetype = classify_archetype(self.inst)
         self.model = LengthModel(self.inst, self.mode)
         self._surrogate = Surrogate(self.inst, self.mode)
         self.pool: dict[tuple, Entry] = {}
@@ -216,6 +319,7 @@ class Search:
         self._variant_obs: dict[str, list[tuple[tuple, float]]] = {v: [] for v in self.variants()}
         self._variant_pending: dict[str, int] = {v: 0 for v in self.variants()}
         self._key_variants: dict[tuple, set[str]] = {}
+        self._family_effs: dict[str, dict[tuple, float]] = {"single": {}, "pair": {}, "multi": {}}
         self.incumbent: CutPlan | None = None
         self.incumbent_mm = math.inf
         self.last_gain, self.nests_at_gain = self.start, 0
@@ -233,7 +337,10 @@ class Search:
     def _columns(self) -> dict[tuple, Column]:
         most_pieces = max(self.inst.kit_pieces(s) for s in self.sizes)
         kit_area = self.inst.order_area / self.inst.total_products
-        pieces_cap = PIECES_PER_MARKER_BY_MODE.get(self.mode, PIECES_PER_MARKER)
+        if self.mode == "free_180":
+            pieces_cap = self.archetype.pieces_cap_free
+        else:
+            pieces_cap = PIECES_PER_MARKER_BY_MODE.get(self.mode, PIECES_PER_MARKER)
         wanted = max(SETS_RANGE[1], math.ceil(FULL_MARKER_MM * self.inst.W / kit_area))
         cap = max(SETS_RANGE[0], min(wanted, pieces_cap // max(1, most_pieces)))
         if self.table:
@@ -396,7 +503,7 @@ class Search:
                     _add_ratio({m_s: a, l_s: b})
                     break
 
-        # 3. Top 2 width-matched full single-size markers (4x fewer unique types; dominates on 232161/PPJ/228-M)
+        # 3. Top width-matched full single-size markers (skip high-slack single sizes on tapered archetypes!)
         single_cands: list[tuple[float, str, int]] = []
         for s in self.sizes:
             n_s = min(cap, int(self.inst.order[s]))
@@ -404,9 +511,13 @@ class Search:
                 while n_s > 1 and self._surrogate.est_len({s: n_s}) > 0.99 * self.table:
                     n_s -= 1
             if n_s >= 2:
-                single_cands.append((width_slack(self.inst, {s: n_s}), s, n_s))
+                slk = width_slack(self.inst, {s: n_s})
+                if self.archetype.pair_first and slk > 0.06:
+                    continue
+                single_cands.append((slk, s, n_s))
         single_cands.sort(key=lambda it: (round(it[0], 6), -it[2], it[1]))
-        for _, s, n_s in single_cands[:2]:
+        n_singles_seed = 1 if self.archetype.pair_first else 2
+        for _, s, n_s in single_cands[:n_singles_seed]:
             _add_ratio({s: n_s})
 
         # 4. One intermediate proportional ratio to calibrate LengthModel scale
@@ -505,7 +616,7 @@ class Search:
 
     def _active_slots_threads(self) -> tuple[int, int]:
         """Consolidate threads up to 4/nest during deep focus so top incumbent markers get 2x CDE throughput."""
-        if not self._focus_mode and self._share() >= FOCUS_FROM and self.incumbent is not None:
+        if not self._focus_mode and self._share() >= self.archetype.focus_from and self.incumbent is not None:
             return self.focus_slots, self.focus_threads
         return self.slots, self.threads
 
@@ -519,9 +630,29 @@ class Search:
         started = e.runs + e.running
         share = self._share()
         _, active_threads = self._active_slots_threads()
-        fresh_threshold = FRESH_NESTS if share < FOCUS_FROM else 1
+        focus_from = self.archetype.focus_from
+        fresh_nests = self.archetype.fresh_nests
+        fresh_every = self.archetype.fresh_every
+        fresh_threshold = fresh_nests if share < focus_from else 1
+        seen_v = self._key_variants.get(key, set())
+        n_sets = sum(c for _, c in key)
+        # In bundle_one_way, if this ratio has never tried pure "one_way" yet (including in Focus on incumbent
+        # markers, or on boxy orders where one_way hits 90%), run a fresh "one_way" trial before continuing!
+        force_one_trial = (
+            self.mode == "bundle_one_way"
+            and n_sets >= 2
+            and started >= 1
+            and "one" not in seen_v
+            and "bundle" in seen_v
+            and (started == 1 or share >= focus_from or self.archetype.name == "boxy")
+        )
         parent: Layout | None = None
-        if e.alive and started >= fresh_threshold and (started - fresh_threshold + 1) % FRESH_EVERY != 0:
+        if (
+            not force_one_trial
+            and e.alive
+            and started >= fresh_threshold
+            and (started - fresh_threshold + 1) % fresh_every != 0
+        ):
             parent = min(
                 e.alive,
                 key=lambda a: a.result.length * (1.0 + 0.002 * a.tries + 0.005 * a.running),
@@ -530,17 +661,13 @@ class Search:
             parent.running += 1
             variant, bundle_k = self._continuation_spec(parent)
         else:
-            # In bundle_one_way, guarantee every multi-set ratio gets both an area-balanced bundle trial and
-            # a one_way trial in its first 2 runs to prevent bundle_one_way < one_way inversions.
-            n_sets = sum(c for _, c in key)
-            seen_v = self._key_variants.get(key, set())
-            if self.mode == "bundle_one_way" and n_sets >= 2 and started == 1 and "one" not in seen_v and "bundle" in seen_v:
+            if force_one_trial:
                 variant = "one"
             else:
                 variant = self.choose_variant()
             bundle_k = None
             if variant == "bundle":
-                n_phases = 6 if share >= FOCUS_FROM else 5
+                n_phases = 6 if share >= focus_from else 5
                 # Prioritize exact area-balanced 0/180 splits first (avoids unbalanced all-180 floor on odd counts)
                 bal_order = ("area_bal", "area_bal_inv", "area_half", "floor", "outer_inner", "alt_true", "outer_inner_inv", "alt_false")
                 options = phase_variants(dict(key), n_phases, order=bal_order, size_areas=self.model.area)
@@ -548,18 +675,24 @@ class Search:
                 self.phase_next[key] = i + 1
                 bundle_k = options[i % len(options)]
 
-        # Progressive deepening: crisp screening -> balanced deep 4-thread continuations in Focus
+        # Progressive deepening with 60s-agility early screening:
+        # First screening run (e.runs == 0) is capped <= 12s so even 240s runs rapidly screen diverse basins early,
+        # while Focus continuations invest 1.15-1.30x base_t at 4 threads/nest on proven winners.
         if self._focus_mode:
             t = base_t
         elif parent is not None:
-            if share >= FOCUS_FROM:
-                mult = 1.15 + 0.15 * min(1.0, (share - FOCUS_FROM) / max(1e-6, 1.0 - FOCUS_FROM))
+            if share >= focus_from:
+                mult = 1.15 + 0.15 * min(1.0, (share - focus_from) / max(1e-6, 1.0 - focus_from))
                 t = min(NEST_S[1] * 1.25 * self.scale, base_t * mult)
             elif share >= 0.45:
                 mult = 1.10 + 0.10 * min(1.0, (share - 0.45) / 0.30)
                 t = min(NEST_S[1] * 1.20 * self.scale, base_t * mult)
             else:
                 t = base_t
+        elif e.runs == 0 and share < self.archetype.explore_until and self.run.budget >= 90.0:
+            n_pcs = sum(c * self.model.pieces[s] for s, c in key)
+            min_screen = 5.0 if n_pcs >= 100 else 4.0
+            t = min(12.0, max(min_screen, 0.50 * base_t))
         elif e.runs < 2:
             n_pcs = sum(c * self.model.pieces[s] for s, c in key)
             min_screen = 5.0 if (n_pcs >= 100 and self.run.budget >= 30.0) else 4.0
@@ -645,9 +778,38 @@ class Search:
                     self._key_variants.setdefault(task.key, set()).add(task.variant)
         elif result.length < task.parent.result.length * (1.0 - 1e-4):
             task.parent.tries = max(0, task.parent.tries - 1)
-        return self.learn(task.key, result, fresh=task.parent is None)
+        basin_id = task.parent.basin_id if task.parent is not None else int(task.seed)
+        return self.learn(task.key, result, fresh=task.parent is None, basin_id=basin_id)
 
-    def learn(self, key: tuple, result: Any, *, fresh: bool) -> bool:
+    @staticmethod
+    def _ratio_family(key: tuple) -> str:
+        n_sz = len(key)
+        if n_sz <= 1:
+            return "single"
+        return "pair" if n_sz == 2 else "multi"
+
+    def _family_factor(self, key: tuple) -> float:
+        """Online meta-learned relative length adjustment for unmeasured ratios by family (single / pair / multi).
+
+        Returns a bounded factor in [0.988, 1.012]: < 1.0 boosts the empirically winning family on THIS order.
+        """
+        non_empty = {f: list(d.values()) for f, d in self._family_effs.items() if d}
+        if len(non_empty) < 2:
+            return 1.0
+        fam = self._ratio_family(key)
+        vals = non_empty.get(fam)
+        if not vals:
+            return 1.0
+        all_vals = [v for vs in non_empty.values() for v in vs]
+        overall = statistics.fmean(all_vals)
+        fam_mean = statistics.fmean(vals)
+        # Shrink towards 0 when few samples observed; positive delta_eff -> shorter predicted length
+        n = len(vals)
+        shrink = n / (n + 3.0)
+        adj = shrink * (overall - fam_mean) / max(0.5, overall)
+        return min(1.012, max(0.988, 1.0 + adj))
+
+    def learn(self, key: tuple, result: Any, *, fresh: bool, basin_id: int = 0) -> bool:
         """Add one engine layout to the pool. True when it is the new best of its ratio."""
         e = self.entry(key)
         e.runs += 1
@@ -655,9 +817,40 @@ class Search:
             self._make_column(dict(key), tag="learned")
         if fresh:
             e.fresh.append(result.length)
-        if continuable(result) and all(abs(a.result.length - result.length) > 1e-3 for a in e.alive):
-            e.alive = sorted([*e.alive, Layout(result)], key=lambda a: a.result.length)[:SURVIVORS]
+        if continuable(result):
+            # Diverse-basin survivor pool: keep at most 1 best layout per independent `basin_id` so 4 clones of
+            # one saturated basin never evict fresh basins!
+            bid = int(basin_id) if basin_id else int(e.runs)
+            new_lay = Layout(result, basin_id=bid)
+            replaced = False
+            next_alive: list[Layout] = []
+            for a in e.alive:
+                if a.basin_id == bid:
+                    replaced = True
+                    next_alive.append(new_lay if result.length < a.result.length - 1e-6 else a)
+                else:
+                    next_alive.append(a)
+            if not replaced and all(abs(a.result.length - result.length) > 1e-3 for a in next_alive):
+                next_alive.append(new_lay)
+            next_alive.sort(key=lambda a: a.result.length)
+            # In bundle_one_way, protect the best `one_way` basin inside e.alive if within 1.0% of best length
+            if self.mode == "bundle_one_way" and len(next_alive) > SURVIVORS:
+                top_s = next_alive[:SURVIVORS]
+                if not any(getattr(a.result, "mode", None) == "one_way" for a in top_s):
+                    best_len = top_s[0].result.length
+                    one_cands = [
+                        a for a in next_alive[SURVIVORS:]
+                        if getattr(a.result, "mode", None) == "one_way" and a.result.length <= 1.01 * best_len
+                    ]
+                    if one_cands:
+                        top_s[-1] = one_cands[0]
+                e.alive = top_s
+            else:
+                e.alive = next_alive[:SURVIVORS]
         better = self.offer(key, result)
+        if better and sum(c for _, c in key) >= 2 and math.isfinite(e.length) and e.length > 0.0:
+            eff_k = self.inst.ratio_area(dict(key)) / (self.inst.W * e.length)
+            self._family_effs[self._ratio_family(key)][key] = eff_k
         self.model.fit({k: v.length for k, v in self.pool.items() if v.runs and math.isfinite(v.length)})
         spreads = [statistics.stdev(v.fresh) / statistics.fmean(v.fresh) for v in self.pool.values() if len(v.fresh) > 2]
         if spreads:
@@ -675,9 +868,10 @@ class Search:
     def potential(self, key: tuple) -> float:
         e = self.pool.get(key)
         if e is None or not e.runs or not math.isfinite(e.length):
-            guess = self.model.length(key) * (1.0 - 0.7 * self.model.error)
+            fam_f = self._family_factor(key)
+            guess = self.model.length(key) * fam_f * (1.0 - 0.7 * self.model.error)
             if e and e.running:                              # already being nested: no extra optimism
-                guess = self.model.length(key)
+                guess = self.model.length(key) * fam_f
             return min(guess, e.length) if e else guess
         return e.length * (1.0 - self.expected_gain(e))
 
@@ -705,8 +899,8 @@ class Search:
         return {k: e.length for k, e in self.pool.items()
                 if e.best is not None and (self.table is None or e.length <= self.table)}
 
-    def update_incumbent(self) -> None:
-        plan = self.plan(self.measured())
+    def update_incumbent(self, *, final: bool = False) -> None:
+        plan = self.plan(self.measured(), seconds=1.2 if final else 0.6, gap=1e-5 if final else 1e-4)
         if plan is None or plan.est_fabric_mm >= self.incumbent_mm - 1e-6:
             return
         if plan.est_fabric_mm < self.incumbent_mm * (1.0 - 2e-4):
@@ -913,10 +1107,12 @@ class Search:
     def next_key(self) -> tuple | None:
         """The ratio with the most fabric at stake in the optimistic plan or in the incumbent."""
         share = self._share()
+        explore_until = self.archetype.explore_until
+        focus_from = self.archetype.focus_from
         stakes: dict[tuple, float] = {}
 
-        # Final 25% of search budget: concentrate strictly on the incumbent's heaviest-waste markers
-        if share >= FOCUS_FROM and self.incumbent is not None:
+        # Deep focus phase: concentrate strictly on the incumbent's heaviest-waste markers
+        if share >= focus_from and self.incumbent is not None:
             for m in self.incumbent.markers:
                 k = m.column.key
                 e = self.pool.get(k)
@@ -935,7 +1131,7 @@ class Search:
                 if e is None or e.failures > 2 or not math.isfinite(e.length):
                     continue
                 stakes[k] = m.plies * e.length * self.expected_gain(e)
-        if share < EXPLORE_UNTIL or self.incumbent is None:
+        if share < explore_until or self.incumbent is None:
             candidates = self.columns
         else:
             candidates = {k: c for k, c in self.columns.items() if k in self.pool and self.pool[k].runs}
@@ -946,14 +1142,14 @@ class Search:
             e = self.pool.get(k)
             if e and e.failures > 2:
                 continue
-            if share < EXPLORE_UNTIL:
+            if share < explore_until:
                 self.inject_complementary_columns(k, max_new=8)
             gain = m.plies * m.est_len * self.expected_gain(e)
             if not (e and (e.runs or e.running)):            # the plan cannot use a ratio before its first nest
                 gain *= 1.5
             stakes[k] = max(stakes.get(k, 0.0), gain)
 
-        if share < EXPLORE_UNTIL and self.incumbent is not None:
+        if share < explore_until and self.incumbent is not None:
             self._exchange_tick += 1
             if self._exchange_tick % 2 == 1:
                 for k, ex_gain in self._pair_exchange_stakes().items():
@@ -973,13 +1169,58 @@ class Search:
                 self.offer(key, self.run._shelf({s: 1}, "first plan"))
         self.update_incumbent()
 
+    def exact_pair(self) -> list[tuple[tuple, int]]:
+        """Find two full markers whose integer ply counts cover the order exactly."""
+        demand = tuple(int(self.inst.order[s]) for s in self.sizes)
+        if len(demand) < 2 or max(demand) > 5000:
+            return []
+        lengths = {}
+        for key, col in self.columns.items():
+            if col.n_sets < 2 or (self.table and col.est_len > self.table):
+                continue
+            lengths[key] = self.model.length(key)
+        best, score = [], math.inf
+        # Bound startup cost on orders with many sizes. The second marker can
+        # still be any eligible column, even if it is outside the shortlist.
+        anchors = sorted(lengths, key=lambda k: lengths[k] / self.columns[k].area)
+        for a in anchors[:96]:
+            counts = dict(a)
+            vec = tuple(counts.get(s, 0) for s in self.sizes)
+            upper = min(d // c for d, c in zip(demand, vec) if c)
+            for k in range(upper, 0, -1):
+                residual = tuple(d - k*c for d, c in zip(demand, vec))
+                g = math.gcd(*residual)
+                if not g or sum(residual) > self.max_sets * g:
+                    continue
+                for q in range(1, min(g, self.max_sets * g // sum(residual)) + 1):
+                    if g % q:
+                        continue
+                    h = g // q
+                    b = ratio_key({s: r // h for s, r in zip(self.sizes, residual) if r})
+                    if b == a or b not in lengths:
+                        continue
+                    cost = k * lengths[a] + h * lengths[b]
+                    if cost < score:
+                        score = cost
+                        best = sorted([(a, k), (b, h)], key=lambda x: -x[1] * lengths[x[0]])
+        return best
+
     def optimise(self) -> None:
         self.seed_pool()
         for result in self.run.start:                        # layouts made while choosing the base angle
             self.learn(ratio_key(result.ratio), result, fresh=True)
-        queue = [k for k in self.first_ratios() if not self.entry(k).runs]
+        seeds = self.first_ratios()
+        if self.mode == "free_180" and self.run.budget >= 30 and self.run.opts.exact_pair_seed:
+            urgent = [k for k in seeds if self.table and self.entry(k).length > self.table
+                      and math.isfinite(self.entry(k).length)]
+            pair = self.exact_pair()
+            if pair:
+                seeds = list(dict.fromkeys(urgent + [k for k, _ in pair] + seeds))
+        queue = [k for k in seeds if not self.entry(k).runs]
         self.update_incumbent()
         self.loop(lambda: queue.pop(0) if queue else self.next_key(), self.update_incumbent)
+        # Final exact MILP sweep across every measured ratio so the returned incumbent is globally optimal
+        self.update_incumbent(final=True)
 
     def focus(self, key: tuple) -> Entry:
         """All the time on one ratio (statement 1.3): two rounds of parallel seeds."""

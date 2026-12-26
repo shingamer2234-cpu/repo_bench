@@ -28,7 +28,7 @@ from typing import Any, Callable, Mapping, Sequence
 from . import checker, cop, nesting
 from .schema import (DEFAULT_SEP_MM, MODES, Instance, Limits, Marker, Placement, Solution, load_instance,
                      make_placement, marker_length, ratio_key, ratio_str, rotate_instance, size_sort_key, write_json)
-from .optimizer import Search
+from .optimizer import Search, classify_archetype
 from .transparency import build_transparency
 
 PROFILES: dict[str, dict[str, Any]] = {
@@ -183,6 +183,7 @@ class _Opts:
     floor_s: int | None = None
     feedback_rounds: int = 2
     full_check_all: bool = True
+    exact_pair_seed: bool = False
 
     @staticmethod
     def parse(options: Mapping[str, Any] | None) -> "_Opts":
@@ -587,7 +588,8 @@ class _Run:
         self.reserve = max(1.0, 0.04 * self.budget)
         self.eff = Limits(self.user.max_plies or cop.strategies.PRACTICAL_PLIES, self.user.max_sets,
                           self.user.max_table_len)
-        slp = min(0.06 * self.budget, 14.0) if self.opts.slp else 0.0
+        arch = classify_archetype(self.inst)
+        slp = min(arch.slp_share * self.budget, 18.0 if arch.slp_share > 0.06 else 14.0) if self.opts.slp else 0.0
         search = Search(self, self.budget - self.reserve - slp)
         search.optimise()
         for key, e in search.pool.items():
