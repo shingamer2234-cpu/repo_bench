@@ -162,8 +162,59 @@ def _structured(D: list[int], n: int) -> set[tuple[int, ...]]:
     return out
 
 
+def width_slack(instance: Instance, ratio: dict[str, int]) -> float:
+    """Fast 1D strip-height stacking slack in [0, 1] of the largest body panels in `ratio` across `W`.
+
+    Lower = tighter width-matching (e.g. 3*S_BK20 = 1399 <= 1450 on 232161, or 2*XL_BK1+2*XL_FT = 1427 <= 1450 on PPJ).
+    Higher = severe height quantization dead-strip waste across `W` (e.g. XL alone on 228/9968).
+    """
+    W = float(instance.W)
+    if W <= 0.0:
+        return 0.0
+    # Collect heights of top body panels (height >= 20% of W, top 4 per size)
+    heights: list[float] = []
+    for s, c in ratio.items():
+        if int(c) <= 0:
+            continue
+        pcs = sorted(instance.pieces_of(s), key=lambda p: -(p.bbox[3] - p.bbox[1]))
+        big = [float(p.bbox[3] - p.bbox[1]) for p in pcs[:4] if (p.bbox[3] - p.bbox[1]) >= 0.18 * W]
+        if not big and pcs:
+            big = [float(pcs[0].bbox[3] - pcs[0].bbox[1])]
+        heights.extend(big)
+    if not heights:
+        return 0.0
+    # Best-fit 1D packing slack over 1..4 panels drawn from `heights` (with repetition) fitting <= W
+    uniq = sorted({round(h, 1) for h in heights if 0.0 < h <= W}, reverse=True)[:10]
+    if not uniq:
+        return 0.5
+    best_fill = 0.0
+    # 1-panel, 2-panel, 3-panel, and 4-panel sums across W
+    sums1 = uniq
+    best_fill = max(best_fill, sums1[0])
+    sums2: list[float] = []
+    for i, a in enumerate(sums1):
+        for b in sums1[i:]:
+            s2 = a + b
+            if s2 <= W + 1e-6:
+                sums2.append(s2)
+                if s2 > best_fill:
+                    best_fill = s2
+    for a in sums1:
+        for s2 in sums2:
+            s3 = a + s2
+            if s3 <= W + 1e-6 and s3 > best_fill:
+                best_fill = s3
+    for i, s2a in enumerate(sums2):
+        for s2b in sums2[i:]:
+            s4 = s2a + s2b
+            if s4 <= W + 1e-6 and s4 > best_fill:
+                best_fill = s4
+    return max(0.0, min(1.0, (W - best_fill) / W))
+
+
 def _residual_and_synergy_vecs(D: list[int], cap: int) -> dict[tuple[int, ...], str]:
-    """High-synergy proportional multiples, balanced size pairs, and exact GCD residual ratios."""
+    """High-synergy proportional multiples, balanced & asymmetric size pairs, full single-size markers,
+    and exact GCD residual ratios."""
     k = len(D)
     tagged: dict[tuple[int, ...], str] = {}
     tot = sum(D)
@@ -189,24 +240,32 @@ def _residual_and_synergy_vecs(D: list[int], cap: int) -> dict[tuple[int, ...], 
             if ev not in anchors:
                 anchors.append(ev)
 
-    # 2. Balanced extreme & inner pairs (e.g., S+XL and M+L) at key set counts when k >= 2
+    # 2. Full single-size markers (4x fewer unique item types in Sparrow; dominates on width-matched sizes)
+    single_ns = sorted({n for n in (cap, cap - 1, cap - 2, max(4, cap // 2), 6, 8, 10) if 2 <= n <= cap})
+    for i in range(k):
+        for n in single_ns:
+            if D[i] >= n:
+                v = [0] * k
+                v[i] = n
+                _add_tag(tuple(v), "synergy")
+
+    # 3. Balanced & asymmetric height-matched extreme/inner pairs (S+XL, M+L, S5-XL2, S3-XL6) when k >= 2
     if k >= 2:
         key_pairs = [(0, k - 1)]
         if k >= 4:
             key_pairs.append((1, 2))
-        pair_ns = sorted({n for n in (cap, cap - 1, cap // 2, 4, 6, 8) if 2 <= n <= cap})
+        pair_ns = sorted({n for n in (cap, cap - 1, cap - 2, cap // 2, 6, 7, 8, 9, 10) if 2 <= n <= cap})
         for i, j in key_pairs:
             for n in pair_ns:
-                a = n // 2
-                b = n - a
-                if D[i] >= a and D[j] >= b:
-                    v = [0] * k
-                    v[i], v[j] = a, b
-                    _add_tag(tuple(v), "synergy")
-                if a != b and D[i] >= b and D[j] >= a:
-                    v = [0] * k
-                    v[i], v[j] = b, a
-                    _add_tag(tuple(v), "synergy")
+                splits = {n // 2, n - n // 2}
+                if n >= 5:
+                    splits.update({n // 3, n - n // 3, max(1, (2 * n) // 7), n - max(1, (2 * n) // 7)})
+                for a in splits:
+                    b = n - a
+                    if a > 0 and b > 0 and D[i] >= a and D[j] >= b:
+                        v = [0] * k
+                        v[i], v[j] = a, b
+                        _add_tag(tuple(v), "synergy")
 
     # 3. Exact GCD residual complements of anchor proportional ratios (enables zero-tail 2-marker plans)
     for base in anchors[:8]:

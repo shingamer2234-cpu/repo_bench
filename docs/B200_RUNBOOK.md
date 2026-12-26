@@ -29,6 +29,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.lock.txt
+# Cài bản spyrrow 0.10.0 patched AVX2 SIMD (tăng tốc jagua-rs + mở khóa đảo chiều bàn 180°)
+python -m pip install --force-reinstall --no-deps wheels/spyrrow-0.10.0-cp312-cp312-manylinux_2_34_x86_64.whl
 ```
 
 ### 1.3. Build native Rust kernel `finals_core/nesting/libfast_v2.so`

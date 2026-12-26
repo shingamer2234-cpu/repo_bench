@@ -520,11 +520,11 @@ def test_pipeline_slp_pass_3stage_parallel_monotone_and_custom_forwarding(monkey
         better = run.slp_pass(base_pr)
         assert better is not None and better.valid
         assert better.strategy == "max_efficiency+slp"
-        # Both markers gained 20 (tail) + 10 (slp) = 30 mm each; invalid lbfgs was safely skipped
+        # Both markers gained 10 (slp) + 20 (tail) = 30 mm each; invalid lbfgs was safely skipped
         assert better.fabric_mm == pytest.approx(base_pr.fabric_mm - 10 * 30.0 - 10 * 30.0, abs=1e-3)
         assert better.notes["finisher_stages"] == {
-            1: ["repair_marker_tail", "compact_marker_slp"],
-            2: ["repair_marker_tail", "compact_marker_slp"],
+            1: ["compact_marker_slp", "repair_marker_tail"],
+            2: ["compact_marker_slp", "repair_marker_tail"],
         }
         # Verify custom_piece_angles was forwarded to tail and lbfgs, while legacy slp did not raise TypeError
         tail_customs = [c for st, _, c in seen_calls if st == "tail"]

@@ -28,12 +28,12 @@ from typing import Any, Callable
 import numpy as np
 
 from . import nesting
-from .cop.column_gen import Column, generate_columns
+from .cop.column_gen import Column, generate_columns, width_slack
 from .cop.milp_planner import CutPlan, plan_signature, rank_by_reduced_cost, solve_cop_milp
 from .cop.surrogate import MODE_BASE_EFF, Surrogate
 from .nesting.bundle_split import phase_variants
 from .nesting.spyrrow_engine import continuable
-from .schema import Instance, Limits, ratio_key, ratio_str
+from .schema import DEFAULT_SEP_MM, Instance, Limits, ratio_key, ratio_str
 
 THREADS_PER_NEST = 2
 FOCUS_THREADS_MAX = 4            # spyrrow scales cleanly up to 4 threads/nest (degrades past ~4)
@@ -55,7 +55,7 @@ MIN_PLANS = 3
 STALE_NESTS = 60                 # the search may stop early after this many nests without a gain
 FRESH_NESTS = 4                  # 4 fresh nests before launching elite continuations ...
 FRESH_EVERY = 6                  # ... and then one of this many still starts from scratch
-FIRST_SEP_MM = 0.020             # allows 9+ continuations at 0.002/0.0015 mm step down to 0.0015 mm
+FIRST_SEP_MM = 0.014             # near 0.010 sweet spot (+1.35..+1.68 pp vs 0.020), still 8+ cont steps to 0.0015
 SURVIVORS = 4                    # elite layouts kept per ratio for continuation
 UCB_C = 0.018                    # exploration constant for the lower-confidence-bound variant bandit
 MAX_INJECTED_COLUMNS = 1500      # upper bound on dynamically injected GCD / exchange columns
@@ -83,21 +83,32 @@ class LengthModel:
         self.sizes = instance.sizes()
         self.area = {s: instance.kit_area(s) for s in self.sizes}
         self.pieces = {s: instance.kit_pieces(s) for s in self.sizes}
+        self.types = {s: len(instance.pieces_of(s)) for s in self.sizes}
+        self._slack_cache: dict[tuple, float] = {}
         self._log_n_sizes = math.log(len(self.sizes)) if len(self.sizes) > 1 else 0.0
         base_inv = 1.0 / MODE_BASE_EFF.get(mode, MODE_BASE_EFF["free_180"]) - 0.025
         odd_prior = 0.006 if mode == "bundle_one_way" else 0.0
         odd_ridge = 25.0 if mode == "bundle_one_way" else 60.0
-        # Features: [1, 1/(1+metres), pieces/100, log1p(sets), is_mixed, entropy, odd_sets_frac, *shares]
+        # Features: [1, 1/(1+metres), pieces/100, log1p(sets), is_mixed, entropy, odd_sets_frac,
+        #            unique_types/100, width_slack, *shares]
+        # Neutral is_mixed/entropy priors avoid penalizing width-matched 1-size/2-size markers.
         self.prior = np.array(
-            [base_inv, 0.10, 0.02, -0.005, -0.004, -0.004, odd_prior] + [0.0] * len(self.sizes),
+            [base_inv, 0.10, 0.02, -0.005, 0.0, 0.0, odd_prior, 0.01, 0.08] + [0.0] * len(self.sizes),
             dtype=float,
         )
         self.ridge = np.array(
-            [2.0, 20.0, 20.0, 30.0, 30.0, 30.0, odd_ridge] + [20.0] * len(self.sizes),
+            [2.0, 20.0, 20.0, 30.0, 30.0, 30.0, odd_ridge, 25.0, 30.0] + [20.0] * len(self.sizes),
             dtype=float,
         ) * 1e-2
         self.coef = self.prior.copy()
         self.error = 0.02
+
+    def _width_slack(self, key: tuple) -> float:
+        val = self._slack_cache.get(key)
+        if val is None:
+            val = width_slack(self.inst, dict(key))
+            self._slack_cache[key] = val
+        return val
 
     def features(self, key: tuple) -> np.ndarray:
         total_sets = sum(c for _, c in key)
@@ -115,8 +126,11 @@ class LengthModel:
         else:
             ent = 0.0
         odd_sets_frac = sum(1 for _, c in key if c % 2 == 1) / max(1, total_sets)
+        unique_types = sum(self.types[s] for s, c in key if c > 0)
+        w_slack = self._width_slack(key)
         return np.array(
-            [1.0, 1.0 / (1.0 + metres), pieces / 100.0, log_sets, is_mixed, ent, odd_sets_frac]
+            [1.0, 1.0 / (1.0 + metres), pieces / 100.0, log_sets, is_mixed, ent, odd_sets_frac,
+             unique_types / 100.0, w_slack]
             + [share[s] for s in self.sizes],
             dtype=float,
         )
@@ -325,42 +339,103 @@ class Search:
         return ratio_key(out)
 
     def first_ratios(self) -> list[tuple]:
-        """Lean set of high-value ratios to calibrate the surrogate quickly without wasting budget on tiny markers.
+        """Diverse high-synergy initial queue: sweet-spot proportional (~120 pcs), width-matched 2-size pairs
+        (S+XL, M+L), top width-matched full single-size markers, and table-filling proportional ratio.
 
-        When a fixed `max_table_len` is tight and any 1-set shelf seed exceeds the table, also prioritizes those
+        When a fixed `max_table_len` is tight and any 1-set shelf seed exceeds the table, prioritizes those
         1-set ratios so Sparrow pulls them under the table limit for guaranteed exact feasibility."""
         cap = self.max_sets
+        avg_pcs = max(1.0, sum(self.model.pieces[s] for s in self.sizes) / max(1, len(self.sizes)))
+        keys: list[tuple] = []
+
+        def _fits(r: dict[str, int]) -> bool:
+            if not r:
+                return False
+            k = ratio_key(r)
+            if k not in self.columns:
+                if self._make_column(r, tag="seed") is None:
+                    return False
+            return (self.table is None) or (self._surrogate.est_len(r) <= 1.04 * self.table)
+
+        def _add_ratio(r: dict[str, int]) -> None:
+            if _fits(r):
+                keys.append(ratio_key(r))
+
         if self.table:
             fit_ns = [n for n in range(cap, 1, -1) if self._surrogate.est_len(dict(self.proportional(n))) <= 1.015 * self.table]
             n_fit = fit_ns[0] if fit_ns else min(cap, 2)
-            seq = (n_fit, max(2, n_fit - 1), max(2, n_fit - 2), max(2, (2 * n_fit) // 3), max(2, n_fit // 2))
-            keys = [self.proportional(n) for n in seq if 1 <= n <= cap]
-            top_s = max(self.sizes, key=lambda s: (self.inst.order[s], self.model.area[s]))
-            if cap >= 2 and self.inst.order[top_s] >= 2:
-                keys.append(ratio_key({top_s: 2}))
-            keys = [k for k in keys if k in self.columns and self._surrogate.est_len(dict(k)) <= 1.05 * self.table]
-            # Tight fixed table safety guard: if any size's 1-set shelf layout exceeds table, nest it with Sparrow
+        else:
+            n_fit = cap
+
+        # 1. Sweet-spot 4-size proportional (~115-130 pieces where multi-size Sparrow peaks)
+        n_sweet = max(2, min(n_fit, int(round(122.0 / avg_pcs))))
+        if n_sweet >= 4:
+            keys.append(self.proportional(n_sweet))
+        if n_fit != n_sweet and n_fit >= 2:
+            keys.append(self.proportional(n_fit))
+
+        # 2. Extreme pair (S+XL) & inner pair (M+L) at sweet..fit set counts (width-matching + 2x fewer types)
+        if len(self.sizes) >= 2:
+            s_lo, s_hi = self.sizes[0], self.sizes[-1]
+            for n_p in (n_fit, n_sweet):
+                if n_p < 2:
+                    continue
+                a = min(self.inst.order[s_lo], n_p // 2)
+                b = min(self.inst.order[s_hi], n_p - a)
+                if a > 0 and b > 0:
+                    _add_ratio({s_lo: a, s_hi: b})
+                    break
+        if len(self.sizes) >= 4:
+            m_s, l_s = self.sizes[1], self.sizes[2]
+            for n_p in (n_fit, n_sweet):
+                if n_p < 2:
+                    continue
+                a = min(self.inst.order[m_s], n_p // 2)
+                b = min(self.inst.order[l_s], n_p - a)
+                if a > 0 and b > 0:
+                    _add_ratio({m_s: a, l_s: b})
+                    break
+
+        # 3. Top 2 width-matched full single-size markers (4x fewer unique types; dominates on 232161/PPJ/228-M)
+        single_cands: list[tuple[float, str, int]] = []
+        for s in self.sizes:
+            n_s = min(cap, int(self.inst.order[s]))
+            if self.table:
+                while n_s > 1 and self._surrogate.est_len({s: n_s}) > 0.99 * self.table:
+                    n_s -= 1
+            if n_s >= 2:
+                single_cands.append((width_slack(self.inst, {s: n_s}), s, n_s))
+        single_cands.sort(key=lambda it: (round(it[0], 6), -it[2], it[1]))
+        for _, s, n_s in single_cands[:2]:
+            _add_ratio({s: n_s})
+
+        # 4. One intermediate proportional ratio to calibrate LengthModel scale
+        n_mid = max(2, n_fit - 1) if n_fit - 1 != n_sweet else max(2, n_fit // 2)
+        if 1 <= n_mid <= cap:
+            keys.append(self.proportional(n_mid))
+
+        keys = [k for k in keys if k in self.columns and (self.table is None or self._surrogate.est_len(dict(k)) <= 1.05 * self.table)]
+
+        # 5. Tight fixed table safety guard: if any size's 1-set shelf layout exceeds table, nest it with Sparrow
+        if self.table:
             for s in self.sizes:
                 k1 = ratio_key({s: 1})
                 if k1 in self.columns:
                     e1 = self.pool.get(k1)
                     if e1 is not None and math.isfinite(e1.length) and e1.length > self.table:
                         keys.insert(0, k1)
-            if not keys:
-                keys = [ratio_key({s: 1}) for s in self.sizes if ratio_key({s: 1}) in self.columns]
-            return list(dict.fromkeys(keys))
-        large = (cap, max(2, cap - 1), max(2, (2 * cap) // 3), max(2, cap // 2))
-        keys = [self.proportional(n) for n in (*large, 4, 2) if 1 <= n <= cap]
-        top_s = max(self.sizes, key=lambda s: (self.inst.order[s], self.model.area[s]))
-        if cap >= 2 and self.inst.order[top_s] >= 2:
-            keys.append(ratio_key({top_s: 2}))
-        return [k for k in dict.fromkeys(keys) if k in self.columns]
+        if not keys:
+            keys = [ratio_key({s: 1}) for s in self.sizes if ratio_key({s: 1}) in self.columns]
+        return list(dict.fromkeys(keys))
 
     # ----- engine variants -----
     def variants(self) -> tuple[str, ...]:
-        """A layout made under a stricter rule is valid in a looser mode and is sometimes shorter."""
+        """A layout made under a stricter rule is valid in a looser mode and is sometimes shorter.
+
+        In `free_180`, keep strictly `("free",)` so `"bundle"` warm-up samples never poison fresh ratios.
+        In `bundle_one_way`, keep `("bundle", "one")` so pure `one_way` prevents freer-mode inversions."""
         if self.mode == "free_180":
-            return ("free",) if self.run.custom_check else ("free", "bundle")
+            return ("free",)
         return ("bundle", "one") if self.mode == "bundle_one_way" else ("one",)
 
     def choose_variant(self) -> str:
@@ -486,7 +561,9 @@ class Search:
             else:
                 t = base_t
         elif e.runs < 2:
-            screen_floor = max(1.0, 4.0 * min(1.0, self.scale))
+            n_pcs = sum(c * self.model.pieces[s] for s, c in key)
+            min_screen = 5.0 if (n_pcs >= 100 and self.run.budget >= 30.0) else 4.0
+            screen_floor = max(1.0, min_screen * min(1.0, self.scale if self.run.budget < 30.0 else 1.0))
             t = max(screen_floor, 0.55 * base_t)
         else:
             t = base_t
@@ -511,13 +588,14 @@ class Search:
         if parent is not None and time_s >= 8.0:
             parent_sep = float((getattr(parent.result, "meta", None) or {}).get("sep_used", 1.0))
             expl_frac = 0.72 if parent_sep <= 0.012 + 1e-9 else 0.78
-        elif parent is None and time_s >= 14.0:
-            expl_frac = 0.82
         eng_kw = ENGINE_CONT if parent is not None else ENGINE_FRESH
         eff_workers = int(workers) if workers is not None else self.threads
+        # Use FIRST_SEP_MM (0.014 mm) when user kept default 0.02 mm; honor explicit custom --sep-mm overrides.
+        user_sep = float(self.run.opts.sep_mm)
+        eff_sep = FIRST_SEP_MM if abs(user_sep - DEFAULT_SEP_MM) <= 1e-9 else user_sep
         return nesting.nest_marker(instance, nesting.NestRequest(
             ratio=dict(key), mode=mode, time_s=max(1.0, time_s), seed=seed,
-            sep_mm=max(FIRST_SEP_MM, self.run.opts.sep_mm), workers=eff_workers, max_len=self.table,
+            sep_mm=eff_sep, workers=eff_workers, max_len=self.table,
             custom_piece_angles=self.run.custom_check if mode == "free_180" else None, bundle_k=eff_bundle_k,
             continue_from=parent.result if parent else None, spyrrow_kwargs=eng_kw, expl_frac=expl_frac))
 
@@ -758,6 +836,41 @@ class Search:
         for _sav, cd, dd in sorted(best_new_pairs, key=lambda x: -x[0])[:8]:
             self._make_column(cd, tag="pair_exch")
             self._make_column(dd, tag="pair_exch")
+
+        # Weak single-size marker rescue (e.g. XL5 at 77% on 228): pair weak large size with smallest size
+        # (S+XL, S5-XL2, S3-XL3) to unlock +4..+5 pp width-matching synergy.
+        if len(self.sizes) >= 2 and self.incumbent.est_fabric_mm > 0.0:
+            marker_effs = []
+            for m in self.incumbent.markers:
+                em = self.pool.get(m.column.key)
+                if em and math.isfinite(em.length) and em.length > 0.0:
+                    eff_m = self.inst.ratio_area(dict(m.column.key)) / (self.inst.W * em.length)
+                    marker_effs.append((eff_m, m, em))
+            if marker_effs:
+                best_eff = max(x[0] for x in marker_effs)
+                partner_s = self.sizes[0]
+                for eff_m, m, em in marker_effs:
+                    fab_share = (m.plies * em.length) / self.incumbent.est_fabric_mm
+                    if len(m.column.key) != 1 or eff_m >= best_eff - 0.015 or fab_share < 0.10:
+                        continue
+                    weak_s = m.column.key[0][0]
+                    if weak_s == partner_s:
+                        partner_s = self.sizes[-1]
+                    for n_pair in (min(cap, 7), min(cap, 6), min(cap, 8)):
+                        if n_pair < 2:
+                            continue
+                        for a_cnt, b_cnt in ((n_pair // 2, n_pair - n_pair // 2), (max(1, n_pair - 2), 2)):
+                            if a_cnt <= order[partner_s] and b_cnt <= order[weak_s]:
+                                pk = valid_ratio({partner_s: a_cnt, weak_s: b_cnt})
+                                if pk is None:
+                                    continue
+                                ep = self.pool.get(pk)
+                                if ep and (ep.runs or ep.running or ep.failures > 2):
+                                    continue
+                                if self._make_column({partner_s: a_cnt, weak_s: b_cnt}, tag="weak_rescue") is not None:
+                                    est_gain = m.plies * em.length * max(0.015, best_eff - eff_m) * 0.5
+                                    stakes[pk] = max(stakes.get(pk, 0.0), est_gain)
+
         return {k: v for k, v in stakes.items() if k in self.columns}
 
     def _dual_pricing_stakes(self) -> dict[tuple, float]:

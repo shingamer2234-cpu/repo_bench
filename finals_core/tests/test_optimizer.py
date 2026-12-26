@@ -12,7 +12,7 @@ import pytest
 from finals_core import nesting
 from finals_core.checker import check_solution
 from finals_core.cop.milp_planner import CutPlan, PlanMarker
-from finals_core.nesting.spyrrow_engine import CONTINUE_SEP_STEP_MM, NestResult, build_specs, continuable
+from finals_core.nesting.spyrrow_engine import CONTINUE_SEP_STEP_MM, NestResult, build_specs, continuable, continue_sep_step
 from finals_core.optimizer import FIRST_SEP_MM, SURVIVORS, Layout, LengthModel, Search
 from finals_core.pipeline import _Run, choose_theta, nest_single_marker, solve_order
 from finals_core.schema import Limits, Solution, load_instance, ratio_key, rotate_instance
@@ -178,8 +178,8 @@ def test_length_model_features_fit_and_stability():
     f_single = m_bundle.features(k_single)
     f_even = m_bundle.features(k_mixed_even)
     f_odd = m_bundle.features(k_mixed_odd)
-    # [1, 1/(1+metres), pieces/100, log1p(sets), is_mixed, entropy, odd_sets_frac, *shares]
-    assert len(f_single) == 7 + len(inst.sizes())
+    # [1, 1/(1+metres), pieces/100, log1p(sets), is_mixed, entropy, odd_sets_frac, unique_types/100, width_slack, *shares]
+    assert len(f_single) == 9 + len(inst.sizes())
     assert f_single[4] == 0.0 and f_single[5] == 0.0 and f_single[6] == 0.0
     assert f_even[4] == 1.0 and f_even[5] > 0.5 and f_even[6] == 0.0
     assert f_odd[4] == 1.0 and math.isclose(f_odd[5], 1.0, rel_tol=1e-6) and math.isclose(f_odd[6], 1.0, rel_tol=1e-6)
@@ -240,7 +240,7 @@ def test_subset_mode_variants_bandit_and_cross_mode_continuation():
 
     assert s_one.variants() == ("one",)
     assert s_bundle.variants() == ("bundle", "one")
-    assert s_free.variants() == ("free", "bundle")
+    assert s_free.variants() == ("free",)
     assert s_custom.variants() == ("free",)
 
     # LCB bandit: warm-up covers all variants, then strongly prefers the winning subset mode
@@ -263,13 +263,13 @@ def test_subset_mode_variants_bandit_and_cross_mode_continuation():
     res_bundle = NestResult(ratio, "bundle_one_way", 495.0, 0.81, [], True, 1.0, "mock",
                             {"solution": object(), "sep_used": FIRST_SEP_MM, "bundle_k": bk})
 
-    # Verify FIRST_SEP_MM allows >= 8 continuations at CONTINUE_SEP_STEP_MM
+    # Verify FIRST_SEP_MM allows >= 8 continuations under adaptive continue_sep_step
     sep = FIRST_SEP_MM
     steps = 0
     while continuable(NestResult(ratio, "one_way", 500.0, 0.80, [], True, 1.0, "mock",
                                  {"solution": object(), "sep_used": sep})):
         steps += 1
-        sep = round(sep - CONTINUE_SEP_STEP_MM, 9)
+        sep = round(sep - continue_sep_step(sep), 9)
     assert steps >= 8
 
     mode_map = {"free": "free_180", "bundle": "bundle_one_way", "one": "one_way"}

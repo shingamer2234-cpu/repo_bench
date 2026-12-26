@@ -752,8 +752,64 @@ class _Run:
                 kwargs["custom_piece_angles"] = self.custom_check
         return fn(inst1, marker, self.mode, **kwargs)
 
-    def _polish_marker(self, key: tuple, marker: Marker, per_marker_s: float, end: float) -> tuple[tuple, Marker | None, list[str]]:
-        """3-stage monotone finisher pipeline: tail_repair -> lbfgs_finisher -> slp_compaction."""
+    def _reverse_180_polish(self, inst1: Instance, marker: Marker, time_s: float) -> Marker:
+        """180-degree strip reversal warm-start (patched spyrrow only): attacks the left wall that forward
+        compression leaves anchored. Strictly valid for free_180, bundle_one_way, and one_way (rotated back)."""
+        if time_s < 2.5 or self.custom_check is not None:
+            return marker
+        try:
+            if not nesting.engine_info().get("patched"):
+                return marker
+        except Exception:
+            return marker
+        L0 = marker.length
+        W = float(self.inst.W)
+        # Rotate entire strip 180 deg around (L0/2, W/2): Q_new = (L0 - Qx, W - Qy), angle -> (angle + 180) % 360
+        rev_pls: list[Placement] = []
+        for p in marker.placements:
+            pc = self.inst.piece(p.size, p.piece_id)
+            rev_pls.append(make_placement(pc, (int(p.angle) + 180) % 360, L0 - p.tx, W - p.ty,
+                                          marker_id=0, set_id=p.set_id, locked=p.locked))
+        rev_pls = normalize_left(rev_pls)
+        # For one_way, all reversed pieces sit at 180 deg; compress in bundle_one_way(k=0) then flip back 180 deg -> 0 deg.
+        if self.mode == "one_way":
+            run_mode = "bundle_one_way"
+            bundle_k = {s: 0 for s in marker.ratio}
+        elif self.mode == "bundle_one_way":
+            run_mode = "bundle_one_way"
+            # Count how many sets of each size sit at 0 deg after reversal
+            set_ang: dict[int, tuple[str, int]] = {}
+            for p in rev_pls:
+                set_ang.setdefault(p.set_id, (p.size, int(p.angle)))
+            bundle_k = {s: sum(1 for sz, a in set_ang.values() if sz == s and a == 0) for s in marker.ratio}
+        else:
+            run_mode = "free_180"
+            bundle_k = None
+        req = nesting.NestRequest(
+            ratio=dict(marker.ratio), mode=run_mode, time_s=float(time_s), seed=self.seed + 777,
+            sep_mm=0.0015, workers=min(4, max(1, self.opts.workers)), max_len=self.eff.max_table_len,
+            bundle_k=bundle_k, warm_start=rev_pls, expl_frac=0.65,
+            spyrrow_kwargs={"poly_simpl_tolerance": 1e-4, "early_termination": False},
+        )
+        res = nesting.nest_marker(inst1, req)
+        cand_pls = res.placements
+        if self.mode == "one_way":
+            Lr = marker_length(cand_pls)
+            cand_pls = normalize_left([
+                make_placement(self.inst.piece(p.size, p.piece_id), (int(p.angle) + 180) % 360,
+                               Lr - p.tx, W - p.ty, marker_id=marker.marker_id, set_id=p.set_id, locked=p.locked)
+                for p in cand_pls
+            ])
+        else:
+            cand_pls = [replace(p, marker_id=marker.marker_id) for p in cand_pls]
+        if marker_length(cand_pls) < L0 - 1e-4:
+            return Marker(marker.marker_id, dict(marker.ratio), list(marker.spreads), cand_pls,
+                          dict(marker.meta, rev180=True))
+        return marker
+
+    def _polish_marker(self, key: tuple, marker: Marker, per_marker_s: float, end: float,
+                       *, allow_rev180: bool = False) -> tuple[tuple, Marker | None, list[str]]:
+        """Monotone finisher pipeline: [rev180 if patched] -> slp_compaction -> lbfgs_finisher -> brief tail_repair."""
         rem_global = end - self.elapsed()
         if rem_global < 0.8 or self.stop.is_set():
             return key, None, []
@@ -764,15 +820,15 @@ class _Run:
         stages_won: list[str] = []
 
         def _try_stage(stage_name: str, fn: Callable[..., Marker] | None, t_stage: float,
-                       extra: Mapping[str, Any] | None = None) -> None:
+                       extra: Mapping[str, Any] | None = None) -> bool:
             nonlocal cur
             if fn is None or t_stage <= 0.0 or self.stop.is_set():
-                return
+                return False
             try:
                 cand = self._call_finisher(fn, inst1, cur, t_stage, extra=extra)
             except Exception as exc:  # noqa: BLE001
                 self.err(stage_name, exc)
-                return
+                return False
             if (
                 cand is not None
                 and cand is not cur
@@ -781,26 +837,58 @@ class _Run:
             ):
                 cur = cand
                 stages_won.append(stage_name)
+                return True
+            return False
 
-        # Stage 1: Tail-shortening cavity repair
+        # Stage 0 (optional, top marker only, patched spyrrow): 180-deg strip reversal warm-start squeeze
+        if allow_rev180:
+            left_m = min(m_deadline - time.perf_counter(), end - self.elapsed())
+            if left_m >= 5.5 and not self.stop.is_set():
+                try:
+                    cand_rev = self._reverse_180_polish(inst1, cur, min(5.0, 0.45 * left_m))
+                    if (
+                        cand_rev is not cur
+                        and cand_rev.length < cur.length - 1e-6
+                        and self.check_marker(marker.ratio, cand_rev.placements, marker.spreads, marker_id=marker.marker_id)[0]
+                    ):
+                        cur = cand_rev
+                        stages_won.append("reverse_180")
+                except Exception as exc:  # noqa: BLE001
+                    self.err("reverse_180", exc)
+
+        # Stage 1: HiGHS SLP compaction (MUST keep min_accept_gap > 0 so Shapely distance collision check stays active!)
+        slp_fn = getattr(nesting, "compact_marker_slp", None)
         left_m = min(m_deadline - time.perf_counter(), end - self.elapsed())
-        if left_m >= 0.3 and not self.stop.is_set():
-            _try_stage("repair_marker_tail", getattr(nesting, "repair_marker_tail", None), min(4.5, 0.35 * left_m))
+        if slp_fn is not None and left_m >= 0.3 and not self.stop.is_set():
+            t_slp = min(5.5, 0.55 * left_m)
+            won_slp = _try_stage(
+                "compact_marker_slp",
+                slp_fn,
+                t_slp,
+                extra={"target_gap": 0.005, "min_accept_gap": 0.001},
+            )
+            if not won_slp:
+                # If layout clearance was < 0.001 mm (skipped), retry once at tighter safe gap (0.002, 0.0005)
+                last_info = getattr(slp_fn, "last", None) or {}
+                if last_info.get("why") == "init_infeasible" or (last_info.get("slp") or {}).get("skip"):
+                    left_r = min(m_deadline - time.perf_counter(), end - self.elapsed())
+                    if left_r >= 0.5:
+                        _try_stage(
+                            "compact_marker_slp",
+                            slp_fn,
+                            min(4.5, 0.50 * left_r),
+                            extra={"target_gap": 0.002, "min_accept_gap": 0.0005},
+                        )
 
         # Stage 2: Zero-gap translation-only Homotopy L-BFGS-B (returns immediately if libfast_v2.so is absent)
         left_m = min(m_deadline - time.perf_counter(), end - self.elapsed())
         if left_m >= 0.3 and not self.stop.is_set():
-            _try_stage("compact_marker_lbfgs", getattr(nesting, "compact_marker_lbfgs", None), min(7.0, 0.55 * left_m))
+            _try_stage("compact_marker_lbfgs", getattr(nesting, "compact_marker_lbfgs", None), min(5.5, 0.75 * left_m))
 
-        # Stage 3: HiGHS SLP compaction (zero-gap compatible so low-sep / post-LBFGS layouts are actually compacted)
+        # Stage 3: Brief tail-shortening cavity repair ONLY if time remains (capped <= 1.2s; never runs before SLP)
         left_m = min(m_deadline - time.perf_counter(), end - self.elapsed())
-        if left_m >= 0.2 and not self.stop.is_set():
-            _try_stage(
-                "compact_marker_slp",
-                getattr(nesting, "compact_marker_slp", None),
-                min(7.0, left_m),
-                extra={"target_gap": 0.001, "min_accept_gap": 0.0},
-            )
+        if left_m >= 0.4 and not self.stop.is_set():
+            _try_stage("repair_marker_tail", getattr(nesting, "repair_marker_tail", None), min(1.2, left_m))
 
         return key, (cur if stages_won else None), stages_won
 
@@ -834,7 +922,10 @@ class _Run:
             if max_workers > 1:
                 per_marker_s = max(1.0, min(14.0, rem * max_workers / max(1, len(unique_markers))))
                 with ThreadPoolExecutor(max_workers=max_workers) as ex:
-                    futs = [ex.submit(self._polish_marker, k, m, per_marker_s, end) for k, m in unique_markers]
+                    futs = [
+                        ex.submit(self._polish_marker, k, m, per_marker_s, end, allow_rev180=(idx == 0))
+                        for idx, (k, m) in enumerate(unique_markers)
+                    ]
                     for f in futs:
                         try:
                             k, cand, won = f.result()
@@ -849,7 +940,7 @@ class _Run:
                     if rem_i < 1.0 or self.stop.is_set():
                         break
                     per_marker_s = max(1.0, min(10.0, rem_i / max(1, len(unique_markers) - idx)))
-                    _, cand, won = self._polish_marker(k, m, per_marker_s, end)
+                    _, cand, won = self._polish_marker(k, m, per_marker_s, end, allow_rev180=(idx == 0))
                     if cand is not None:
                         done[k] = cand
                         stages_by_key[k] = won

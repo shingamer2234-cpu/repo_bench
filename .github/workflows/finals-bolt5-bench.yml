@@ -133,6 +133,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.lock.txt
+          if [ -f wheels/spyrrow-0.10.0-cp312-cp312-manylinux_2_34_x86_64.whl ]; then
+            python -m pip install --force-reinstall --no-deps wheels/spyrrow-0.10.0-cp312-cp312-manylinux_2_34_x86_64.whl
+          fi
       - name: Compile and test Rust kernel_v2.rs
         run: |
           rustc --version
@@ -193,12 +196,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.lock.txt
+          if [ -f wheels/spyrrow-0.10.0-cp312-cp312-manylinux_2_34_x86_64.whl ]; then
+            python -m pip install --force-reinstall --no-deps wheels/spyrrow-0.10.0-cp312-cp312-manylinux_2_34_x86_64.whl
+          fi
           rustc --edition=2021 -O -C target-cpu=native --crate-type cdylib finals_core/nesting/kernel_v2.rs -o finals_core/nesting/libfast_v2.so
           echo "=== Runner CPU & Native Kernel Status ==="
           echo "nproc: $(nproc)"
           lscpu | grep -E "Model name|CPU\(s\):" || true
           ls -lh finals_core/nesting/libfast_v2.so
-          python -c "import os, ctypes, spyrrow, shapely, scipy; lib = 'finals_core/nesting/libfast_v2.so'; print('cpus:', os.cpu_count(), 'scipy:', scipy.__version__, 'spyrrow:', spyrrow.__file__, 'libfast_v2_exists:', os.path.exists(lib)); ctypes.CDLL(os.path.abspath(lib)); print('libfast_v2_loaded: True')"
+          python -c "import os, ctypes, spyrrow, shapely, scipy; lib = 'finals_core/nesting/libfast_v2.so'; print('cpus:', os.cpu_count(), 'scipy:', scipy.__version__, 'spyrrow_patched:', hasattr(spyrrow, 'set_tuning'), 'libfast_v2_exists:', os.path.exists(lib)); ctypes.CDLL(os.path.abspath(lib)); print('libfast_v2_loaded: True')"
       - name: Run case ${{ matrix.case_name }} across 3 modes
         env:
           CASE_NAME: ${{ matrix.case_name }}
