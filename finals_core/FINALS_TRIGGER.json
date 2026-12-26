@@ -1,6 +1,6 @@
 {
-  "run_tag": "finals-r45-deep",
+  "run_tag": "finals-r45-deep-v2",
   "profiles": ["deep"],
   "seed": 0,
-  "trigger_seq": 3
+  "trigger_seq": 4
 }

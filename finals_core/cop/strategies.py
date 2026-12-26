@@ -24,8 +24,8 @@ MAX_DIVERSIFY = 6
 Y_POOL = 60                    # columns kept (LP reduced cost) when a marker-count cost makes the MILP harder
 # round 4.5: cap pieces/marker in Sparrow's fast-convergence sweet spot (~195-210 pcs, 6-10 sets)
 # Proven by R4_deep 33-case data: 320-piece (14-set) markers failed to converge on Z80252 (-2.42 pp) & 228 (-2.14 pp)!
-BUDGET_LOW_S, BUDGET_HIGH_S = 25.0, 90.0
-PIECES_LOW, PIECES_HIGH = 155, 235       # pieces per marker at <= 25 s / >= 90 s (sweet spot: 10-12 sets, <= 235 pcs)
+BUDGET_LOW_S, BUDGET_HIGH_S = 25.0, 60.0
+PIECES_LOW, PIECES_HIGH = 155, 235       # pieces per marker at <= 25 s / >= 60 s (sweet spot: 10-12 sets, <= 235 pcs)
 VERTS_LOW, VERTS_HIGH = 5000, 10500      # total polygon vertices per marker
 SETS_LOW, SETS_HIGH = 8, 12              # hard cap of sets per marker (stays inside test_cop's 10..14 band)
 LIGHT_PIECES, LIGHT_FACTOR = 8, 2        # <= 8 pieces per set: the sets cap may grow up to 2x (short markers, e.g. dev3)
