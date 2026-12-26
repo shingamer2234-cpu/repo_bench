@@ -1,0 +1,151 @@
+{
+  "run_tag": "bolt-z300-final-smoke3",
+  "branch_prefix": "codex/",
+  "state_dir": "../../bench/work/bolt_z300",
+  "artifact_prefix": "multi-",
+  "artifact_retention_days": 7,
+  "command": "python -m pip install -q --no-deps --target patched frozen/spyrrow-0.10.0-cp312-cp312-manylinux_2_34_x86_64.whl && PYTHONPATH=patched python -c \"import spyrrow; assert hasattr(spyrrow, 'set_tuning')\" && python -B -u pair_runner.py plan.json ${{ matrix.batch }} out > out/process.log 2>&1",
+  "compute": {
+    "cpus": 3,
+    "solver_budget_s": 300,
+    "runs_per_job": 2,
+    "overhead_minutes": 18,
+    "workflow_timeout_minutes": 28,
+    "runs_on": "ubuntu-24.04",
+    "python_version": "3.12",
+    "pip_packages": [
+      "numpy==2.3.5",
+      "shapely==2.1.2",
+      "psutil==7.2.2",
+      "spyrrow==0.10.0",
+      "scipy==1.16.3",
+      "threadpoolctl==3.6.0"
+    ],
+    "env": {
+      "BOLT_ORIENTATION_MODE": "Z"
+    }
+  },
+  "encryption": {
+    "secret_name": "MVP_ARTIFACT_KEY",
+    "key_env": "MVP_ARTIFACT_KEY",
+    "key_file_env": "MVP_ARTIFACT_KEY_FILE",
+    "auto_discover_git_key": true,
+    "cipher": "aes-256-cbc",
+    "pbkdf2_iter": 200000
+  },
+  "repos": [
+    {
+      "owner": "lenamkhanhh",
+      "repo": "geo-sweeps",
+      "max_parallel": 20,
+      "weight": 1.0,
+      "auth": {
+        "mode": "gh_default"
+      }
+    }
+  ],
+  "payload_files": [
+    {
+      "source": "../hybrid_v1/frozen",
+      "target": "frozen"
+    },
+    {
+      "source": "pair_runner.py",
+      "target": "pair_runner.py"
+    },
+    {
+      "source": "v1_300.py",
+      "target": "v1_300.py"
+    },
+    {
+      "source": "grade.py",
+      "target": "grade.py"
+    },
+    {
+      "source": "orientation.py",
+      "target": "orientation.py"
+    },
+    {
+      "source": "super_piece.py",
+      "target": "super_piece.py"
+    },
+    {
+      "source": "slp_compact.py",
+      "target": "slp_compact.py"
+    },
+    {
+      "source": "tile_v2.py",
+      "target": "tile_v2.py"
+    },
+    {
+      "source": "comp_branch.py",
+      "target": "comp_branch.py"
+    },
+    {
+      "source": "trial.py",
+      "target": "trial.py"
+    },
+    {
+      "source": "plan_smoke3.json",
+      "target": "plan.json"
+    }
+  ],
+  "input_dir": "../../bench/data/dev",
+  "input_target_prefix": "in",
+  "jobs": [
+    {
+      "batch_id": "set_000153_42",
+      "estimated_s": 630,
+      "runs_per_job": 2,
+      "solver_budget_s": 300,
+      "inputs": [
+        "set_000153.json"
+      ],
+      "params": {
+        "case": "set_000153",
+        "group": 0,
+        "seed": 42,
+        "order": [
+          "v1",
+          "trial"
+        ]
+      }
+    },
+    {
+      "batch_id": "set_000673_42",
+      "estimated_s": 630,
+      "runs_per_job": 2,
+      "solver_budget_s": 300,
+      "inputs": [
+        "set_000673.json"
+      ],
+      "params": {
+        "case": "set_000673",
+        "group": 2,
+        "seed": 42,
+        "order": [
+          "trial",
+          "v1"
+        ]
+      }
+    },
+    {
+      "batch_id": "set_000907_42",
+      "estimated_s": 630,
+      "runs_per_job": 2,
+      "solver_budget_s": 300,
+      "inputs": [
+        "set_000907.json"
+      ],
+      "params": {
+        "case": "set_000907",
+        "group": 4,
+        "seed": 42,
+        "order": [
+          "v1",
+          "trial"
+        ]
+      }
+    }
+  ]
+}

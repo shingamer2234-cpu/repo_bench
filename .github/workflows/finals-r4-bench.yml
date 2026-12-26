@@ -1,0 +1,210 @@
+name: Finals COP-Nesting R4 Benchmark (11 datasets x 3 modes)
+on:
+  push:
+    branches: [finals-r4]
+    paths:
+      - ".github/workflows/finals-r4-bench.yml"
+      - "finals_core/FINALS_TRIGGER.json"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Benchmark profile (demo_fast=20s, deep=90s, finals_180=180s)"
+        required: true
+        default: "deep"
+        type: choice
+        options:
+          - demo_fast
+          - deep
+          - finals_180
+          - both_fast_and_deep
+      seed:
+        description: "Random seed"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      cases: ${{ steps.cfg.outputs.cases }}
+      profiles: ${{ steps.cfg.outputs.profiles }}
+      seed: ${{ steps.cfg.outputs.seed }}
+      run_tag: ${{ steps.cfg.outputs.run_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: cfg
+        env:
+          IN_PROFILE: ${{ inputs.profile }}
+          IN_SEED: ${{ inputs.seed }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          trig = json.loads(Path("finals_core/FINALS_TRIGGER.json").read_text(encoding="utf-8"))
+          in_p = os.environ.get("IN_PROFILE", "").strip()
+          if in_p == "both_fast_and_deep":
+              profiles = ["demo_fast", "deep"]
+          elif in_p:
+              profiles = [in_p]
+          else:
+              profiles = list(trig.get("profiles", ["demo_fast", "deep"]))
+          seed = os.environ.get("IN_SEED") or str(trig.get("seed", 0))
+          run_tag = str(trig.get("run_tag", "finals-r4"))
+          cases = sorted(p.stem for p in Path("finals_data").glob("*.json"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"cases={json.dumps(cases)}\n")
+              fh.write(f"profiles={json.dumps(profiles)}\n")
+              fh.write(f"seed={seed}\n")
+              fh.write(f"run_tag={run_tag}\n")
+          print(f"Planned run_tag={run_tag} profiles={profiles} cases={len(cases)} seed={seed}")
+          PY
+
+  bench:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 11
+      matrix:
+        case_name: ${{ fromJson(needs.plan.outputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps & build Rust libfast_v2.so
+        run: |
+          python -m pip install -r requirements.lock.txt highspy
+          if command -v rustc >/dev/null 2>&1; then
+            rustc --edition=2021 --test -O finals_core/nesting/kernel_v2.rs -o /tmp/test_kernel_v2
+            /tmp/test_kernel_v2
+            rustc --edition=2021 -O -C target-cpu=native --crate-type cdylib finals_core/nesting/kernel_v2.rs -o finals_core/nesting/libfast_v2.so
+            ls -lh finals_core/nesting/libfast_v2.so
+          fi
+          python -c "import spyrrow, shapely, scipy, highspy, ctypes, os; print('spyrrow:', spyrrow.__file__, 'libfast_v2:', os.path.exists('finals_core/nesting/libfast_v2.so'))"
+      - name: Run R4 unit tests (on first shard only)
+        if: matrix.case_name == '228'
+        run: |
+          pytest finals_core/tests/test_r4_upgrades.py finals_core/tests/test_polish_slots.py finals_core/tests/test_polish.py finals_core/tests/test_checker.py finals_core/tests/test_cop.py -q
+      - name: Run case ${{ matrix.case_name }} across all 3 modes
+        env:
+          PROFILES_JSON: ${{ needs.plan.outputs.profiles }}
+          RUN_SEED: ${{ needs.plan.outputs.seed }}
+        run: |
+          mkdir -p shard_out
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          profiles = json.loads(os.environ["PROFILES_JSON"])
+          case = "${{ matrix.case_name }}"
+          seed = os.environ["RUN_SEED"]
+          for prof in profiles:
+              out_json = f"shard_out/{prof}__{case}.json"
+              cmd = [
+                  sys.executable, "-m", "finals_core.benchmark",
+                  "--profile", prof,
+                  "--cases", case,
+                  "--modes", "one_way", "bundle_one_way", "free_180",
+                  "--seed", str(seed),
+                  "--jobs", "1",
+                  "--tag", f"r4_{prof}_{case}",
+                  "--out", out_json,
+              ]
+              print("Running:", " ".join(cmd), flush=True)
+              subprocess.run(cmd, check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finals-shard-${{ needs.plan.outputs.run_tag }}-${{ matrix.case_name }}
+          path: shard_out/*.json
+          retention-days: 30
+
+  aggregate:
+    needs: [plan, bench]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install report deps
+        run: python -m pip install numpy shapely scipy
+      - uses: actions/download-artifact@v4
+        with:
+          path: all_shards
+      - name: Merge 11 shards x 3 modes & compare against R3 (83.1447%)
+        env:
+          PROFILES_JSON: ${{ needs.plan.outputs.profiles }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+
+          profiles = json.loads(os.environ["PROFILES_JSON"])
+          out_dir = Path("merged_reports")
+          out_dir.mkdir(exist_ok=True)
+          summary_md = []
+
+          for prof in profiles:
+              files = sorted(Path("all_shards").rglob(f"{prof}__*.json"))
+              if not files:
+                  continue
+              docs = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+              merged = dict(docs[0])
+              rows = []
+              for d in docs:
+                  rows.extend(d.get("rows", []))
+              rows.sort(key=lambda r: (r.get("case", ""), r.get("mode", "")))
+              merged["rows"] = rows
+              merged["tag"] = f"r4_{prof}"
+              merged["profile"] = prof
+              merged["complete"] = True
+              merged_path = out_dir / f"bench_r4_{prof}.json"
+              merged_path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+
+              # Compute overall & per-mode eta_all
+              valid = [r for r in rows if r.get("valid")]
+              tot_area = sum(float(r.get("order_area_m2", 0.0) or 0.0) for r in valid)
+              tot_fab_area = sum(float(r.get("fabric_m", 0.0) or 0.0) * float(r.get("W_mm", 1500.0) or 1500.0) / 1000.0 for r in valid)
+              # Recompute accurately using benchmark's own report & compare CLI!
+              md_path = out_dir / f"compare_r3_vs_r4_{prof}.md"
+              cmp_json = out_dir / f"compare_r3_vs_r4_{prof}.json"
+              r3_base = Path("finals_core/results/bench_demo_fast_r3.json")
+              if r3_base.is_file():
+                  subprocess.run([
+                      sys.executable, "-m", "finals_core.benchmark", "compare",
+                      "--base", str(r3_base),
+                      "--new", str(merged_path),
+                      "--label-base", "R3_20s",
+                      "--label-new", f"R4_{prof}",
+                      "--out", str(cmp_json),
+                      "--md", str(md_path),
+                  ], check=True)
+                  summary_md.append(f"# R4 `{prof}` vs R3 (`demo_fast` 83.1447%)\n\n" + md_path.read_text(encoding="utf-8"))
+              else:
+                  summary_md.append(f"# R4 `{prof}` ({len(valid)}/{len(rows)} valid)\n")
+
+          full_md = "\n\n---\n\n".join(summary_md)
+          (out_dir / "SUMMARY.md").write_text(full_md, encoding="utf-8")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write(full_md + "\n")
+          print(full_md)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-finals-${{ needs.plan.outputs.run_tag }}
+          path: merged_reports/*
+          retention-days: 60

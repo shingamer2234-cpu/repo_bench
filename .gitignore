@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+shard_out/
+merged_reports/
+all_shards/
+*.so

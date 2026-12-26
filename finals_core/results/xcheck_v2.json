@@ -1,0 +1,1451 @@
+[
+ {
+  "case": "228",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 75.2232,
+   "fabric_m": 797.143173
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 6875.466226,
+     "2": 6986.818142,
+     "3": 4799.133293,
+     "4": 6001.439702
+    },
+    "total_fabric_m": 797.143172758,
+    "order_area_mm2": 899454903.65623,
+    "order_efficiency_pct": 75.22319991311358
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0704,
+    "n_pieces": 550,
+    "n_candidate_pairs": 944,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1039
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.113
+ },
+ {
+  "case": "228",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 77.3938,
+   "fabric_m": 774.785922
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 6641.390765,
+     "2": 5799.919237,
+     "3": 6969.652055,
+     "4": 6925.764751
+    },
+    "total_fabric_m": 774.7859223400001,
+    "order_area_mm2": 899454903.65623,
+    "order_efficiency_pct": 77.39384327305157
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0737,
+    "n_pieces": 594,
+    "n_candidate_pairs": 981,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1063
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.116
+ },
+ {
+  "case": "228",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 79.5231,
+   "fabric_m": 754.041076
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 5514.457911,
+     "2": 5618.993903,
+     "3": 5797.586884,
+     "4": 1985.235564
+    },
+    "total_fabric_m": 754.041076245,
+    "order_area_mm2": 899454903.65623,
+    "order_efficiency_pct": 79.52306861365935
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0522,
+    "n_pieces": 440,
+    "n_candidate_pairs": 665,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.084
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.089
+ },
+ {
+  "case": "232161",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 79.3437,
+   "fabric_m": 754.997964
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 4573.304874,
+     "2": 4572.808805,
+     "3": 3339.443875,
+     "4": 2646.190707
+    },
+    "total_fabric_m": 754.99796363,
+    "order_area_mm2": 898564688.442065,
+    "order_efficiency_pct": 79.34367435216222
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0556,
+    "n_pieces": 486,
+    "n_candidate_pairs": 598,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0972
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.107
+ },
+ {
+  "case": "232161",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 79.8505,
+   "fabric_m": 750.20617
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 5,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 4509.741843,
+     "2": 4556.511341,
+     "3": 1028.060576,
+     "4": 4466.759517,
+     "5": 4595.354076
+    },
+    "total_fabric_m": 750.2061704590001,
+    "order_area_mm2": 898564688.442065,
+    "order_efficiency_pct": 79.85046634067669
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0708,
+    "n_pieces": 612,
+    "n_candidate_pairs": 746,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1241
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.136
+ },
+ {
+  "case": "232161",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 80.9935,
+   "fabric_m": 739.618605
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 6,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 4472.836572,
+     "2": 3320.636553,
+     "3": 3198.493562,
+     "4": 3186.776473,
+     "5": 2870.703522,
+     "6": 3455.219757
+    },
+    "total_fabric_m": 739.618605337,
+    "order_area_mm2": 898564688.442065,
+    "order_efficiency_pct": 80.99351764617863
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0774,
+    "n_pieces": 666,
+    "n_candidate_pairs": 835,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1416
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.155
+ },
+ {
+  "case": "282626",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 82.8824,
+   "fabric_m": 725.515073
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 6855.271741,
+     "2": 6841.780124,
+     "3": 6925.854773,
+     "4": 5528.757804
+    },
+    "total_fabric_m": 725.515072813,
+    "order_area_mm2": 901986738.3907075,
+    "order_efficiency_pct": 82.8824258507806
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0616,
+    "n_pieces": 506,
+    "n_candidate_pairs": 734,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1069
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.118
+ },
+ {
+  "case": "282626",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 84.1378,
+   "fabric_m": 714.690372
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 5,
+    "n_spreads": 5,
+    "marker_length_mm": {
+     "1": 6791.24983,
+     "2": 6576.120824,
+     "3": 5836.256033,
+     "4": 4819.743568,
+     "5": 5909.86259
+    },
+    "total_fabric_m": 714.690371658,
+    "order_area_mm2": 901986738.3907075,
+    "order_efficiency_pct": 84.13776316385339
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0674,
+    "n_pieces": 572,
+    "n_candidate_pairs": 720,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1237
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.134
+ },
+ {
+  "case": "282626",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 84.8113,
+   "fabric_m": 709.014191
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 3,
+    "n_spreads": 3,
+    "marker_length_mm": {
+     "1": 7772.932363,
+     "2": 5665.208251,
+     "3": 6370.049334
+    },
+    "total_fabric_m": 709.014190913,
+    "order_area_mm2": 901986738.3907075,
+    "order_efficiency_pct": 84.81134792043359
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0412,
+    "n_pieces": 374,
+    "n_candidate_pairs": 526,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0751
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.083
+ },
+ {
+  "case": "44720",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 84.0371,
+   "fabric_m": 717.135145
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 6,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 6466.613157,
+     "2": 8769.868721,
+     "3": 5647.133729,
+     "4": 5570.33621,
+     "5": 7652.970689,
+     "6": 5456.499092
+    },
+    "total_fabric_m": 717.135144829,
+    "order_area_mm2": 903989862.6933775,
+    "order_efficiency_pct": 84.03714597001868
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0628,
+    "n_pieces": 532,
+    "n_candidate_pairs": 731,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1222
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.136
+ },
+ {
+  "case": "44720",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 84.8734,
+   "fabric_m": 710.069
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 5,
+    "n_spreads": 5,
+    "marker_length_mm": {
+     "1": 5250.867994,
+     "2": 5309.04987,
+     "3": 8452.317659,
+     "4": 5370.928421,
+     "5": 3242.418478
+    },
+    "total_fabric_m": 710.0690004500001,
+    "order_area_mm2": 903989862.6933775,
+    "order_efficiency_pct": 84.87342893159978
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0511,
+    "n_pieces": 380,
+    "n_candidate_pairs": 520,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1043
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.114
+ },
+ {
+  "case": "44720",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 85.1106,
+   "fabric_m": 708.089997
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 6434.685094,
+     "2": 7380.842754,
+     "3": 7745.869846,
+     "4": 6752.881718
+    },
+    "total_fabric_m": 708.089997024,
+    "order_area_mm2": 903989862.6933775,
+    "order_efficiency_pct": 85.11063720644893
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0446,
+    "n_pieces": 380,
+    "n_candidate_pairs": 507,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0874
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.101
+ },
+ {
+  "case": "54304",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 81.1988,
+   "fabric_m": 736.27904
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 3,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 5337.124819,
+     "2": 2721.402335,
+     "3": 747.682
+    },
+    "total_fabric_m": 736.2790398999999,
+    "order_area_mm2": 896774975.178925,
+    "order_efficiency_pct": 81.19883237934025
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0217,
+    "n_pieces": 252,
+    "n_candidate_pairs": 219,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0401
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.045
+ },
+ {
+  "case": "54304",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 81.4414,
+   "fabric_m": 734.086127
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 5,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 5082.615404,
+     "2": 4157.493429,
+     "3": 747.682,
+     "4": 855.553938,
+     "5": 5395.26436
+    },
+    "total_fabric_m": 734.086126651,
+    "order_area_mm2": 896774975.178925,
+    "order_efficiency_pct": 81.44139519160906
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0449,
+    "n_pieces": 462,
+    "n_candidate_pairs": 452,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0812
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.089
+ },
+ {
+  "case": "54304",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 82.1831,
+   "fabric_m": 727.460636
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 5,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 4329.018139,
+     "2": 4410.267117,
+     "3": 4332.941307,
+     "4": 1339.555884,
+     "5": 741.414537
+    },
+    "total_fabric_m": 727.460636109,
+    "order_area_mm2": 896774975.178925,
+    "order_efficiency_pct": 82.18313868505142
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0481,
+    "n_pieces": 441,
+    "n_candidate_pairs": 406,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0819
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.091
+ },
+ {
+  "case": "9968",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 72.8442,
+   "fabric_m": 897.109832
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 3,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 4127.506412,
+     "2": 5262.128901,
+     "3": 5615.248879
+    },
+    "total_fabric_m": 897.1098315200001,
+    "order_area_mm2": 908354864.455915,
+    "order_efficiency_pct": 72.84422545391496
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0359,
+    "n_pieces": 280,
+    "n_candidate_pairs": 474,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0782
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.087
+ },
+ {
+  "case": "9968",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 78.2806,
+   "fabric_m": 834.808105
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 2,
+    "n_spreads": 3,
+    "marker_length_mm": {
+     "1": 3861.777752,
+     "2": 4042.813299
+    },
+    "total_fabric_m": 834.808105355,
+    "order_area_mm2": 908354864.455915,
+    "order_efficiency_pct": 78.28058976065756
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0307,
+    "n_pieces": 160,
+    "n_candidate_pairs": 263,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0562
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.062
+ },
+ {
+  "case": "9968",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 79.8245,
+   "fabric_m": 818.661976
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 3,
+    "n_spreads": 3,
+    "marker_length_mm": {
+     "1": 4713.017379,
+     "2": 4791.71228,
+     "3": 4861.447036
+    },
+    "total_fabric_m": 818.661976282,
+    "order_area_mm2": 908354864.455915,
+    "order_efficiency_pct": 79.82448521788442
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0419,
+    "n_pieces": 300,
+    "n_candidate_pairs": 459,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0862
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.096
+ },
+ {
+  "case": "IN51",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 82.4463,
+   "fabric_m": 732.836237
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 6440.574183,
+     "2": 6580.435173,
+     "3": 6575.66916,
+     "4": 5825.308723
+    },
+    "total_fabric_m": 732.836237292,
+    "order_area_mm2": 906294345.2985725,
+    "order_efficiency_pct": 82.4462819185489
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0476,
+    "n_pieces": 460,
+    "n_candidate_pairs": 542,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.091
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.102
+ },
+ {
+  "case": "IN51",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 85.3552,
+   "fabric_m": 707.860748
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 3,
+    "n_spreads": 3,
+    "marker_length_mm": {
+     "1": 4995.427141,
+     "2": 6129.36225,
+     "3": 6508.766529
+    },
+    "total_fabric_m": 707.8607481739999,
+    "order_area_mm2": 906294345.2985725,
+    "order_efficiency_pct": 85.35523854905573
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.038,
+    "n_pieces": 322,
+    "n_candidate_pairs": 353,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0885
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.097
+ },
+ {
+  "case": "IN51",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 84.9983,
+   "fabric_m": 710.833069
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 2,
+    "n_spreads": 2,
+    "marker_length_mm": {
+     "1": 7407.644586,
+     "2": 8118.327968
+    },
+    "total_fabric_m": 710.8330694900001,
+    "order_area_mm2": 906294345.2985725,
+    "order_efficiency_pct": 84.99832888086367
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0294,
+    "n_pieces": 276,
+    "n_candidate_pairs": 320,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0588
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.065
+ },
+ {
+  "case": "PPJ-QJM-002-100CT",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 78.6799,
+   "fabric_m": 760.615121
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 5,
+    "n_spreads": 5,
+    "marker_length_mm": {
+     "1": 6213.797502,
+     "2": 6347.243714,
+     "3": 5239.362705,
+     "4": 6373.803155,
+     "5": 4169.162898
+    },
+    "total_fabric_m": 760.615120773,
+    "order_area_mm2": 897676514.2249725,
+    "order_efficiency_pct": 78.67987279494517
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0491,
+    "n_pieces": 490,
+    "n_candidate_pairs": 636,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.089
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.099
+ },
+ {
+  "case": "PPJ-QJM-002-100CT",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 83.2325,
+   "fabric_m": 719.011483
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 6,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 5134.418934,
+     "2": 6047.93341,
+     "3": 4595.196278,
+     "4": 5335.874423,
+     "5": 6206.327653,
+     "6": 6107.027916
+    },
+    "total_fabric_m": 719.011482979,
+    "order_area_mm2": 897676514.2249725,
+    "order_efficiency_pct": 83.23246897307116
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0711,
+    "n_pieces": 616,
+    "n_candidate_pairs": 837,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1342
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.15
+ },
+ {
+  "case": "PPJ-QJM-002-100CT",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 82.0244,
+   "fabric_m": 729.601025
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 6,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 5999.500398,
+     "2": 4710.511457,
+     "3": 5377.542359,
+     "4": 5767.258967,
+     "5": 4737.199734,
+     "6": 4022.60301
+    },
+    "total_fabric_m": 729.601024761,
+    "order_area_mm2": 897676514.2249725,
+    "order_efficiency_pct": 82.0244200834769
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0603,
+    "n_pieces": 560,
+    "n_candidate_pairs": 688,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1058
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.117
+ },
+ {
+  "case": "V3207-BLUE",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 76.3334,
+   "fabric_m": 786.651929
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 5,
+    "n_spreads": 5,
+    "marker_length_mm": {
+     "1": 5747.507891,
+     "2": 5240.447608,
+     "3": 5268.498098,
+     "4": 3798.372482,
+     "5": 4553.778517
+    },
+    "total_fabric_m": 786.651928556,
+    "order_area_mm2": 900717376.99676,
+    "order_efficiency_pct": 76.33341119921079
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0671,
+    "n_pieces": 594,
+    "n_candidate_pairs": 756,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.128
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.14
+ },
+ {
+  "case": "V3207-BLUE",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 77.0995,
+   "fabric_m": 778.8357
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 5744.63819,
+     "2": 5817.979097,
+     "3": 4351.646222,
+     "4": 5801.416533
+    },
+    "total_fabric_m": 778.835699702,
+    "order_area_mm2": 900717376.99676,
+    "order_efficiency_pct": 77.09947702203812
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 5e-07,
+    "overlap_time_s": 0.0567,
+    "n_pieces": 540,
+    "n_candidate_pairs": 696,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1142
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.128
+ },
+ {
+  "case": "V3207-BLUE",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 79.9325,
+   "fabric_m": 751.231354
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 3,
+    "n_spreads": 4,
+    "marker_length_mm": {
+     "1": 4130.54019,
+     "2": 4252.886574,
+     "3": 2848.368946
+    },
+    "total_fabric_m": 751.23135414,
+    "order_area_mm2": 900717376.99676,
+    "order_efficiency_pct": 79.9325331699704
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.03,
+    "n_pieces": 288,
+    "n_candidate_pairs": 351,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0594
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.067
+ },
+ {
+  "case": "Z80252",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 85.3307,
+   "fabric_m": 705.202949
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 5,
+    "marker_length_mm": {
+     "1": 2239.2634,
+     "2": 3563.139963,
+     "3": 2873.224219,
+     "4": 3524.051192
+    },
+    "total_fabric_m": 705.202949188,
+    "order_area_mm2": 902631885.331485,
+    "order_efficiency_pct": 85.3306967751447
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0627,
+    "n_pieces": 483,
+    "n_candidate_pairs": 675,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0958
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.105
+ },
+ {
+  "case": "Z80252",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 86.9953,
+   "fabric_m": 691.70931
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 5,
+    "marker_length_mm": {
+     "1": 2754.587631,
+     "2": 2887.345389,
+     "3": 2841.64855,
+     "4": 3433.802089
+    },
+    "total_fabric_m": 691.709310495,
+    "order_area_mm2": 902631885.331485,
+    "order_efficiency_pct": 86.99530006186606
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0621,
+    "n_pieces": 483,
+    "n_candidate_pairs": 721,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.1136
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.123
+ },
+ {
+  "case": "Z80252",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 87.3265,
+   "fabric_m": 689.086148
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 4,
+    "n_spreads": 6,
+    "marker_length_mm": {
+     "1": 2782.407922,
+     "2": 2201.644862,
+     "3": 3639.456182,
+     "4": 3323.983928
+    },
+    "total_fabric_m": 689.086147672,
+    "order_area_mm2": 902631885.331485,
+    "order_efficiency_pct": 87.32646741687525
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0647,
+    "n_pieces": 483,
+    "n_candidate_pairs": 766,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0994
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.107
+ },
+ {
+  "case": "dev3-105-pcs",
+  "mode": "one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 93.4031,
+   "fabric_m": 40.145847
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 1,
+    "n_spreads": 1,
+    "marker_length_mm": {
+     "1": 5735.121
+    },
+    "total_fabric_m": 40.145847,
+    "order_area_mm2": 56246224.4548575,
+    "order_efficiency_pct": 93.40314321903584
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0018,
+    "n_pieces": 60,
+    "n_candidate_pairs": 7,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0039
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.005
+ },
+ {
+  "case": "dev3-105-pcs",
+  "mode": "bundle_one_way",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 93.3836,
+   "fabric_m": 40.154241
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 1,
+    "n_spreads": 1,
+    "marker_length_mm": {
+     "1": 5736.320209
+    },
+    "total_fabric_m": 40.154241463,
+    "order_area_mm2": 56246224.4548575,
+    "order_efficiency_pct": 93.38361678294169
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.002,
+    "n_pieces": 60,
+    "n_candidate_pairs": 12,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0043
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.005
+ },
+ {
+  "case": "dev3-105-pcs",
+  "mode": "free_180",
+  "stored": {
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "eta_pct": 91.4006,
+   "fabric_m": 41.025435
+  },
+  "xcheck": {
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violation_kinds": {},
+   "metrics": {
+    "n_markers": 2,
+    "n_spreads": 2,
+    "marker_length_mm": {
+     "1": 4261.687692,
+     "2": 2670.246
+    },
+    "total_fabric_m": 41.025435228,
+    "order_area_mm2": 56246224.4548575,
+    "order_efficiency_pct": 91.40057323343845
+   },
+   "stats": {
+    "scale_decimals": 6,
+    "max_rigid_dev_mm": 0.0,
+    "overlap_time_s": 0.0034,
+    "n_pieces": 68,
+    "n_candidate_pairs": 7,
+    "n_overlapping_pairs": 0,
+    "max_penetration_est_mm": 0.0,
+    "n_rigid_strict_only": 0
+   },
+   "time_s": 0.0059
+  },
+  "agree": true,
+  "violations": [],
+  "wall_s": 0.007
+ }
+]
