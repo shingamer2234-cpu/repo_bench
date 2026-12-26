@@ -218,7 +218,7 @@ def _call_flex(fn: Callable[..., Any], *args: Any, **kw: Any) -> Any:
 @dataclass
 class _Opts:
     """Every knob is an ablation switch (solve_order(options=...), CLI --options / FINALS_OPTIONS)."""
-    sep_mm: float = 0.005                  # round 4: zero-gap Finals spec (TOL=0.01mm); strict check + 0.05mm retry
+    sep_mm: float = 0.01                   # round 4.5: half of 0.02 (zero retry overhead, safe inside 0.01mm spec)
     workers: int = 0
     parallel: int = 0                      # 0 = max(1, min(16, workers // 4))
     strategies: list[str] | None = None    # default cop.DEFAULT_STRATEGIES
@@ -918,7 +918,9 @@ class _Run:
         if not self.cands:
             return
         start = self.elapsed()
-        full = min(start + self.opts.scout_frac * self.budget, self.nest_end)
+        # Round 4.5: cap scout at ~15s on long budgets (deep/finals_180) so 75%+ of time goes to focused polish!
+        scout_cap = min(self.opts.scout_frac * self.budget, max(6.0, 14.0 + 0.03 * self.budget))
+        full = min(start + scout_cap, self.nest_end)
         first = start + max(0.0, full - start) * (1.0 - self.opts.fb_nest_frac if self.opts.feedback else 1.0)
         self.scout_end = full
         self.emit("phase", name="scout", start_s=round(start, 3), end_s=round(full, 3))
@@ -1029,7 +1031,7 @@ class _Run:
             return [(r, h, lay) for r, h, lay in agg.values()]
 
         def _run_polish_stage(rows: list[tuple[dict[str, int], int, Any]], stage_end: float, stage_seed: int,
-                              stage_tag: str) -> None:
+                              stage_tag: str, *, variant_offset: int = 0) -> None:
             if stage_end - self.elapsed() < 1.2 or not rows:
                 return
             if slots:
@@ -1052,7 +1054,8 @@ class _Run:
                     out = _call_flex(_polish.polish_slots, self.inst, targets, self.mode, conc=self.conc,
                                      warm=bool(self.opts.warm), own_frac=float(self.opts.polish_own_frac),
                                      pool_min_share=float(self.opts.polish_pool_min_share),
-                                     include_subset_modes=bool(self.opts.subset_modes), **common)
+                                     include_subset_modes=bool(self.opts.subset_modes),
+                                     variant_offset=int(variant_offset), **common)
                 else:
                     out = _call_flex(_polish.polish_plan, self.inst, targets, self.mode,
                                      race_n=int(self.opts.race_n), **common)
@@ -1081,11 +1084,13 @@ class _Run:
                                 "adopted": [], "rejected": []}
         with self.timed("polish_s"):
             top_k = self.top_plans(max(1, int(self.opts.polish_top_plans)))
-            # Round 4 Two-Stage Tournament Polish:
-            # Stage A (32% window) polishes Top-2 distinct plans' heavy markers -> mid-polish Re-MILP ->
-            # Stage B (68% window) focuses 100% of all slots on the TRUE winning plan (warm-started from Stage A!)
-            if slots and len(top_k) >= 2 and (end - start) >= 7.0:
-                mid = start + 0.32 * (end - start)
+            # Round 4.5 Two-Stage Tournament Polish:
+            # Stage A (28% window) polishes Top-2 distinct plans' heavy markers -> mid-polish Re-MILP ->
+            # Stage B (72% window) focuses 100% of all slots on the TRUE winning plan (warm-started from Stage A!).
+            # On small-CPU runners (conc == 1) with long budgets (deep/finals_180), split Stage B into
+            # B1 (warm target mode, 65%) + B2 (diverse cold / subset mode, 35%) so freer modes never fall behind!
+            if slots and len(top_k) >= 2 and (end - start) >= 12.0:
+                mid = start + 0.28 * (end - start)
                 info["tournament"] = {"stage_a_plans": [lb for _, lb in top_k], "mid_s": round(mid, 3)}
                 _run_polish_stage(_collect_rows([pl for pl, _ in top_k]), mid, self.seed, "stageA")
                 # Mid-polish Re-MILP with freshly sharpened lengths
@@ -1100,7 +1105,13 @@ class _Run:
                 if new_lead is not None:
                     plan, lab = new_lead
                     info["plan_after_stage_a"] = lab
-                _run_polish_stage(_collect_rows([plan]), end, self.seed + 503, "stageB")
+                rem_b = end - self.elapsed()
+                if self.conc == 1 and rem_b >= 24.0:
+                    mid_b = self.elapsed() + 0.65 * rem_b
+                    _run_polish_stage(_collect_rows([plan]), mid_b, self.seed + 503, "stageB1", variant_offset=0)
+                    _run_polish_stage(_collect_rows([plan]), end, self.seed + 1009, "stageB2", variant_offset=1)
+                else:
+                    _run_polish_stage(_collect_rows([plan]), end, self.seed + 503, "stageB")
             else:
                 _run_polish_stage(_collect_rows([plan]), end, self.seed, "single")
         self.phases["polish"] = info

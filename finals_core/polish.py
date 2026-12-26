@@ -303,7 +303,7 @@ def polish_slots(instance: Instance, targets: list[PolishTarget], target_mode: s
                  cache: NestCache | None = None, warm: bool = True, own_frac: float = 0.5,
                  overhead_s: float = SLOT_OVERHEAD_S, expl_frac: float | None = None,
                  pool_min_share: float = 0.08, join_grace_s: float = 2.0,
-                 include_subset_modes: bool = False) -> PolishResult:
+                 include_subset_modes: bool = False, variant_offset: int = 0) -> PolishResult:
     """Round-3 polish: all `targets` at once in `conc` parallel slots until the shared absolute `deadline`
     (time.monotonic()), scheduled by plan_slots on the target weights (plies * length). Spyrrow workers per nest =
     total_workers // active slots. Every nest is strictly checked in `target_mode` (custom angles, max_len) and
@@ -327,7 +327,7 @@ def polish_slots(instance: Instance, targets: list[PolishTarget], target_mode: s
             return result
         workers = max(1, workers_total // len(plan))
         lock = threading.Lock()
-        started = {t.key: 0 for t in targets}
+        started = {t.key: int(variant_offset) for t in targets}
         custom = dict(custom_piece_angles) if (custom_piece_angles and target_mode == "free_180") else None
         variants = {
             t.key: _slot_variants(

@@ -66,7 +66,7 @@ def test_r4_lbfgs_finisher_preserves_exact_0_180_and_shrinks():
 def test_r4_profiles_and_defaults():
     assert "finals_180" in pipeline.PROFILES and "finals_300" in pipeline.PROFILES
     opts = pipeline._Opts()
-    assert opts.sep_mm == 0.005
+    assert opts.sep_mm == 0.01
     assert opts.polish_top_plans == 2
     assert opts.subset_modes is True
     assert opts.lbfgs_finish is True
