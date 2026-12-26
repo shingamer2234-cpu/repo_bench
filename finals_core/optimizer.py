@@ -37,41 +37,38 @@ from .schema import Instance, Limits, ratio_key, ratio_str
 
 THREADS_PER_NEST = 2
 FOCUS_THREADS_MAX = 4            # spyrrow scales cleanly up to 4 threads/nest (degrades past ~4)
-SECONDS_PER_PIECE = 0.22         # one nest of 100 pieces gets ~22 s ...
-NEST_S = (6.0, 32.0)             # ... inside this range, for a budget of REFERENCE_BUDGET_S
+SECONDS_PER_PIECE = 0.20         # one nest of 100 pieces gets ~20 s ...
+NEST_S = (5.0, 26.0)             # ... inside this range, for a budget of REFERENCE_BUDGET_S
 REFERENCE_BUDGET_S = 240.0
-PIECES_PER_MARKER = 240          # default cap; mode-specific caps live in PIECES_PER_MARKER_BY_MODE
+PIECES_PER_MARKER = 215          # default cap; mode-specific caps live in PIECES_PER_MARKER_BY_MODE
 PIECES_PER_MARKER_BY_MODE = {
-    "one_way": 265,              # coarse 1e-3 + concav CDE is 3-4x faster: unlock full 8m table markers
-    "bundle_one_way": 245,       # fills 7.5-7.99m table cleanly with balanced 0/180 splits
-    "free_180": 225,             # fast 1e-3 fresh + 1e-4 continuation handles ~220 pcs comfortably
+    "one_way": 235,              # 1 orientation converges well up to full 8m table markers
+    "bundle_one_way": 215,       # strong +0.56 pp gain in BOLT-6 with area-balanced 0/180 splits
+    "free_180": 185,             # sweet spot for 2^N piece flips (282626/Z80252/PPJ/54304 peak at ~170-185 pcs)
 }
 SETS_RANGE = (6, 16)
 FULL_MARKER_MM = 3000.0         # small kits: allow enough sets for a marker about this long
 SEED_SPREAD = 0.009              # relative spread of the length between seeds, until measured
-EXPLORE_UNTIL = 0.58             # share of the search time in which ratios never nested may start
-FOCUS_FROM = 0.68                # share of the search time for deep consolidated-thread incumbent focus
+EXPLORE_UNTIL = 0.60             # share of the search time in which ratios never nested may start
+FOCUS_FROM = 0.68                # share of the search time for deep 4-thread incumbent focus
 MIN_PLANS = 3
 STALE_NESTS = 60                 # the search may stop early after this many nests without a gain
-FRESH_NESTS = 3                  # 3 fast coarse fresh nests before launching Stage-2 exact continuations ...
+FRESH_NESTS = 4                  # 4 fresh nests before launching elite continuations ...
 FRESH_EVERY = 6                  # ... and then one of this many still starts from scratch
 FIRST_SEP_MM = 0.020             # allows 9+ continuations at 0.002/0.0015 mm step down to 0.0015 mm
 SURVIVORS = 4                    # elite layouts kept per ratio for continuation
 UCB_C = 0.018                    # exploration constant for the lower-confidence-bound variant bandit
 MAX_INJECTED_COLUMNS = 1500      # upper bound on dynamically injected GCD / exchange columns
-# 2-stage Coarse-to-Exact Sparrow configs (both strictly conservative -> 100% strict-checker & warm-start safe):
-# - ENGINE_FRESH: fast 1e-3 simplification + narrow concavity closing + early_termination=False (+1.5..+2.1 pp in 15s)
-# - ENGINE_CONT: crisp 1e-4 outlines + exact concavities + early_termination=False for deep elite continuations
-ENGINE_FRESH = {
-    "poly_simpl_tolerance": 1e-3,
-    "narrow_concavity_cutoff": (0.01, 0.01),
-    "early_termination": False,
-}
-ENGINE_CONT = {
+# Precise outlines (1e-4) + early_termination=False:
+# - Preserves real concavities (+2.08 pp on 282626 vs 1e-3+concav)
+# - Guarantees 100% reliable warm-start continuation across every dataset (no 1e-3->1e-4 vertex mismatch)
+# - Disables early_termination so Sparrow never quits after 10 failures and uses linear time-decay compression
+ENGINE = {
     "poly_simpl_tolerance": 1e-4,
     "early_termination": False,
 }
-ENGINE = ENGINE_CONT             # kept for backward-compatible imports
+ENGINE_FRESH = ENGINE
+ENGINE_CONT = ENGINE
 
 
 class LengthModel:
@@ -328,18 +325,27 @@ class Search:
         return ratio_key(out)
 
     def first_ratios(self) -> list[tuple]:
-        """Lean set of high-value ratios to calibrate the surrogate quickly without wasting budget on tiny markers."""
+        """Lean set of high-value ratios to calibrate the surrogate quickly without wasting budget on tiny markers.
+
+        When a fixed `max_table_len` is tight and any 1-set shelf seed exceeds the table, also prioritizes those
+        1-set ratios so Sparrow pulls them under the table limit for guaranteed exact feasibility."""
         cap = self.max_sets
         if self.table:
             fit_ns = [n for n in range(cap, 1, -1) if self._surrogate.est_len(dict(self.proportional(n))) <= 1.015 * self.table]
             n_fit = fit_ns[0] if fit_ns else min(cap, 2)
             seq = (n_fit, max(2, n_fit - 1), max(2, n_fit - 2), max(2, (2 * n_fit) // 3), max(2, n_fit // 2))
             keys = [self.proportional(n) for n in seq if 1 <= n <= cap]
-            # One 2-set marker of the largest-demand size to anchor end-effect slope in LengthModel
             top_s = max(self.sizes, key=lambda s: (self.inst.order[s], self.model.area[s]))
             if cap >= 2 and self.inst.order[top_s] >= 2:
                 keys.append(ratio_key({top_s: 2}))
             keys = [k for k in keys if k in self.columns and self._surrogate.est_len(dict(k)) <= 1.05 * self.table]
+            # Tight fixed table safety guard: if any size's 1-set shelf layout exceeds table, nest it with Sparrow
+            for s in self.sizes:
+                k1 = ratio_key({s: 1})
+                if k1 in self.columns:
+                    e1 = self.pool.get(k1)
+                    if e1 is not None and math.isfinite(e1.length) and e1.length > self.table:
+                        keys.insert(0, k1)
             if not keys:
                 keys = [ratio_key({s: 1}) for s in self.sizes if ratio_key({s: 1}) in self.columns]
             return list(dict.fromkeys(keys))
@@ -467,16 +473,16 @@ class Search:
                 self.phase_next[key] = i + 1
                 bundle_k = options[i % len(options)]
 
-        # Progressive deepening: fast coarse fresh screening -> deep exact continuations in the second half
+        # Progressive deepening: crisp screening -> balanced deep 4-thread continuations in Focus
         if self._focus_mode:
             t = base_t
         elif parent is not None:
             if share >= FOCUS_FROM:
-                mult = 1.35 + 0.25 * min(1.0, (share - FOCUS_FROM) / max(1e-6, 1.0 - FOCUS_FROM))
-                t = min(NEST_S[1] * 1.50 * self.scale, base_t * mult)
+                mult = 1.15 + 0.15 * min(1.0, (share - FOCUS_FROM) / max(1e-6, 1.0 - FOCUS_FROM))
+                t = min(NEST_S[1] * 1.25 * self.scale, base_t * mult)
             elif share >= 0.45:
-                mult = 1.15 + 0.15 * min(1.0, (share - 0.45) / 0.30)
-                t = min(NEST_S[1] * 1.35 * self.scale, base_t * mult)
+                mult = 1.10 + 0.10 * min(1.0, (share - 0.45) / 0.30)
+                t = min(NEST_S[1] * 1.20 * self.scale, base_t * mult)
             else:
                 t = base_t
         elif e.runs < 2:

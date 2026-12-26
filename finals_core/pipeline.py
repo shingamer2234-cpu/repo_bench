@@ -587,7 +587,7 @@ class _Run:
         self.reserve = max(1.0, 0.04 * self.budget)
         self.eff = Limits(self.user.max_plies or cop.strategies.PRACTICAL_PLIES, self.user.max_sets,
                           self.user.max_table_len)
-        slp = min(0.08 * self.budget, 18.0) if self.opts.slp else 0.0
+        slp = min(0.06 * self.budget, 14.0) if self.opts.slp else 0.0
         search = Search(self, self.budget - self.reserve - slp)
         search.optimise()
         for key, e in search.pool.items():
