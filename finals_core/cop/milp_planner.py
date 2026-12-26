@@ -69,7 +69,8 @@ def plan_signature(plan: CutPlan) -> tuple:
     return tuple(sorted((tuple(sorted(m.ratio.items())), m.plies) for m in plan.markers))
 
 
-def _filter_columns(instance: Instance, columns: list[Column], limits: Limits | None) -> tuple[list[str], list[tuple[Column, int]]]:
+def _filter_columns(instance: Instance, columns: list[Column], limits: Limits | None, *,
+                    est_table_margin: float | None = None) -> tuple[list[str], list[tuple[Column, int]]]:
     """Filter columns respecting limits and order bounds, returning (sizes, [(col, U), ...])."""
     sizes = instance.sizes()
     if not sizes:
@@ -80,8 +81,15 @@ def _filter_columns(instance: Instance, columns: list[Column], limits: Limits | 
     for c in columns:
         if lim.max_sets and c.n_sets > lim.max_sets:
             continue
-        if not column_fits_table(c, lim.max_table_len):
-            continue
+        if lim.max_table_len:
+            if c.real_len is not None:
+                if c.real_len > lim.max_table_len + 1e-9:
+                    continue
+            elif est_table_margin is not None:
+                if c.est_len > float(est_table_margin) * lim.max_table_len:
+                    continue
+            elif not column_fits_table(c, lim.max_table_len):
+                continue
         if not c.ratio or any(s not in size_set for s in c.ratio):
             continue
         U = min((int(instance.order[s]) // k for s, k in c.ratio.items() if k > 0), default=0)
@@ -499,7 +507,8 @@ def _build_cut_plan(instance: Instance, limits: Limits, strategy: str, cols: lis
 def solve_cop_milp(instance: Instance, columns: list[Column], limits: Limits, *, marker_cost_mm: float = 0.0,
                    max_markers: int | None = None, time_limit_s: float = 2.0, strategy: str = "milp",
                    min_plies: int = 1, weights: Mapping[tuple, float] | None = None,
-                   mip_rel_gap: float = 2e-3, prune: int | None = 200) -> CutPlan | None:
+                   mip_rel_gap: float = 2e-3, prune: int | None = 200,
+                   est_table_margin: float | None = None) -> CutPlan | None:
     """min sum_m H_m * L_m + marker_cost_mm * y_m  s.t.  sum_m H_m c_ms = D_s (exact), H_m <= U * y_m, integers.
 
     Columns violating the limits (max_sets, max_table_len) are ignored. `weights` (column key -> factor) only bends
@@ -507,7 +516,7 @@ def solve_cop_milp(instance: Instance, columns: list[Column], limits: Limits, *,
     smallest H of a marker that is used. Returns None when infeasible (or no solution within the time limit).
     """
     deadline = monotonic() + max(0.0, time_limit_s)
-    sizes, all_cols = _filter_columns(instance, columns, limits)
+    sizes, all_cols = _filter_columns(instance, columns, limits, est_table_margin=est_table_margin)
     if not sizes or not all_cols:
         return None
     D_int = tuple(int(instance.order[s]) for s in sizes)
@@ -525,9 +534,29 @@ def solve_cop_milp(instance: Instance, columns: list[Column], limits: Limits, *,
         return _build_cut_plan(instance, limits, strategy, all_cols, exact_few[1],
                                {"status": int(timed_out), "mip_gap": None if timed_out else 0.0, "n_columns": len(all_cols)})
 
+    use_y = marker_cost_mm > 0.0 or max_markers is not None or int(min_plies) > 1
     cols = all_cols
     if prune and len(cols) > prune:
         cols = _prune_by_reduced_cost(sizes, D, cols, weights, marker_cost_mm, prune, W=instance.W, deadline=deadline)
+        if use_y and len(cols) > prune:
+            # _prune_by_reduced_cost preserves every single-size column (e.g. 40-50 cols across S:1..cap).
+            # In big-M binary MILPs (use_y=True), intermediate unmeasured single-size columns bloat the
+            # branch-and-bound tree. Keep min-sets and max-sets single-size covers per size (exact feasibility
+            # + full-length single-size option) plus all measured and multi-size columns.
+            singles_by_s: dict[str, list[int]] = {}
+            for j, (c, _) in enumerate(cols):
+                if len(c.key) == 1 and c.real_len is None:
+                    singles_by_s.setdefault(c.key[0][0], []).append(j)
+            keep_single: set[int] = set()
+            for idxs in singles_by_s.values():
+                idxs_sorted = sorted(idxs, key=lambda j: cols[j][0].n_sets)
+                keep_single.add(idxs_sorted[0])
+                keep_single.add(idxs_sorted[-1])
+            cols = [
+                cols[j]
+                for j in range(len(cols))
+                if (len(cols[j][0].key) != 1 or cols[j][0].real_len is not None or j in keep_single)
+            ]
     m = len(cols)
     if m == 0:
         return None
@@ -550,7 +579,6 @@ def solve_cop_milp(instance: Instance, columns: list[Column], limits: Limits, *,
         return None
 
     A = _build_matrix(sizes, cols)
-    use_y = marker_cost_mm > 0.0 or max_markers is not None or int(min_plies) > 1
     rem_milp = max(0.01, deadline - monotonic())
     if not use_y:
         # Pure integer cutting-stock MILP (no binary y / big-M rows): solves in milliseconds
@@ -591,7 +619,7 @@ def solve_cop_milp(instance: Instance, columns: list[Column], limits: Limits, *,
         if prune and len(all_cols) > m and res.status == 2 and monotonic() < deadline:       # pruned pool infeasible: retry with every column
             return solve_cop_milp(instance, columns, limits, marker_cost_mm=marker_cost_mm, max_markers=max_markers,
                                   time_limit_s=max(0.0, deadline - monotonic()), strategy=strategy, min_plies=min_plies, weights=weights,
-                                  mip_rel_gap=mip_rel_gap, prune=None)
+                                  mip_rel_gap=mip_rel_gap, prune=None, est_table_margin=est_table_margin)
         return None
 
     if few_best is not None and (milp_assign is None or few_best[0] < milp_obj - 1e-9):

@@ -41,9 +41,9 @@ NEST_S = (5.0, 26.0)             # ... inside this range, for a budget of REFERE
 REFERENCE_BUDGET_S = 240.0
 PIECES_PER_MARKER = 200          # default cap; mode-specific caps live in PIECES_PER_MARKER_BY_MODE
 PIECES_PER_MARKER_BY_MODE = {
-    "one_way": 225,              # 1 orientation converges well up to ~9-10 sets, cutting end waste
-    "bundle_one_way": 200,
-    "free_180": 200,
+    "one_way": 225,              # 1 orientation converges well up to ~9-10 sets (+0.46 pp, 9W/1L in BOLT-5.0)
+    "bundle_one_way": 195,       # fixed per-set orientation converges well (+0.39 pp, 7W/3L in BOLT-5.0)
+    "free_180": 175,             # 2^N piece flips: keep near bolt-core sweet spot to avoid 228/232161 drop
 }
 SETS_RANGE = (6, 16)
 FULL_MARKER_MM = 3000.0         # small kits: allow enough sets for a marker about this long
@@ -209,6 +209,10 @@ class Search:
         pieces_cap = PIECES_PER_MARKER_BY_MODE.get(self.mode, PIECES_PER_MARKER)
         wanted = max(SETS_RANGE[1], math.ceil(FULL_MARKER_MM * self.inst.W / kit_area))
         cap = max(SETS_RANGE[0], min(wanted, pieces_cap // max(1, most_pieces)))
+        if self.table:
+            min_kit = min(self.inst.kit_area(s) for s in self.sizes)
+            table_cap = max(1, int(math.floor(1.06 * self.table * self.inst.W / max(1.0, min_kit))))
+            cap = min(cap, table_cap)
         if self.run.user.max_sets:
             cap = min(cap, int(self.run.user.max_sets))
         opt_cap = getattr(self.run.opts, "max_sets_cap", None)
@@ -216,6 +220,8 @@ class Search:
             cap = min(cap, int(opt_cap))
         cap = max(1, min(cap, self.inst.total_products))
         cols = generate_columns(self.inst, Limits(None, cap, None), self._surrogate)
+        if self.table:
+            cols = [c for c in cols if c.n_sets == 1 or c.est_len <= 1.08 * self.table]
         self.max_sets = cap
         return {c.key: c for c in cols}
 
@@ -237,6 +243,8 @@ class Search:
             return None
         area = self.inst.ratio_area(clean)
         est_len = self.model.length(key)
+        if self.table and n > 1 and est_len > 1.08 * self.table:
+            return None
         est_eff = area / (self.inst.W * est_len) if est_len > 0 else self._surrogate.est_eff(clean)
         col = Column(clean, key, n, area, est_len, est_eff, None, {"tag": tag})
         self.columns[key] = col
@@ -306,6 +314,15 @@ class Search:
     def first_ratios(self) -> list[tuple]:
         """Ratios that teach the model the end effect, the effect of the marker size and each size's own shape."""
         cap = self.max_sets
+        if self.table:
+            fit_ns = [n for n in range(cap, 1, -1) if self._surrogate.est_len(dict(self.proportional(n))) <= 1.01 * self.table]
+            n_fit = fit_ns[0] if fit_ns else min(cap, 2)
+            seq = (n_fit, max(1, n_fit - 1), max(1, n_fit - 2), 4, 3, 6, 2, 5, 8)
+            keys = [self.proportional(n) for n in seq if 1 <= n <= cap]
+            keys += [ratio_key({s: 2}) for s in self.sizes if cap >= 2 and self.inst.order[s] >= 2]
+            keys = [k for k in keys if k in self.columns and self._surrogate.est_len(dict(k)) <= 1.04 * self.table]
+            keys += [ratio_key({s: 1}) for s in self.sizes if ratio_key({s: 1}) in self.columns]
+            return list(dict.fromkeys(keys))
         large = (cap, cap // 2, cap // 3) if cap > SETS_RANGE[1] else ((cap,) if cap > 8 else ())
         keys = [self.proportional(n) for n in (*large, 4, 3, 6, 2, 5, 8) if 1 <= n <= cap]
         keys += [ratio_key({s: 2}) for s in self.sizes if cap >= 2 and self.inst.order[s] >= 2]
@@ -316,7 +333,7 @@ class Search:
     def variants(self) -> tuple[str, ...]:
         """A layout made under a stricter rule is valid in a looser mode and is sometimes shorter."""
         if self.mode == "free_180":
-            return ("free",) if self.run.custom_check else ("free", "bundle", "one")
+            return ("free",) if self.run.custom_check else ("free", "bundle")
         return ("bundle", "one") if self.mode == "bundle_one_way" else ("one",)
 
     def choose_variant(self) -> str:
@@ -546,8 +563,12 @@ class Search:
                 cols.append(replace(col, est_len=L, real_len=None))
         if not cols:
             return None
+        # During optimistic exploration (measured_only=False), allow unmeasured ratios predicted right up to the
+        # table edge (1.015x) so high-efficiency ~7.9m markers on an 8m table are explored; measured columns still
+        # enforce strict <= max_table_len.
+        est_margin = 1.015 if not measured_only else None
         return solve_cop_milp(self.inst, cols, self.run.eff, marker_cost_mm=marker_cost, time_limit_s=seconds,
-                              strategy=name, mip_rel_gap=gap, prune=80)
+                              strategy=name, mip_rel_gap=gap, prune=80, est_table_margin=est_margin)
 
     def measured(self) -> dict[tuple, float]:
         return {k: e.length for k, e in self.pool.items()

@@ -1,7 +1,10 @@
 {
-  "run_tag": "bolt5.1-240s",
+  "run_tag": "bolt5.2-w1450-p80-t8m-240s",
   "profile": "max",
   "time_budget": 240,
   "seed": 0,
-  "trigger_seq": 3
+  "max_width": 1450,
+  "max_plies": 80,
+  "max_table_len": 8000,
+  "trigger_seq": 4
 }

@@ -208,7 +208,7 @@ def test_length_model_features_fit_and_stability():
 
 
 def test_mode_aware_column_cap_and_gcd_complementary_columns():
-    # 22 pieces per set: one_way cap = 225 // 22 = 10, bundle_one_way / free_180 cap = 200 // 22 = 9
+    # 22 pieces per set: one_way cap = 225 // 22 = 10, bundle_one_way = 195 // 22 = 8, free_180 = 175 // 22 = 7
     inst22 = order({"S": 100, "M": 100, "L": 100}, W=1500.0, quantity=21)
     assert inst22.kit_pieces("S") == 22
     s_one = _make_search(inst22, "one_way")
@@ -216,8 +216,8 @@ def test_mode_aware_column_cap_and_gcd_complementary_columns():
     s_free = _make_search(inst22, "free_180")
     s_capped = _make_search(inst22, "one_way", limits=Limits(max_sets=7))
     assert s_one.max_sets == 10
-    assert s_bundle.max_sets == 9
-    assert s_free.max_sets == 9
+    assert s_bundle.max_sets == 8
+    assert s_free.max_sets == 7
     assert s_capped.max_sets == 7
 
     # Exact GCD complementary column injection: remove a target complement and verify re-injection
@@ -240,7 +240,7 @@ def test_subset_mode_variants_bandit_and_cross_mode_continuation():
 
     assert s_one.variants() == ("one",)
     assert s_bundle.variants() == ("bundle", "one")
-    assert s_free.variants() == ("free", "bundle", "one")
+    assert s_free.variants() == ("free", "bundle")
     assert s_custom.variants() == ("free",)
 
     # LCB bandit: warm-up covers all variants, then strongly prefers the winning subset mode
@@ -401,3 +401,24 @@ def test_bolt51_area_balanced_splits_expl_frac_and_dual_pricing(monkeypatch, dat
     dp_stakes = s2._dual_pricing_stakes()
     assert dp_stakes and all(v > 0.0 for v in dp_stakes.values())
     assert all(k not in {ratio_key({"S": 1}), ratio_key({"M": 1})} for k in dp_stakes)
+
+
+def test_new_finals_rules_w1450_plies80_table8m(datasets, monkeypatch):
+    """Verify table-aware column capping, first_ratios, and hard compliance under W=1450, max_plies=80, max_table_len=8000."""
+    from dataclasses import replace as dc_replace
+    inst447 = dc_replace(datasets["44720"], W=1450.0)
+    lim = Limits(max_plies=80, max_table_len=8000.0)
+    s = _make_search(inst447, "one_way", limits=lim, budget=240.0, workers=4)
+    # At W=1450 and 8m table, 44720 (~1.57-1.93 m2/kit) fits <= 7 sets; impossible 10-set markers are excluded
+    assert 4 <= s.max_sets <= 8
+    fr = s.first_ratios()
+    assert fr and all(sum(c for _, c in k) == 1 or s._surrogate.est_len(dict(k)) <= 1.04 * 8000.0 for k in fr)
+
+    # Full solve with deterministic shelf fallback on a compact order under the exact new Finals rules
+    inst_small = order({"S": 180, "M": 180, "L": 140, "XL": 100}, W=1450.0)
+    monkeypatch.setattr(nesting, "nest_marker", lambda i, req: nesting.shelf_nest(i, req))
+    res = solve(inst_small, "free_180", limits=Limits(max_plies=80, max_table_len=8000.0), budget=3.0)
+    assert res.best.valid and len(res.plans) >= 3
+    for p in res.plans:
+        assert check_solution(inst_small, p.solution.to_output_json(), "free_180", Limits(max_plies=80, max_table_len=8000.0), strict=True).ok
+        assert all(max(m.spreads) <= 80 and m.length <= 8000.0 + 1e-6 for m in p.solution.markers)

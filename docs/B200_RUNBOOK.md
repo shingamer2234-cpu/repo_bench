@@ -28,7 +28,7 @@ git pull --ff-only
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.lock.txt highspy
+python -m pip install -r requirements.lock.txt
 ```
 
 ### 1.3. Build native Rust kernel `finals_core/nesting/libfast_v2.so`
@@ -47,7 +47,7 @@ rustc --edition=2021 -O -C target-cpu=native --crate-type cdylib \
 # Kiểm tra nhanh CPU + thư viện Python + libfast_v2.so
 nproc
 ls -lh finals_core/nesting/libfast_v2.so
-python -c "import os, ctypes, spyrrow, shapely, scipy, highspy; ctypes.CDLL(os.path.abspath('finals_core/nesting/libfast_v2.so')); print('READY | CPUs:', os.cpu_count())"
+python -c "import os, ctypes, spyrrow, shapely, scipy; ctypes.CDLL(os.path.abspath('finals_core/nesting/libfast_v2.so')); print('READY | CPUs:', os.cpu_count(), '| scipy:', scipy.__version__)"
 ```
 
 *(Ghi chú: `tools/run_b200_bench.py` cũng tự động build `libfast_v2.so` nếu phát hiện `rustc` và file `.so` chưa tồn tại hoặc cũ hơn `kernel_v2.rs`.)*
@@ -64,7 +64,20 @@ Script `tools/run_b200_bench.py` tự động chia CPU (`8–16` nhân/job, làm
 python tools/run_b200_bench.py --benchmark --time-budget 240 --dry-run
 ```
 
-### 2.2. Chạy Benchmark chuẩn 240s (so sánh trực tiếp với `bolt-core` 240s / 85.33%)
+### 2.2. Chạy Benchmark theo LUẬT CHUNG KẾT MỚI (`W <= 1450 mm`, `max_plies = 80`, `max_table_len = 8000 mm`)
+
+```bash
+python tools/run_b200_bench.py \
+  --benchmark \
+  --profile max \
+  --time-budget 240 \
+  --max-width 1450 \
+  --max-plies 80 \
+  --max-table-len 8000 \
+  --out-dir results_b200_w1450_p80_t8m_240s
+```
+
+### 2.3. Chạy Benchmark chuẩn 240s (luật gốc `W=1500 mm`, không giới hạn bàn/lớp — so sánh trực tiếp với `bolt-core` 85.33%)
 
 ```bash
 python tools/run_b200_bench.py \
@@ -74,7 +87,7 @@ python tools/run_b200_bench.py \
   --out-dir results_b200_240s
 ```
 
-### 2.3. Chạy Benchmark sâu 300s (đẩy tối đa hiệu suất trước giờ thi)
+### 2.4. Chạy Benchmark sâu 300s (đẩy tối đa hiệu suất trước giờ thi)
 
 ```bash
 python tools/run_b200_bench.py \
@@ -130,7 +143,7 @@ python tools/run_b200_bench.py \
 
 *(Thay `--mode` thành `one_way`, `bundle_one_way`, hoặc `free_180` đúng theo yêu cầu của BGK.)*
 
-### 3.2. Chạy đề ẩn có kèm ràng buộc người dùng (User Limits & Custom Angles)
+### 3.2. Chạy đề ẩn theo luật Chung kết mới (`W <= 1450 mm`, `max_plies = 80`, `max_table_len = 8000 mm`) & Custom Angles
 
 ```bash
 python tools/run_b200_bench.py \
@@ -138,15 +151,14 @@ python tools/run_b200_bench.py \
   --mode free_180 \
   --profile max \
   --time-budget 240 \
-  --max-plies 120 \
-  --max-sets 8 \
-  --max-table-len 12000 \
-  --custom-angles '{"M:BODY": 0, "L:SLEEVE": 180}' \
+  --max-width 1450 \
+  --max-plies 80 \
+  --max-table-len 8000 \
   --multi-seed 2 \
-  --out-dir finals_submit/hidden_constrained
+  --out-dir finals_submit/hidden_w1450_p80_t8m
 ```
 
-*(Với `--custom-angles`, có thể truyền chuỗi JSON trực tiếp hoặc đường dẫn tới file `.json`.)*
+*(Nếu BGK cho thêm `--max-sets` hoặc `--custom-angles '{"M:BODY": 0, "L:SLEEVE": 180}'`, chỉ cần nối thêm vào lệnh trên; `--custom-angles` nhận chuỗi JSON hoặc đường dẫn tới file `.json`.)*
 
 ### 3.3. Kiểm tra lại độc lập bằng `finals_core.checker` trước khi nộp file `OUT.json`
 

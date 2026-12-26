@@ -29,7 +29,22 @@ on:
       run_tag:
         description: "Benchmark run tag"
         required: false
-        default: "bolt5-240s"
+        default: "bolt5.2-w1450-p80-t8m-240s"
+        type: string
+      max_width:
+        description: "Optional fabric width cap in mm (e.g. 1450; leave empty for original W)"
+        required: false
+        default: ""
+        type: string
+      max_plies:
+        description: "Optional max plies per spread (e.g. 80; leave empty for none)"
+        required: false
+        default: ""
+        type: string
+      max_table_len:
+        description: "Optional max table length in mm (e.g. 8000; leave empty for none)"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -44,6 +59,9 @@ jobs:
       time_budget: ${{ steps.cfg.outputs.time_budget }}
       seed: ${{ steps.cfg.outputs.seed }}
       run_tag: ${{ steps.cfg.outputs.run_tag }}
+      max_width: ${{ steps.cfg.outputs.max_width }}
+      max_plies: ${{ steps.cfg.outputs.max_plies }}
+      max_table_len: ${{ steps.cfg.outputs.max_table_len }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,6 +72,9 @@ jobs:
           IN_TIME_BUDGET: ${{ inputs.time_budget }}
           IN_SEED: ${{ inputs.seed }}
           IN_RUN_TAG: ${{ inputs.run_tag }}
+          IN_MAX_WIDTH: ${{ inputs.max_width }}
+          IN_MAX_PLIES: ${{ inputs.max_plies }}
+          IN_MAX_TABLE_LEN: ${{ inputs.max_table_len }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -64,6 +85,15 @@ jobs:
           time_budget = os.environ.get("IN_TIME_BUDGET", "").strip() or str(trig.get("time_budget", 240))
           seed = os.environ.get("IN_SEED", "").strip() or str(trig.get("seed", 0))
           run_tag = os.environ.get("IN_RUN_TAG", "").strip() or str(trig.get("run_tag", "bolt5-240s"))
+          max_width = os.environ.get("IN_MAX_WIDTH", "").strip()
+          if not max_width and trig.get("max_width") is not None:
+              max_width = str(trig.get("max_width"))
+          max_plies = os.environ.get("IN_MAX_PLIES", "").strip()
+          if not max_plies and trig.get("max_plies") is not None:
+              max_plies = str(trig.get("max_plies"))
+          max_table_len = os.environ.get("IN_MAX_TABLE_LEN", "").strip()
+          if not max_table_len and trig.get("max_table_len") is not None:
+              max_table_len = str(trig.get("max_table_len"))
 
           # Exact 10 official datasets matching bench_max_gha_10x3x2.json (exclude dev3-105-pcs)
           cases = sorted(
@@ -78,8 +108,15 @@ jobs:
               fh.write(f"time_budget={time_budget}\n")
               fh.write(f"seed={seed}\n")
               fh.write(f"run_tag={run_tag}\n")
+              fh.write(f"max_width={max_width}\n")
+              fh.write(f"max_plies={max_plies}\n")
+              fh.write(f"max_table_len={max_table_len}\n")
 
-          print(f"Planned run_tag={run_tag} profile={profile} time_budget={time_budget}s seed={seed} cases={cases}")
+          print(
+              f"Planned run_tag={run_tag} profile={profile} time_budget={time_budget}s seed={seed} "
+              f"max_width={max_width or 'orig'} max_plies={max_plies or 'none'} "
+              f"max_table_len={max_table_len or 'none'} cases={cases}"
+          )
           PY
 
   unit_tests:
@@ -95,7 +132,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.lock.txt highspy
+          python -m pip install -r requirements.lock.txt
       - name: Compile and test Rust kernel_v2.rs
         run: |
           rustc --version
@@ -110,16 +147,31 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: |
+          set -o pipefail
           pytest -v --tb=short finals_core/tests/test_optimizer.py finals_core/tests/test_r5_upgrades.py \
             finals_core/tests/test_checker.py finals_core/tests/test_cop.py finals_core/tests/test_nesting.py \
             finals_core/tests/test_milp_upgrades.py finals_core/tests/test_stress_compliance.py \
-            finals_core/tests/test_lock_slp.py
+            finals_core/tests/test_lock_slp.py 2>&1 | tee /tmp/pytest_unit.log
           python tools/compare_vs_bolt_core.py \
             --new finals_core/results/bench_max_gha_10x3x2.json \
             --baseline finals_core/results/bench_max_gha_10x3x2.json \
             --new-arm theta0 \
             --new-seed 0 \
             --out-md /tmp/compare_smoke.md
+      - name: Capture failure diagnostics
+        if: failure()
+        run: |
+          echo "### Unit Test Failure Tail" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 120 /tmp/pytest_unit.log >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload unit test failure log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-tests-failure-log
+          path: /tmp/pytest_unit.log
+          retention-days: 7
 
   bench:
     needs: [plan, unit_tests]
@@ -140,19 +192,25 @@ jobs:
       - name: Install dependencies & build libfast_v2.so
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.lock.txt highspy
+          python -m pip install -r requirements.lock.txt
           rustc --edition=2021 -O -C target-cpu=native --crate-type cdylib finals_core/nesting/kernel_v2.rs -o finals_core/nesting/libfast_v2.so
           echo "=== Runner CPU & Native Kernel Status ==="
           echo "nproc: $(nproc)"
           lscpu | grep -E "Model name|CPU\(s\):" || true
           ls -lh finals_core/nesting/libfast_v2.so
-          python -c "import os, ctypes, spyrrow, shapely, scipy, highspy; lib = 'finals_core/nesting/libfast_v2.so'; print('cpus:', os.cpu_count(), 'spyrrow:', spyrrow.__file__, 'libfast_v2_exists:', os.path.exists(lib)); ctypes.CDLL(os.path.abspath(lib)); print('libfast_v2_loaded: True')"
+          python -c "import os, ctypes, spyrrow, shapely, scipy; lib = 'finals_core/nesting/libfast_v2.so'; print('cpus:', os.cpu_count(), 'scipy:', scipy.__version__, 'spyrrow:', spyrrow.__file__, 'libfast_v2_exists:', os.path.exists(lib)); ctypes.CDLL(os.path.abspath(lib)); print('libfast_v2_loaded: True')"
       - name: Run case ${{ matrix.case_name }} across 3 modes
         env:
           CASE_NAME: ${{ matrix.case_name }}
           RUN_PROFILE: ${{ needs.plan.outputs.profile }}
           RUN_BUDGET: ${{ needs.plan.outputs.time_budget }}
           RUN_SEED: ${{ needs.plan.outputs.seed }}
+          RUN_MAX_WIDTH: ${{ needs.plan.outputs.max_width }}
+          RUN_MAX_PLIES: ${{ needs.plan.outputs.max_plies }}
+          RUN_MAX_TABLE_LEN: ${{ needs.plan.outputs.max_table_len }}
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
         run: |
           mkdir -p shard_out
           python3 - <<'PY'
@@ -164,14 +222,33 @@ jobs:
           import time
 
           from finals_core import checker
-          from finals_core.schema import load_instance, read_json
+          from finals_core.schema import Limits, load_instance, read_json
 
           case = os.environ["CASE_NAME"]
           profile = os.environ["RUN_PROFILE"]
           budget = os.environ["RUN_BUDGET"]
           seed = int(os.environ["RUN_SEED"])
-          input_path = f"finals_data/{case}.json"
-          inst = load_instance(input_path)
+          raw_mw = os.environ.get("RUN_MAX_WIDTH", "").strip()
+          raw_mp = os.environ.get("RUN_MAX_PLIES", "").strip()
+          raw_mt = os.environ.get("RUN_MAX_TABLE_LEN", "").strip()
+          max_width = float(raw_mw) if raw_mw else None
+          max_plies = int(raw_mp) if raw_mp else None
+          max_table_len = float(raw_mt) if raw_mt else None
+
+          orig_path = Path(f"finals_data/{case}.json")
+          if max_width is not None:
+              doc = read_json(orig_path)
+              orig_w = float(doc["W"])
+              new_w = min(orig_w, max_width)
+              doc["W"] = int(new_w) if new_w.is_integer() else new_w
+              tmp_in = Path(f"/tmp/{case}_W{int(new_w)}.json")
+              tmp_in.write_text(json.dumps(doc), encoding="utf-8")
+              input_path = str(tmp_in)
+          else:
+              input_path = str(orig_path)
+
+          inst = load_instance(input_path, name=case)
+          check_limits = Limits(max_plies=max_plies, max_sets=None, max_table_len=max_table_len)
           cpus = int(os.cpu_count() or 1)
           modes = ("one_way", "bundle_one_way", "free_180")
           records = []
@@ -190,6 +267,10 @@ jobs:
                   "--out", str(out_path),
                   "--report", str(rep_path),
               ]
+              if max_plies is not None:
+                  cmd += ["--max-plies", str(max_plies)]
+              if max_table_len is not None:
+                  cmd += ["--max-table-len", str(max_table_len)]
               print(f"\n>>> Running: {' '.join(cmd)}", flush=True)
               t0 = time.perf_counter()
               proc = subprocess.run(cmd, check=False)
@@ -210,8 +291,8 @@ jobs:
 
               if out_path.is_file():
                   out_doc = read_json(out_path)
-                  strict_rep = checker.check_solution(inst, out_doc, mode, strict=True)
-                  official_rep = checker.check_solution(inst, out_doc, mode, strict=False)
+                  strict_rep = checker.check_solution(inst, out_doc, mode, check_limits, strict=True)
+                  official_rep = checker.check_solution(inst, out_doc, mode, check_limits, strict=False)
                   strict_ok = bool(strict_rep.ok)
                   official_ok = bool(official_rep.ok)
                   metrics = strict_rep.metrics or official_rep.metrics or report_doc.get("metrics", {}) or {}
@@ -287,6 +368,9 @@ jobs:
           RUN_TAG: ${{ needs.plan.outputs.run_tag }}
           RUN_PROFILE: ${{ needs.plan.outputs.profile }}
           RUN_BUDGET: ${{ needs.plan.outputs.time_budget }}
+          RUN_MAX_WIDTH: ${{ needs.plan.outputs.max_width }}
+          RUN_MAX_PLIES: ${{ needs.plan.outputs.max_plies }}
+          RUN_MAX_TABLE_LEN: ${{ needs.plan.outputs.max_table_len }}
         run: |
           mkdir -p summary_out
           python3 - <<'PY'
@@ -314,6 +398,9 @@ jobs:
           run_tag = os.environ.get("RUN_TAG", "bolt5")
           profile = os.environ.get("RUN_PROFILE", "max")
           budget = os.environ.get("RUN_BUDGET", "240")
+          mw = os.environ.get("RUN_MAX_WIDTH", "").strip()
+          mp = os.environ.get("RUN_MAX_PLIES", "").strip()
+          mt = os.environ.get("RUN_MAX_TABLE_LEN", "").strip()
           label_new = f"BOLT-5 ({run_tag}, {profile}/{budget}s)"
           md_path = Path("summary_out/summary.md")
           cmp_json = Path("summary_out/comparison.json")
@@ -329,8 +416,15 @@ jobs:
 
           step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if step_summary and md_path.is_file():
+              note = ""
+              if mw or mp or mt:
+                  note = (
+                      f"> **Rule constraints active:** `max_width={mw or 'orig'} mm`, "
+                      f"`max_plies={mp or 'none'}`, `max_table_len={mt or 'none'} mm`. "
+                      f"Reference `bolt-core` baseline (`bench_max_gha_10x3x2.json`) was run under legacy unconstrained `W=1500 mm` rules.\n\n"
+                  )
               with open(step_summary, "a", encoding="utf-8") as fh:
-                  fh.write(md_path.read_text(encoding="utf-8"))
+                  fh.write(note + md_path.read_text(encoding="utf-8"))
           PY
       - uses: actions/upload-artifact@v4
         with:

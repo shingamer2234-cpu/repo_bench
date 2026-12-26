@@ -514,6 +514,21 @@ def discover_official_cases(data_dir: Path, requested_cases: list[str] | None = 
     return selected
 
 
+def _prepare_capped_input(input_path: Path, max_width: float | None, work_dir: Path, *, case_name: str | None = None) -> tuple[Path, float | None, float | None]:
+    """Return (effective_input_path, orig_W, effective_W). Never mutates original input."""
+    if max_width is None:
+        return input_path, None, None
+    doc = json.loads(input_path.read_text(encoding="utf-8-sig"))
+    orig_w = float(doc["W"])
+    new_w = min(orig_w, float(max_width))
+    doc["W"] = int(new_w) if new_w.is_integer() else new_w
+    work_dir.mkdir(parents=True, exist_ok=True)
+    stem = case_name or input_path.stem
+    capped_path = work_dir / f"{stem}_W{int(round(new_w))}.json"
+    capped_path.write_text(json.dumps(doc), encoding="utf-8")
+    return capped_path, orig_w, new_w
+
+
 def _run_benchmark_job(
     repo_root: Path,
     input_path: Path,
@@ -525,6 +540,10 @@ def _run_benchmark_job(
     theta: str,
     workers: int,
     out_dir: Path,
+    max_width: float | None,
+    max_plies: int | None,
+    max_sets: int | None,
+    max_table_len: float | None,
     sep_mm: float | None,
     no_slp: bool,
     resume: bool,
@@ -554,8 +573,10 @@ def _run_benchmark_job(
         except Exception:
             pass
 
+    eff_input_path, _, _ = _prepare_capped_input(input_path, max_width, out_dir / "inputs", case_name=case)
+
     cmd = build_pipeline_cmd(
-        input_path,
+        eff_input_path,
         mode=mode,
         profile=profile,
         time_budget=time_budget,
@@ -564,6 +585,9 @@ def _run_benchmark_job(
         out_path=out_path,
         report_path=rep_path,
         theta=theta,
+        max_plies=max_plies,
+        max_sets=max_sets,
+        max_table_len=max_table_len,
         sep_mm=sep_mm,
         no_slp=no_slp,
     )
@@ -592,10 +616,13 @@ def _run_benchmark_job(
     eff_theta = float(report_doc.get("theta", 0.0 if theta == "auto" else float(theta)))
     val = validate_output_both(
         repo_root,
-        input_path,
+        eff_input_path,
         out_path,
         mode=mode,
         theta=eff_theta,
+        max_plies=max_plies,
+        max_sets=max_sets,
+        max_table_len=max_table_len,
         processing_time_s=wall_s,
     )
 
@@ -673,8 +700,18 @@ def run_benchmark_mode(args: argparse.Namespace, repo_root: Path) -> int:
     results_json = out_dir / "bench_b200_results.json"
     summary_md = out_dir / "summary_b200.md"
     comparison_json = out_dir / "comparison_b200.json"
+    limit_parts = []
+    if args.max_width is not None:
+        limit_parts.append(f"W<={args.max_width:g}")
+    if args.max_plies is not None:
+        limit_parts.append(f"p<={args.max_plies}")
+    if args.max_sets is not None:
+        limit_parts.append(f"s<={args.max_sets}")
+    if args.max_table_len is not None:
+        limit_parts.append(f"L<={args.max_table_len:g}")
+    limit_suffix = (", " + "/".join(limit_parts)) if limit_parts else ""
     label_new = args.label_new or (
-        f"BOLT-5 B200 ({workers_per_job}w/{slots_per_job}slots, {args.profile}/{int(args.time_budget)}s)"
+        f"BOLT-5 B200 ({workers_per_job}w/{slots_per_job}slots, {args.profile}/{int(args.time_budget)}s{limit_suffix})"
     )
 
     rust_info = ensure_rust_kernel(
@@ -693,6 +730,10 @@ def run_benchmark_mode(args: argparse.Namespace, repo_root: Path) -> int:
     print(f"Modes ({len(modes)})        : {', '.join(modes)}")
     print(f"Seeds ({len(seeds)})        : {seeds}")
     print(f"Total jobs       : {len(jobs)}  (profile={args.profile}, budget={args.time_budget:g}s, theta={args.theta})")
+    print(
+        f"Rule limits      : max_width={args.max_width}, max_plies={args.max_plies}, "
+        f"max_sets={args.max_sets}, max_table_len={args.max_table_len}"
+    )
     print(
         f"CPU partition    : {total_cpus} cores detected -> {par_jobs} parallel jobs x "
         f"{workers_per_job} workers ({slots_per_job} Sparrow slots/job) = "
@@ -724,8 +765,13 @@ def run_benchmark_mode(args: argparse.Namespace, repo_root: Path) -> int:
         print(f"\nSample pipeline commands ({show_n}/{len(jobs)}):")
         for idx, (case_path, mode, seed) in enumerate(jobs[:show_n], start=1):
             tag = f"{case_path.stem}__{mode}__s{seed}"
+            preview_in = (
+                out_dir / "inputs" / f"{case_path.stem}_W{int(round(args.max_width))}.json"
+                if args.max_width is not None
+                else case_path
+            )
             cmd = build_pipeline_cmd(
-                case_path,
+                preview_in,
                 mode=mode,
                 profile=args.profile,
                 time_budget=args.time_budget,
@@ -734,6 +780,9 @@ def run_benchmark_mode(args: argparse.Namespace, repo_root: Path) -> int:
                 out_path=out_dir / "runs" / f"{tag}_OUT.json",
                 report_path=out_dir / "runs" / f"{tag}_REPORT.json",
                 theta=args.theta,
+                max_plies=args.max_plies,
+                max_sets=args.max_sets,
+                max_table_len=args.max_table_len,
                 sep_mm=args.sep_mm,
                 no_slp=args.no_slp,
             )
@@ -762,6 +811,10 @@ def run_benchmark_mode(args: argparse.Namespace, repo_root: Path) -> int:
                 theta=args.theta,
                 workers=workers_per_job,
                 out_dir=out_dir,
+                max_width=args.max_width,
+                max_plies=args.max_plies,
+                max_sets=args.max_sets,
+                max_table_len=args.max_table_len,
                 sep_mm=args.sep_mm,
                 no_slp=args.no_slp,
                 resume=args.resume,
@@ -1054,7 +1107,7 @@ def run_single_order_mode(args: argparse.Namespace, repo_root: Path) -> int:
     print(f"Input order      : {input_path}")
     print(f"Mode / Profile   : {mode} / {args.profile} (budget={args.time_budget:g}s, theta={args.theta})")
     print(
-        f"User limits      : max_plies={args.max_plies}, max_sets={args.max_sets}, "
+        f"User limits      : max_width={args.max_width}, max_plies={args.max_plies}, max_sets={args.max_sets}, "
         f"max_table_len={args.max_table_len}, custom_angles={args.custom_angles}"
     )
     print(
@@ -1070,11 +1123,16 @@ def run_single_order_mode(args: argparse.Namespace, repo_root: Path) -> int:
     print("=" * 78)
 
     if args.dry_run:
+        preview_in = (
+            out_dir / "inputs" / f"{input_path.stem}_W{int(round(args.max_width))}.json"
+            if args.max_width is not None
+            else input_path
+        )
         print("\nPipeline command(s):")
         for s in seeds:
             s_dir = out_dir / f"seed_{s}"
             cmd = build_pipeline_cmd(
-                input_path,
+                preview_in,
                 mode=mode,
                 profile=args.profile,
                 time_budget=args.time_budget,
@@ -1098,13 +1156,14 @@ def run_single_order_mode(args: argparse.Namespace, repo_root: Path) -> int:
         return 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    eff_input_path, _, _ = _prepare_capped_input(input_path, args.max_width, out_dir / "inputs", case_name=input_path.stem)
     results: list[dict[str, Any]] = []
 
     if n_seeds == 1:
         results.append(
             _run_single_seed(
                 repo_root,
-                input_path,
+                eff_input_path,
                 mode=mode,
                 profile=args.profile,
                 time_budget=args.time_budget,
@@ -1126,7 +1185,7 @@ def run_single_order_mode(args: argparse.Namespace, repo_root: Path) -> int:
                 pool.submit(
                     _run_single_seed,
                     repo_root,
-                    input_path,
+                    eff_input_path,
                     mode=mode,
                     profile=args.profile,
                     time_budget=args.time_budget,
@@ -1190,6 +1249,15 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--out-dir", default=None, help="Directory for outputs, logs, and reports")
     ap.add_argument("--sep-mm", type=float, default=None, help="Optional piece separation clearance override (mm)")
     ap.add_argument("--no-slp", action="store_true", help="Disable post-search 3-stage compaction finisher")
+    ap.add_argument(
+        "--max-width",
+        type=float,
+        default=None,
+        help="Optional fabric width cap in mm (e.g. 1450 -> W=min(W,1450) via temp copy)",
+    )
+    ap.add_argument("--max-plies", type=int, default=None, help="User/rule limit: max plies per spread (e.g. 80)")
+    ap.add_argument("--max-sets", type=int, default=None, help="User/rule limit: max sets per marker")
+    ap.add_argument("--max-table-len", type=float, default=None, help="User/rule limit: max table length in mm (e.g. 8000)")
 
     # CPU & Rust controls
     ap.add_argument(
@@ -1264,9 +1332,6 @@ def build_parser() -> argparse.ArgumentParser:
         default=1,
         help="Run N seeds in parallel and pick the strictly valid lowest-fabric winner",
     )
-    single_grp.add_argument("--max-plies", type=int, default=None, help="User limit: max plies per spread")
-    single_grp.add_argument("--max-sets", type=int, default=None, help="User limit: max sets per marker")
-    single_grp.add_argument("--max-table-len", type=float, default=None, help="User limit: max table length (mm)")
     single_grp.add_argument(
         "--custom-angles",
         default=None,
