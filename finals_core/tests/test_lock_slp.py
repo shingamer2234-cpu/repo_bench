@@ -196,7 +196,11 @@ def test_path_a_plumbing_without_pin(datasets):
         assert sorted((p.set_id, p.piece_id) for p in out) == sorted((p.set_id, p.piece_id) for p in m.placements)
         return
     d = os.environ.get("FINALS_SPYRROW_DIR") or r"D:\.Code\ITHackPackingSolver\bench\work\runtime\patched"
-    if not Path(d).is_dir():
+    try:
+        has_patched = Path(d).is_dir()
+    except OSError:
+        has_patched = False
+    if not has_patched:
         pytest.skip("patched spyrrow folder not found")
     env = dict(os.environ, FINALS_SPYRROW_DIR=d, FINALS_PLUMBING_INNER="1")
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", __file__, "-k", "test_path_a_plumbing"],

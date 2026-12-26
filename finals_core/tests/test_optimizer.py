@@ -362,3 +362,42 @@ def test_multicore_slots_scaling():
         s = _make_search(inst, "free_180", workers=workers)
         assert s.slots == exp_slots
         assert s.threads == 2
+
+
+def test_bolt51_area_balanced_splits_expl_frac_and_dual_pricing(monkeypatch, datasets):
+    inst = datasets["228"]
+    s = _make_search(inst, "bundle_one_way", limits=Limits(max_sets=8), budget=240.0, workers=4)
+
+    # 1. Area-balanced bundle_k chosen immediately after floor for S1-M1-L1-XL1
+    k4 = ratio_key({"S": 1, "M": 1, "L": 1, "XL": 1})
+    s.variant_scores["bundle"] = [0.95, 0.95]
+    s.variant_scores["one"] = [1.05, 1.05]
+    t0 = s.make_task(k4)
+    t1 = s.make_task(k4)
+    assert t0 is not None and t1 is not None
+    assert t0.bundle_k == {"S": 0, "M": 0, "L": 0, "XL": 0}
+    assert t1.bundle_k in ({"S": 1, "M": 0, "L": 0, "XL": 1}, {"S": 0, "M": 1, "L": 1, "XL": 0})
+
+    # 2. expl_frac=0.72 ONLY on fine-clearance continuations (sep_used <= 0.012, time_s >= 8.0)
+    seen_reqs = []
+    monkeypatch.setattr(nesting, "nest_marker", lambda i, req: (seen_reqs.append(req), NestResult(req.ratio, req.mode, 1000.0, 0.85, [], True, 0.1, "mock"))[1])
+    p_early = Layout(NestResult(dict(k4), "bundle_one_way", 1000.0, 0.85, [], True, 0.1, "mock", {"sep_used": 0.020, "solution": object()}))
+    p_fine = Layout(NestResult(dict(k4), "bundle_one_way", 990.0, 0.86, [], True, 0.1, "mock", {"sep_used": 0.010, "solution": object()}))
+    s.nest(inst, k4, 12.0, 1, "bundle", t1.bundle_k, parent=None)
+    s.nest(inst, k4, 12.0, 2, "bundle", t1.bundle_k, parent=p_early)
+    s.nest(inst, k4, 6.0, 3, "bundle", t1.bundle_k, parent=p_fine)
+    s.nest(inst, k4, 12.0, 4, "bundle", t1.bundle_k, parent=p_fine)
+    assert [r.expl_frac for r in seen_reqs] == [None, None, None, 0.72]
+
+    # 3. Gilmore-Gomory LP dual pricing surfaces negative-reduced-cost unmeasured candidates
+    s2 = _make_search(order({"S": 40, "M": 40}, W=500.0), "free_180", limits=Limits(max_sets=6), budget=240.0)
+    for single in ({"S": 1}, {"M": 1}):
+        ks = ratio_key(single)
+        e = s2.entry(ks)
+        e.length = s2.inst.ratio_area(single) / (s2.inst.W * 0.70)
+        e.best = NestResult(single, "free_180", e.length, 0.70, [], True, 0.1, "mock")
+        e.runs = 2
+    s2.update_incumbent()
+    dp_stakes = s2._dual_pricing_stakes()
+    assert dp_stakes and all(v > 0.0 for v in dp_stakes.values())
+    assert all(k not in {ratio_key({"S": 1}), ratio_key({"M": 1})} for k in dp_stakes)

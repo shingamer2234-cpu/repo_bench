@@ -29,9 +29,12 @@ Y_SAFETY_MM = 0.001
 RETRY_SEP_FACTOR = 4.0
 RETRY_SEP_MIN_MM = 0.05
 # Continuing a layout: pieces sit exactly `sep` apart, and the float32 round trip (about 0.0005 mm at 7 m) makes some of
-# those pairs look too close. Asking for a slightly smaller clearance each time makes the start feasible again.
+# those pairs look too close. Asking for a slightly smaller clearance each time makes the start feasible again; once
+# clearance drops to <= 0.012 mm, use a finer adaptive step (0.0015 mm) down to 0.0015 mm for more continuation rounds.
 CONTINUE_SEP_STEP_MM = 0.002
-CONTINUE_SEP_MIN_MM = 0.002
+CONTINUE_SEP_FINE_STEP_MM = 0.0015
+CONTINUE_SEP_FINE_THRESHOLD_MM = 0.012
+CONTINUE_SEP_MIN_MM = 0.0015
 
 
 class NestError(RuntimeError):
@@ -55,6 +58,7 @@ class NestRequest:
     continue_from: "NestResult | None" = None      # earlier result of the same ratio and bundle_k: the engine keeps
     #                                                shrinking it (the stock build takes back its own solutions, it only
     #                                                cannot build one from placements)
+    expl_frac: float | None = None                 # optional exploration share in (0, 1) when total budget >= 2 s
 
 
 @dataclass
@@ -265,19 +269,40 @@ def _warm_solution(sp: Any, specs: list[_Spec], warm: list[Placement], y_shift: 
 
 # ---------------------------------------------------------------------------------------------------- nesting
 
+def _config_kwargs(req: NestRequest, sep: float) -> tuple[dict[str, Any], int]:
+    """Build StripPackingConfig keyword arguments (pure) and effective integer time budget."""
+    budget = max(1, int(round(req.time_s)))
+    kw: dict[str, Any] = dict(min_items_separation=float(sep), total_computation_time=budget,
+                              num_workers=max(1, int(req.workers)), seed=int(req.seed))
+    if req.expl_frac is not None:
+        ef = float(req.expl_frac)
+        if not (0.0 < ef < 1.0):
+            raise ValueError(f"expl_frac must be in (0, 1), got {req.expl_frac!r}")
+        if budget >= 2:
+            expl = max(1, min(budget - 1, int(round(ef * budget))))
+            kw["total_computation_time"] = None
+            kw["exploration_time"] = expl
+            kw["compression_time"] = budget - expl
+    if req.spyrrow_kwargs:
+        kw.update(req.spyrrow_kwargs)
+        if (("exploration_time" in req.spyrrow_kwargs or "compression_time" in req.spyrrow_kwargs)
+                and "total_computation_time" not in req.spyrrow_kwargs):
+            kw["total_computation_time"] = None
+    return kw, budget
+
+
 def _solve_once(sp: Any, instance: Instance, specs: list[_Spec], req: NestRequest, sep: float,
                 custom_warm: bool = True) -> tuple[list[Placement], dict[str, Any]]:
     safety = Y_SAFETY_MM
     items = [sp.Item(s.item_id, [tuple(v) for v in instance.piece(s.size, s.piece_id).vertices], s.demand,
                      [float(a) for a in s.angles]) for s in specs]
     inst = sp.StripPackingInstance(f"{instance.name}:{ratio_str(req.ratio)}", float(instance.W) - 2.0 * safety, items)
-    budget = max(1, int(round(req.time_s)))
-    kw: dict[str, Any] = dict(min_items_separation=float(sep), total_computation_time=budget,
-                              num_workers=max(1, int(req.workers)), seed=int(req.seed))
-    if req.spyrrow_kwargs:
-        kw.update(req.spyrrow_kwargs)
+    kw, budget = _config_kwargs(req, sep)
     cfg = sp.StripPackingConfig(**kw)
     meta: dict[str, Any] = {"spyrrow_budget_s": budget}
+    if "exploration_time" in kw:
+        meta["exploration_time"] = kw["exploration_time"]
+        meta["compression_time"] = kw["compression_time"]
     init = req.continue_from.meta["solution"] if req.continue_from else None
     if init is None and req.warm_start and custom_warm:
         init, why = _warm_solution(sp, specs, req.warm_start, safety, sep)
@@ -301,9 +326,40 @@ def _solve_once(sp: Any, instance: Instance, specs: list[_Spec], req: NestReques
     return normalize_left(pls), meta
 
 
+def continue_sep_step(sep_mm: float) -> float:
+    """Adaptive clearance step when continuing from `sep_mm`: finer step once clearance <= 0.012 mm."""
+    return CONTINUE_SEP_FINE_STEP_MM if float(sep_mm) <= CONTINUE_SEP_FINE_THRESHOLD_MM + 1e-12 else CONTINUE_SEP_STEP_MM
+
+
+def continue_seps(had: float) -> list[float]:
+    """Candidate clearances to try when continuing a layout previously solved at `had` mm.
+
+    Uses the adaptive primary step (`0.002` above `0.012 mm`, `0.0015` at/below `0.012 mm`) followed by progressive
+    fallback steps (`had - 0.003`, `had - 0.005`, ...) so float32 round-trip refusals rarely waste a continuation.
+    """
+    had = float(had)
+    step = continue_sep_step(had)
+    if step < CONTINUE_SEP_STEP_MM:
+        deltas = (CONTINUE_SEP_FINE_STEP_MM, 2.0 * CONTINUE_SEP_FINE_STEP_MM, 0.005)
+    else:
+        deltas = (CONTINUE_SEP_STEP_MM, 0.003, 0.005, 3.0 * CONTINUE_SEP_STEP_MM)
+    out: list[float] = []
+    for d in deltas:
+        s = round(had - d, 9)
+        if s >= CONTINUE_SEP_MIN_MM - 1e-12:
+            s = max(CONTINUE_SEP_MIN_MM, s)
+            if not out or abs(s - out[-1]) > 1e-12:
+                out.append(s)
+    if out and out[-1] > CONTINUE_SEP_MIN_MM + 1e-12 and had - 0.005 < CONTINUE_SEP_MIN_MM and had - CONTINUE_SEP_MIN_MM >= 0.003 - 1e-12:
+        out.append(CONTINUE_SEP_MIN_MM)
+    return out
+
+
 def continuable(result: NestResult) -> bool:
     """True when `NestRequest.continue_from` can take this result (engine layout with some clearance left)."""
-    return "solution" in result.meta and result.meta["sep_used"] - CONTINUE_SEP_STEP_MM >= CONTINUE_SEP_MIN_MM
+    if "solution" not in result.meta or "sep_used" not in result.meta:
+        return False
+    return bool(continue_seps(float(result.meta["sep_used"])))
 
 
 def nest_marker(instance: Instance, req: NestRequest) -> NestResult:
@@ -319,7 +375,7 @@ def nest_marker(instance: Instance, req: NestRequest) -> NestResult:
     seps = [float(req.sep_mm), max(float(req.sep_mm) * RETRY_SEP_FACTOR, RETRY_SEP_MIN_MM)]
     if req.continue_from:
         had = float(req.continue_from.meta["sep_used"])
-        seps = [had - k * CONTINUE_SEP_STEP_MM for k in (1, 3) if had - k * CONTINUE_SEP_STEP_MM >= CONTINUE_SEP_MIN_MM]
+        seps = continue_seps(had)
     problems: list[str] = []
     for attempt, sep in enumerate(seps):
         try:
@@ -355,7 +411,8 @@ def nest_best_phase(instance: Instance, req: NestRequest, n: int = 3, time_each:
     t_each = max(1.0, time_each if time_each is not None else req.time_s / max(1, n))
     best: NestResult | None = None
     tried: list[tuple[dict[str, int], float]] = []
-    for k in bundle_split.phase_variants(ratio, n):
+    size_areas = {s: instance.kit_area(s) for s in ratio}
+    for k in bundle_split.phase_variants(ratio, n, size_areas=size_areas):
         r = replace(req, bundle_k=k, time_s=t_each)
         res = cached_nest_marker(cache, instance, r) if cache is not None else nest_marker(instance, r)
         tried.append((k, res.length))

@@ -29,7 +29,7 @@ import numpy as np
 
 from . import nesting
 from .cop.column_gen import Column, generate_columns
-from .cop.milp_planner import CutPlan, plan_signature, solve_cop_milp
+from .cop.milp_planner import CutPlan, plan_signature, rank_by_reduced_cost, solve_cop_milp
 from .cop.surrogate import MODE_BASE_EFF, Surrogate
 from .nesting.bundle_split import phase_variants
 from .nesting.spyrrow_engine import continuable
@@ -188,6 +188,7 @@ class Search:
         self.variant_scores: dict[str, list[float]] = {v: [] for v in self.variants()}
         self._variant_obs: dict[str, list[tuple[tuple, float]]] = {v: [] for v in self.variants()}
         self._variant_pending: dict[str, int] = {v: 0 for v in self.variants()}
+        self._key_variants: dict[tuple, set[str]] = {}
         self.incumbent: CutPlan | None = None
         self.incumbent_mm = math.inf
         self.last_gain, self.nests_at_gain = self.start, 0
@@ -335,10 +336,20 @@ class Search:
         def lcb(v: str) -> tuple[float, int]:
             obs = self._variant_obs[v]
             if obs:
-                vals = [L / self.model.length(k) for k, L in obs]
+                num = 0.0
+                den = 0.0
+                for k, L in obs:
+                    e_k = self.pool.get(k)
+                    paired = len(self._key_variants.get(k, ())) >= 2 and e_k is not None and math.isfinite(e_k.length)
+                    ref = e_k.length if paired else self.model.length(k)
+                    ratio_v = min(1.12, max(0.88, L / max(1e-6, ref)))
+                    w = 2.0 if paired else 1.0
+                    num += w * ratio_v
+                    den += w
+                mean_v = num / max(1e-9, den)
             else:
                 vals = self.variant_scores[v] or [1.0]
-            mean_v = statistics.fmean(vals)
+                mean_v = statistics.fmean(vals)
             n_eff = max(1.0, counts[v] + 0.5 * self._variant_pending.get(v, 0))
             return (mean_v - UCB_C * math.sqrt(log_n / n_eff), names.index(v))
 
@@ -396,7 +407,7 @@ class Search:
             bundle_k = None
             if variant == "bundle":
                 n_phases = 6 if share >= FOCUS_FROM else 5
-                options = phase_variants(dict(key), n_phases)
+                options = phase_variants(dict(key), n_phases, size_areas=self.model.area)
                 i = self.phase_next.get(key, 0)
                 self.phase_next[key] = i + 1
                 bundle_k = options[i % len(options)]
@@ -430,11 +441,16 @@ class Search:
              bundle_k: dict[str, int] | None = None, parent: Layout | None = None) -> Any:
         mode = {"free": "free_180", "bundle": "bundle_one_way", "one": "one_way"}[variant or self.variants()[0]]
         eff_bundle_k = None if mode == "one_way" else bundle_k
+        expl_frac: float | None = None
+        if parent is not None and time_s >= 8.0:
+            parent_sep = float((getattr(parent.result, "meta", None) or {}).get("sep_used", 1.0))
+            if parent_sep <= 0.012 + 1e-9:
+                expl_frac = 0.72
         return nesting.nest_marker(instance, nesting.NestRequest(
             ratio=dict(key), mode=mode, time_s=max(1.0, time_s), seed=seed,
             sep_mm=max(FIRST_SEP_MM, self.run.opts.sep_mm), workers=self.threads, max_len=self.table,
             custom_piece_angles=self.run.custom_check if mode == "free_180" else None, bundle_k=eff_bundle_k,
-            continue_from=parent.result if parent else None, spyrrow_kwargs=ENGINE))
+            continue_from=parent.result if parent else None, spyrrow_kwargs=ENGINE, expl_frac=expl_frac))
 
     def execute(self, task: Task) -> Any:
         return self.nest(self.inst, task.key, task.time_s, task.seed, task.variant, task.bundle_k, task.parent)
@@ -474,8 +490,11 @@ class Search:
         self.run.n_nests += 1
         if task.parent is None:
             if task.variant in self.variant_scores:
-                self.variant_scores[task.variant].append(result.length / self.model.length(task.key))
-                self._variant_obs[task.variant].append((task.key, result.length))
+                n_sets = sum(c for _, c in task.key)
+                if n_sets >= 2 or self.max_sets <= 1:
+                    self.variant_scores[task.variant].append(result.length / self.model.length(task.key))
+                    self._variant_obs[task.variant].append((task.key, result.length))
+                    self._key_variants.setdefault(task.key, set()).add(task.variant)
         elif result.length < task.parent.result.length * (1.0 - 1e-4):
             task.parent.tries = max(0, task.parent.tries - 1)
         return self.learn(task.key, result, fresh=task.parent is None)
@@ -515,8 +534,16 @@ class Search:
         return e.length * (1.0 - self.expected_gain(e))
 
     def plan(self, lengths: dict[tuple, float], *, marker_cost: float = 0.0, name: str = "max_efficiency",
-             seconds: float = 0.6, gap: float = 1e-4) -> CutPlan | None:
-        cols = [replace(self.columns[k], real_len=L) for k, L in lengths.items() if k in self.columns]
+             seconds: float = 0.6, gap: float = 1e-4, measured_only: bool = True) -> CutPlan | None:
+        cols: list[Column] = []
+        for k, L in lengths.items():
+            col = self.columns.get(k)
+            if col is None:
+                continue
+            if measured_only or (k in self.pool and self.pool[k].runs > 0):
+                cols.append(replace(col, real_len=L))
+            else:
+                cols.append(replace(col, est_len=L, real_len=None))
         if not cols:
             return None
         return solve_cop_milp(self.inst, cols, self.run.eff, marker_cost_mm=marker_cost, time_limit_s=seconds,
@@ -659,6 +686,43 @@ class Search:
             self._make_column(dd, tag="pair_exch")
         return {k: v for k, v in stakes.items() if k in self.columns}
 
+    def _dual_pricing_stakes(self) -> dict[tuple, float]:
+        """Gilmore-Gomory LP dual pricing over measured columns to surface high-gain unmeasured ratios."""
+        if self.incumbent is None:
+            return {}
+        measured_map = self.measured()
+        if not measured_map:
+            return {}
+        measured_cols = [replace(self.columns[k], real_len=L) for k, L in measured_map.items() if k in self.columns]
+        if not measured_cols:
+            return {}
+        cand_cols: list[Column] = []
+        for k, col in self.columns.items():
+            if k in measured_map:
+                continue
+            e = self.pool.get(k)
+            if e and (e.runs or e.running or e.failures > 2):
+                continue
+            cand_cols.append(replace(col, est_len=self.potential(k), real_len=None))
+        if not cand_cols:
+            return {}
+        ranked = rank_by_reduced_cost(self.inst, cand_cols, measured_cols, self.run.eff, top_k=6, only_negative=True)
+        if not ranked:
+            return {}
+        cap_gain = 0.15 * self.incumbent_mm if math.isfinite(self.incumbent_mm) else float("inf")
+        stakes: dict[tuple, float] = {}
+        for col, rc in ranked:
+            if rc >= -1e-6:
+                continue
+            U_c = min((int(self.inst.order[s]) // cnt for s, cnt in col.ratio.items() if cnt > 0), default=0)
+            if U_c < 1:
+                continue
+            gain = min(cap_gain, 0.5 * U_c * (-rc))
+            if gain > 0.0:
+                stakes[col.key] = gain
+                self.inject_complementary_columns(col.key, max_new=6)
+        return stakes
+
     def next_key(self) -> tuple | None:
         """The ratio with the most fabric at stake in the optimistic plan or in the incumbent."""
         share = self._share()
@@ -688,7 +752,8 @@ class Search:
             candidates = self.columns
         else:
             candidates = {k: c for k, c in self.columns.items() if k in self.pool and self.pool[k].runs}
-        plan = self.plan({k: self.potential(k) for k in candidates}, marker_cost=5e-4 * self.ideal, seconds=0.4, gap=5e-4)
+        plan = self.plan({k: self.potential(k) for k in candidates}, marker_cost=5e-4 * self.ideal, seconds=0.4,
+                         gap=5e-4, measured_only=False)
         for m in plan.markers if plan else ():
             k = m.column.key
             e = self.pool.get(k)
@@ -706,6 +771,9 @@ class Search:
             if self._exchange_tick % 2 == 1:
                 for k, ex_gain in self._pair_exchange_stakes().items():
                     stakes[k] = max(stakes.get(k, 0.0), ex_gain)
+            else:
+                for k, dp_gain in self._dual_pricing_stakes().items():
+                    stakes[k] = max(stakes.get(k, 0.0), dp_gain)
 
         return max(stakes, key=lambda k: (stakes[k], k)) if stakes else None
 

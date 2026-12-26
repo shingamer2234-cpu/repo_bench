@@ -10,9 +10,11 @@ import pytest
 
 from finals_core.checker import check_solution
 from finals_core.nesting import bundle_split
-from finals_core.nesting.spyrrow_engine import (NestCache, NestError, NestRequest, NestResult, build_specs,
-                                                budget_bucket, check_marker_strict, engine_info, nest_best_phase,
-                                                nest_marker)
+from finals_core.nesting.spyrrow_engine import (CONTINUE_SEP_FINE_STEP_MM, CONTINUE_SEP_FINE_THRESHOLD_MM,
+                                                CONTINUE_SEP_MIN_MM, CONTINUE_SEP_STEP_MM, NestCache, NestError,
+                                                NestRequest, NestResult, _config_kwargs, build_specs, budget_bucket,
+                                                check_marker_strict, continuable, continue_sep_step, continue_seps,
+                                                engine_info, nest_best_phase, nest_marker)
 from finals_core.schema import Instance, Marker, Piece, Solution, load_instance
 
 SMALL_ORDER = {"S": 4, "M": 4}
@@ -60,6 +62,119 @@ def test_phase_variants_are_distinct_valid_and_start_with_default():
     assert {"S": 3, "M": 3, "L": 2, "XL": 1} in vs and {"S": 0, "M": 0, "L": 0, "XL": 0} in vs
     assert len(bundle_split.phase_variants(r, 2)) == 2
     assert len(bundle_split.phase_variants({"M": 2}, 8)) == 3                # floor == ceil: only all-0/all-180 extra
+    assert bundle_split.phase_variants(r, 0) == []
+
+
+def test_outer_inner_and_area_balanced_splits_on_real_datasets(data_path):
+    r4 = {"S": 1, "M": 1, "L": 1, "XL": 1}
+    r5 = {"S": 1, "M": 2, "L": 1, "XL": 1}
+    vs4 = bundle_split.phase_variants(r4, 6)
+    assert vs4[0] == {"S": 0, "M": 0, "L": 0, "XL": 0}
+    assert vs4[1] == {"S": 1, "M": 0, "L": 1, "XL": 0}                       # alt_true
+    assert vs4[2] == {"S": 1, "M": 0, "L": 0, "XL": 1}                       # outer_inner: S+XL vs M+L
+    assert vs4[3] == {"S": 0, "M": 1, "L": 1, "XL": 0}                       # outer_inner_inv: M+L vs S+XL
+    vs5 = bundle_split.phase_variants(r5, 5)
+    assert {"S": 1, "M": 1, "L": 1, "XL": 0} in vs5                          # small_large included within n=5
+
+    for name in ("228", "9968", "V3207-BLUE"):
+        inst = load_instance(data_path / f"{name}.json")
+        areas = {s: inst.kit_area(s) for s in inst.sizes()}
+
+        nv4 = bundle_split.named_variants(r4, size_areas=areas)
+        assert nv4["area_bal"] in (nv4["outer_inner"], nv4["outer_inner_inv"])
+        assert bundle_split.split_area_imbalance(r4, nv4["area_bal"], areas) < (
+            bundle_split.split_area_imbalance(r4, nv4["alt_true"], areas)
+        )
+        pv4_area = bundle_split.phase_variants(r4, 4, size_areas=areas)
+        assert pv4_area[0] == bundle_split.default_k(r4)
+        assert pv4_area[1] == nv4["area_bal"]
+        assert pv4_area[2] == nv4["area_bal_inv"]
+
+        bal5 = bundle_split.area_balanced_splits(r5, areas)
+        assert len(bal5) == 3
+        nv5 = bundle_split.named_variants(r5, size_areas=areas)
+        assert bundle_split.split_area_imbalance(r5, nv5["area_bal"], areas) < (
+            bundle_split.split_area_imbalance(r5, nv5["alt_true"], areas)
+        )
+        assert bundle_split.split_area_imbalance(r5, nv5["area_half"], areas) <= (
+            bundle_split.split_area_imbalance(r5, nv5["area_bal"], areas)
+        )
+
+
+def test_phase_variants_custom_order_and_edge_cases():
+    r_even = {"S": 2, "M": 2}
+    areas = {"S": 100.0, "M": 110.0}
+    bal_even = bundle_split.area_balanced_splits(r_even, areas)
+    assert bal_even[0] == {"S": 1, "M": 1}
+    assert bundle_split.split_area_imbalance(r_even, bal_even[0], areas) == pytest.approx(0.0)
+    assert bal_even[1] in ({"S": 2, "M": 0}, {"S": 0, "M": 2})
+
+    r4 = {"S": 1, "M": 1, "L": 1, "XL": 1}
+    areas4 = {"S": 100.0, "M": 110.0, "L": 120.0, "XL": 130.0}
+    custom = bundle_split.phase_variants(r4, 3, order=("area_bal", "area_bal_inv", "floor"), size_areas=areas4)
+    assert custom == [{"S": 1, "M": 0, "L": 0, "XL": 1}, {"S": 0, "M": 1, "L": 1, "XL": 0}, {"S": 0, "M": 0, "L": 0, "XL": 0}]
+
+    # Greedy fallback when |odd| > 12 stays fast and produces balanced valid splits
+    many_ratio = {f"Z{i:02d}": 1 for i in range(14)}
+    many_areas = {f"Z{i:02d}": 100.0 + i for i in range(14)}
+    bal_many = bundle_split.area_balanced_splits(many_ratio, many_areas)
+    assert len(bal_many) >= 2
+    for v in bal_many:
+        bundle_split.normalize_k(many_ratio, v)
+    assert bundle_split.split_area_imbalance(many_ratio, bal_many[0], many_areas) <= 2.0
+
+
+def test_continuation_seps_schedule_and_continuable():
+    assert CONTINUE_SEP_MIN_MM == pytest.approx(0.0015)
+    assert continue_sep_step(0.022) == pytest.approx(CONTINUE_SEP_STEP_MM)
+    assert continue_sep_step(CONTINUE_SEP_FINE_THRESHOLD_MM) == pytest.approx(CONTINUE_SEP_FINE_STEP_MM)
+    assert continue_seps(0.012) == [pytest.approx(0.0105), pytest.approx(0.009), pytest.approx(0.007)]
+    assert continue_seps(0.022) == [pytest.approx(0.020), pytest.approx(0.019), pytest.approx(0.017), pytest.approx(0.016)]
+    assert continue_seps(0.006) == [pytest.approx(0.0045), pytest.approx(0.003), pytest.approx(0.0015)]
+    assert continue_seps(0.003) == [pytest.approx(0.0015)]
+    assert continue_seps(0.0029) == []
+    assert continue_seps(CONTINUE_SEP_MIN_MM) == []
+
+    # Full primary schedule from FIRST_SEP_MM = 0.022 down to CONTINUE_SEP_MIN_MM = 0.0015 gives 12 continuations
+    sep = 0.022
+    chain = [sep]
+    while True:
+        res = NestResult({"S": 1}, "free_180", 500.0, 0.8, [], True, 1.0, "fake",
+                         {"solution": object(), "sep_used": sep})
+        if not continuable(res):
+            break
+        seps = continue_seps(sep)
+        assert seps and seps[0] < sep
+        sep = seps[0]
+        chain.append(sep)
+    assert len(chain) == 13                                                  # 1 fresh + 12 continuations
+    assert chain[-1] == pytest.approx(CONTINUE_SEP_MIN_MM)
+    assert not continuable(NestResult({"S": 1}, "free_180", 500.0, 0.8, [], True, 1.0, "fake", {}))
+
+
+def test_config_kwargs_expl_frac():
+    req_default = NestRequest({"S": 1}, "free_180", 10.0, seed=7, workers=2)
+    kw, budget = _config_kwargs(req_default, 0.02)
+    assert budget == 10 and kw["total_computation_time"] == 10
+    assert "exploration_time" not in kw and "compression_time" not in kw
+
+    req_split = NestRequest({"S": 1}, "free_180", 10.0, seed=7, workers=2, expl_frac=0.4)
+    kw2, budget2 = _config_kwargs(req_split, 0.01)
+    assert budget2 == 10 and kw2["total_computation_time"] is None
+    assert kw2["exploration_time"] == 4 and kw2["compression_time"] == 6
+
+    req_tiny = NestRequest({"S": 1}, "free_180", 1.0, expl_frac=0.4)
+    kw3, budget3 = _config_kwargs(req_tiny, 0.01)
+    assert budget3 == 1 and kw3["total_computation_time"] == 1 and "exploration_time" not in kw3
+
+    req_override = NestRequest({"S": 1}, "free_180", 10.0, spyrrow_kwargs={"exploration_time": 3, "compression_time": 5})
+    kw4, _ = _config_kwargs(req_override, 0.01)
+    assert kw4["total_computation_time"] is None and kw4["exploration_time"] == 3 and kw4["compression_time"] == 5
+
+    with pytest.raises(ValueError):
+        _config_kwargs(NestRequest({"S": 1}, "free_180", 10.0, expl_frac=0.0), 0.01)
+    with pytest.raises(ValueError):
+        _config_kwargs(NestRequest({"S": 1}, "free_180", 10.0, expl_frac=1.0), 0.01)
 
 
 # ------------------------------------------------------------------------------------------- item model (pure)
@@ -245,7 +360,8 @@ def test_continue_a_layout_until_the_clearance_is_used_up(datasets):
         res = nest_marker(inst, replace(req, mode=mode, seed=len(lengths) + 1, continue_from=res))
         assert not check_marker_strict(inst, res.ratio, mode, res.placements)
         lengths.append(res.length)
-    assert len(lengths) == 5 and lengths == sorted(lengths, reverse=True)
-    assert res.meta["sep_used"] == pytest.approx(CONTINUE_SEP_MIN_MM)
+    assert len(lengths) >= 5 and lengths == sorted(lengths, reverse=True)
+    assert CONTINUE_SEP_MIN_MM - 1e-9 <= res.meta["sep_used"] < CONTINUE_SEP_MIN_MM + CONTINUE_SEP_FINE_STEP_MM + 1e-9
+    assert not continuable(res)
     with pytest.raises(NestError):
         nest_marker(inst, replace(req, continue_from=res))

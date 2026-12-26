@@ -105,7 +105,10 @@ jobs:
           ls -lh finals_core/nesting/libfast_v2.so
       - name: Run unit tests & comparison script self-test
         run: |
-          pytest finals_core/tests/test_optimizer.py finals_core/tests/test_r5_upgrades.py finals_core/tests/test_checker.py finals_core/tests/test_cop.py finals_core/tests/test_nesting.py -q
+          pytest -q finals_core/tests/test_optimizer.py finals_core/tests/test_r5_upgrades.py \
+            finals_core/tests/test_checker.py finals_core/tests/test_cop.py finals_core/tests/test_nesting.py \
+            finals_core/tests/test_milp_upgrades.py finals_core/tests/test_stress_compliance.py \
+            finals_core/tests/test_lock_slp.py
           python tools/compare_vs_bolt_core.py \
             --new finals_core/results/bench_max_gha_10x3x2.json \
             --baseline finals_core/results/bench_max_gha_10x3x2.json \
