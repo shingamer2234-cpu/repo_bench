@@ -925,7 +925,7 @@ class _Run:
                 per_marker_s = max(1.0, min(14.0, rem * max_workers / max(1, len(unique_markers))))
                 with ThreadPoolExecutor(max_workers=max_workers) as ex:
                     futs = [
-                        ex.submit(self._polish_marker, k, m, per_marker_s, end, allow_rev180=(idx == 0))
+                        ex.submit(self._polish_marker, k, m, per_marker_s, end, allow_rev180=(idx < 2))
                         for idx, (k, m) in enumerate(unique_markers)
                     ]
                     for f in futs:
@@ -942,7 +942,7 @@ class _Run:
                     if rem_i < 1.0 or self.stop.is_set():
                         break
                     per_marker_s = max(1.0, min(10.0, rem_i / max(1, len(unique_markers) - idx)))
-                    _, cand, won = self._polish_marker(k, m, per_marker_s, end, allow_rev180=(idx == 0))
+                    _, cand, won = self._polish_marker(k, m, per_marker_s, end, allow_rev180=(idx < 2))
                     if cand is not None:
                         done[k] = cand
                         stages_by_key[k] = won

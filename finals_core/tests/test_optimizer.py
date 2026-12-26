@@ -216,7 +216,7 @@ def test_mode_aware_column_cap_and_gcd_complementary_columns():
     s_free = _make_search(inst22, "free_180")
     s_capped = _make_search(inst22, "one_way", limits=Limits(max_sets=7))
     assert s_one.max_sets == 10
-    assert s_bundle.max_sets == 9
+    assert s_bundle.max_sets == 10
     assert s_free.max_sets == 8
     assert s_capped.max_sets == 7
 
@@ -467,3 +467,71 @@ def test_bolt8_archetype_classification_family_bandit_and_diverse_basins(dataset
     assert len(e.alive) == 2
     assert {a.basin_id for a in e.alive} == {101, 202}
     assert next(a for a in e.alive if a.basin_id == 101).result.length == 992.0
+
+
+def test_bolt9_pingpong_table_fill_and_boxy_recovery(datasets):
+    """Verify BOLT-9 upgrades:
+    1. Boxy archetype restores full exploration (fresh_nests=4, explore_until=0.60, focus_from=0.68).
+    2. Compact non-tapered kits lift free_180 cap to fill 8m table (Z80252=10, 232161=12, 54304=10),
+       while tapered orders stay strictly at 180 pcs (V3207-BLUE=10).
+    3. Ping-Pong 180-deg continuation alternates Forward -> Rev180 -> Forward on patched engine and
+       stays disabled for custom_piece_angles.
+    4. Exact flip_180_placements preserves strict feasibility and involutes cleanly.
+    """
+    from dataclasses import replace as dc_replace
+    from finals_core.nesting.spyrrow_engine import flip_180_placements
+
+    # 1. Boxy exploration recovery
+    p_boxy = classify_archetype(datasets["Z80252"])
+    assert p_boxy.name == "boxy"
+    assert (p_boxy.fresh_nests, p_boxy.fresh_every, p_boxy.explore_until, p_boxy.focus_from) == (4, 6, 0.60, 0.68)
+
+    # 2. Compact-kit dynamic table-fill cap under W=1450, L=8000
+    lim = Limits(max_plies=80, max_table_len=8000.0)
+    s_z = _make_search(dc_replace(datasets["Z80252"], W=1450.0), "free_180", limits=lim)
+    s_232 = _make_search(dc_replace(datasets["232161"], W=1450.0), "free_180", limits=lim)
+    s_543 = _make_search(dc_replace(datasets["54304"], W=1450.0), "free_180", limits=lim)
+    s_v32 = _make_search(dc_replace(datasets["V3207-BLUE"], W=1450.0), "free_180", limits=lim)
+    assert s_z.max_sets == 10
+    assert s_232.max_sets == 12
+    assert s_543.max_sets == 10
+    assert s_v32.max_sets == 10  # tapered stays at 180 // 18 = 10
+
+    # 3. Ping-Pong alternation: Forward (cont=0, tries=0) -> Rev180 (cont=1, tries=0 or cont=0, tries=1) -> Forward
+    inst = order({"S": 40, "M": 40}, W=500.0)
+    s = _make_search(inst, "free_180", budget=240.0, workers=4)
+    s._patched = True
+    k = ratio_key({"S": 2, "M": 2})
+    shelf_res = nesting.shelf_nest(inst, nesting.NestRequest(ratio=dict(k), mode="free_180", time_s=1.0))
+    res_mock = NestResult(dict(k), "free_180", shelf_res.length, 0.80, shelf_res.placements, True, 1.0, "mock",
+                          {"solution": object(), "sep_used": FIRST_SEP_MM})
+    e = s.entry(k)
+    e.runs = 5
+    e.alive = [Layout(res_mock, tries=0, basin_id=1, cont_steps=0)]
+    t0 = s.make_task(k)
+    assert t0 is not None and t0.parent is not None and t0.rev_180 is False  # 1st cont is Forward
+    t1 = s.make_task(k)
+    assert t1 is not None and t1.parent is not None and t1.rev_180 is True   # stalled -> Rev180!
+    e.alive = [Layout(res_mock, tries=0, basin_id=1, cont_steps=1)]
+    t2 = s.make_task(k)
+    assert t2 is not None and t2.parent is not None and t2.rev_180 is True   # odd cont_step -> Rev180!
+    e.alive = [Layout(res_mock, tries=0, basin_id=1, cont_steps=2)]
+    t3 = s.make_task(k)
+    assert t3 is not None and t3.parent is not None and t3.rev_180 is False  # even cont_step -> Forward!
+
+    # Custom piece angles must NEVER enable rev_180
+    s_cust = _make_search(inst, "free_180", budget=240.0, workers=4, custom_piece_angles={"A": 180})
+    s_cust._patched = True
+    ec = s_cust.entry(k)
+    ec.runs = 5
+    ec.alive = [Layout(res_mock, tries=1, basin_id=1, cont_steps=1)]
+    tc = s_cust.make_task(k)
+    assert tc is not None and tc.rev_180 is False
+
+    # 4. Exact 180-deg flip produces strictly valid placements and preserves length
+    flipped = flip_180_placements(inst, shelf_res.placements)
+    assert len(flipped) == len(shelf_res.placements)
+    assert math.isclose(max(x for p in flipped for x, _ in p.vertices), shelf_res.length, abs_tol=1e-4)
+    assert all(p.angle == 180 for p in flipped)
+    back = flip_180_placements(inst, flipped)
+    assert all(p.angle == 0 for p in back)

@@ -32,8 +32,17 @@ from .cop.column_gen import Column, generate_columns, width_slack
 from .cop.milp_planner import CutPlan, plan_signature, rank_by_reduced_cost, solve_cop_milp
 from .cop.surrogate import MODE_BASE_EFF, Surrogate
 from .nesting.bundle_split import phase_variants
-from .nesting.spyrrow_engine import continuable
-from .schema import DEFAULT_SEP_MM, Instance, Limits, ratio_key, ratio_str
+from .nesting.spyrrow_engine import (
+    CONTINUE_SEP_MIN_MM,
+    NestError,
+    NestResult,
+    check_marker_strict,
+    continuable,
+    continue_seps,
+    engine_info,
+    flip_180_placements,
+)
+from .schema import DEFAULT_SEP_MM, Instance, Limits, marker_length, ratio_key, ratio_str
 
 THREADS_PER_NEST = 2
 FOCUS_THREADS_MAX = 4            # spyrrow scales cleanly up to 4 threads/nest (degrades past ~4)
@@ -43,9 +52,12 @@ REFERENCE_BUDGET_S = 240.0
 PIECES_PER_MARKER = 215          # default cap; mode-specific caps live in PIECES_PER_MARKER_BY_MODE
 PIECES_PER_MARKER_BY_MODE = {
     "one_way": 235,              # 1 orientation converges well up to full 8m table markers
-    "bundle_one_way": 215,       # strong +0.56 pp gain in BOLT-6 with area-balanced 0/180 splits
-    "free_180": 185,             # sweet spot for 2^N piece flips (282626/Z80252/PPJ/54304 peak at ~170-185 pcs)
+    "bundle_one_way": 235,       # match one_way cap so freer bundle_one_way never excludes valid one_way markers
+    "free_180": 185,             # baseline sweet spot; compact non-tapered orders scale up to 220/230 to fill table
 }
+COMPACT_KIT_TABLE_SHARE = 0.085  # kit_area / (W * table) <= 0.085 -> >=11 sets fit table; lift free_180 cap
+COMPACT_FREE_CAP_BOXY = 230      # proven +0.58 pp on Z80252 (10 sets, 230p, 5.63m vs 8 sets 4.47m)
+COMPACT_FREE_CAP_WIDTH = 220     # proven +0.53 pp on 232161 (12 sets, 216p) & +0.37 pp on 54304 (10 sets, 210p)
 SETS_RANGE = (6, 16)
 FULL_MARKER_MM = 3000.0         # small kits: allow enough sets for a marker about this long
 SEED_SPREAD = 0.009              # relative spread of the length between seeds, until measured
@@ -149,10 +161,10 @@ def classify_archetype(instance: Instance) -> ArchetypeProfile:
             max_h_ratio=max_h_ratio,
             demand_skew=skew,
             pieces_cap_free=185,
-            fresh_nests=3,
-            fresh_every=7,
-            explore_until=0.54,
-            focus_from=0.62,
+            fresh_nests=4,
+            fresh_every=6,
+            explore_until=0.60,
+            focus_from=0.68,
             slp_share=0.06,
             pair_first=False,
         )
@@ -275,12 +287,13 @@ class Entry:
 
 @dataclass
 class Layout:
-    """A layout that can be continued. `tries` counts continuations that brought nothing; `basin_id` tracks origin."""
+    """A layout that can be continued. `tries` counts stalled continuations; `cont_steps` tracks Ping-Pong parity."""
 
     result: Any
     tries: int = 0
     running: int = 0
     basin_id: int = 0
+    cont_steps: int = 0
 
 
 @dataclass
@@ -292,6 +305,7 @@ class Task:
     bundle_k: dict[str, int] | None = None
     parent: Layout | None = None
     workers: int | None = None
+    rev_180: bool = False        # Ping-Pong 180-deg strip reversal warm-start (patched spyrrow only)
 
 
 class Search:
@@ -327,6 +341,10 @@ class Search:
         self._gcd_injected: set[tuple] = set()
         self._exchange_tick = 0
         self._focus_mode = False
+        try:
+            self._patched = bool(engine_info().get("patched"))
+        except Exception:
+            self._patched = False
         self.columns = self._columns()
         self.trace: list[dict[str, float]] = []
         # Seed exact GCD residual complementary columns for key initial proportional ratios
@@ -339,6 +357,15 @@ class Search:
         kit_area = self.inst.order_area / self.inst.total_products
         if self.mode == "free_180":
             pieces_cap = self.archetype.pieces_cap_free
+            # Dynamic compact-kit table-fill boost for non-tapered orders: when average kit uses <=8.5% of
+            # the cutting table area, 185 pieces leaves >25% of the table unused (proven +0.37..+0.58 pp).
+            # Tapered orders stay strictly at 180 pcs (proven -0.55 pp past 180 on V3207-BLUE).
+            if (
+                self.table is not None
+                and self.archetype.name != "tapered"
+                and (kit_area / max(1.0, float(self.inst.W) * float(self.table))) <= COMPACT_KIT_TABLE_SHARE
+            ):
+                pieces_cap = COMPACT_FREE_CAP_BOXY if self.archetype.name == "boxy" else COMPACT_FREE_CAP_WIDTH
         else:
             pieces_cap = PIECES_PER_MARKER_BY_MODE.get(self.mode, PIECES_PER_MARKER)
         wanted = max(SETS_RANGE[1], math.ceil(FULL_MARKER_MM * self.inst.W / kit_area))
@@ -491,6 +518,12 @@ class Search:
                 b = min(self.inst.order[s_hi], n_p - a)
                 if a > 0 and b > 0:
                     _add_ratio({s_lo: a, s_hi: b})
+                    # On tapered archetypes, also seed asymmetric small-heavy extreme pair (e.g. S5-XL2: +4.8 pp on 228)
+                    if self.archetype.pair_first and n_p >= 6:
+                        a_asym = min(self.inst.order[s_lo], max(a + 1, n_p - 2))
+                        b_asym = min(self.inst.order[s_hi], n_p - a_asym)
+                        if a_asym > 0 and b_asym > 0 and (a_asym, b_asym) != (a, b):
+                            _add_ratio({s_lo: a_asym, s_hi: b_asym})
                     break
         if len(self.sizes) >= 4:
             m_s, l_s = self.sizes[1], self.sizes[2]
@@ -503,7 +536,7 @@ class Search:
                     _add_ratio({m_s: a, l_s: b})
                     break
 
-        # 3. Top width-matched full single-size markers (skip high-slack single sizes on tapered archetypes!)
+        # 3. Top width-matched full single-size markers (penalize heavily tapered solos like 228 XL!)
         single_cands: list[tuple[float, str, int]] = []
         for s in self.sizes:
             n_s = min(cap, int(self.inst.order[s]))
@@ -512,9 +545,20 @@ class Search:
                     n_s -= 1
             if n_s >= 2:
                 slk = width_slack(self.inst, {s: n_s})
-                if self.archetype.pair_first and slk > 0.06:
-                    continue
-                single_cands.append((slk, s, n_s))
+                if self.archetype.pair_first:
+                    if slk > 0.06:
+                        continue
+                    # Account for per-size taper so compact S/M beat heavily tapered XL solo
+                    sa = sum(float(p.area) * max(1, int(p.quantity)) for p in self.inst.pieces_of(s))
+                    sbb = sum(
+                        max(1e-6, (p.bbox[2] - p.bbox[0]) * (p.bbox[3] - p.bbox[1])) * max(1, int(p.quantity))
+                        for p in self.inst.pieces_of(s)
+                    )
+                    s_fill = sa / max(1e-6, sbb)
+                    score = slk + 0.35 * (1.0 - s_fill)
+                else:
+                    score = slk
+                single_cands.append((score, s, n_s))
         single_cands.sort(key=lambda it: (round(it[0], 6), -it[2], it[1]))
         n_singles_seed = 1 if self.archetype.pair_first else 2
         for _, s, n_s in single_cands[:n_singles_seed]:
@@ -647,6 +691,7 @@ class Search:
             and (started == 1 or share >= focus_from or self.archetype.name == "boxy")
         )
         parent: Layout | None = None
+        rev_180 = False
         if (
             not force_one_trial
             and e.alive
@@ -657,9 +702,21 @@ class Search:
                 e.alive,
                 key=lambda a: a.result.length * (1.0 + 0.002 * a.tries + 0.005 * a.running),
             )
+            prev_tries = parent.tries
             parent.tries += 1                           # taken back when the continuation helps
             parent.running += 1
             variant, bundle_k = self._continuation_spec(parent)
+            # Ping-Pong 180-deg strip reversal (patched spyrrow, proven +0.294 pp mean, +1.62 pp on 9968, +0.70 pp
+            # on 44720): run Forward first on fresh basins (cont_steps==0 & prev_tries==0), then alternate Rev180
+            # on odd continuation steps or whenever Forward stalled (prev_tries >= 1).
+            can_rev = (
+                self._patched
+                and self.run.custom_check is None
+                and bool(getattr(parent.result, "placements", None))
+                and not self._focus_mode
+            )
+            if can_rev and ((parent.cont_steps + prev_tries) % 2 == 1):
+                rev_180 = True
         else:
             if force_one_trial:
                 variant = "one"
@@ -710,11 +767,110 @@ class Search:
             bundle_k=bundle_k,
             parent=parent,
             workers=active_threads,
+            rev_180=rev_180,
         )
+
+    def _nest_rev180(
+        self,
+        instance: Instance,
+        key: tuple,
+        mode: str,
+        time_s: float,
+        seed: int,
+        parent: Layout,
+        eff_workers: int,
+        expl_frac: float | None,
+    ) -> Any:
+        """180-deg strip-reversal warm-start continuation (patched spyrrow only).
+
+        Flips the strip 180 deg around (L/2, W/2) so the frozen left wall x=0 becomes the compressible right
+        boundary x=L. Works strictly for free_180, bundle_one_way, and one_way (rotated back 180 deg).
+        """
+        ratio = dict(key)
+        parent_sep = float((getattr(parent.result, "meta", None) or {}).get("sep_used", FIRST_SEP_MM))
+        rev_pls = flip_180_placements(instance, parent.result.placements)
+        if mode == "one_way":
+            run_mode = "bundle_one_way"
+            run_bk: dict[str, int] | None = {s: 0 for s in ratio}
+        elif mode == "bundle_one_way":
+            run_mode = "bundle_one_way"
+            set_ang: dict[int, tuple[str, int]] = {}
+            for p in rev_pls:
+                set_ang.setdefault(p.set_id, (p.size, int(p.angle)))
+            run_bk = {s: sum(1 for sz, a in set_ang.values() if sz == s and a == 0) for s in ratio}
+        else:
+            run_mode = "free_180"
+            run_bk = None
+
+        # Use a clean 0.003 mm breathing gap below parent_sep (falling back to finer seps down to 0.0015 mm)
+        cand_seps: list[float] = []
+        for delta in (0.003, 0.005):
+            s_val = round(parent_sep - delta, 9)
+            if s_val >= CONTINUE_SEP_MIN_MM - 1e-12:
+                s_val = max(CONTINUE_SEP_MIN_MM, s_val)
+                if not cand_seps or abs(s_val - cand_seps[-1]) > 1e-12:
+                    cand_seps.append(s_val)
+        if not cand_seps and parent_sep > CONTINUE_SEP_MIN_MM + 1e-9:
+            cand_seps.append(CONTINUE_SEP_MIN_MM)
+        if not cand_seps:
+            raise NestError("no remaining clearance for rev180 continuation")
+
+        last_exc: Exception | None = None
+        res = None
+        for sep_rev in cand_seps:
+            try:
+                res = nesting.nest_marker(
+                    instance,
+                    nesting.NestRequest(
+                        ratio=ratio,
+                        mode=run_mode,
+                        time_s=max(1.0, time_s),
+                        seed=seed,
+                        sep_mm=sep_rev,
+                        workers=eff_workers,
+                        max_len=self.table,
+                        bundle_k=run_bk,
+                        warm_start=rev_pls,
+                        spyrrow_kwargs=ENGINE_CONT,
+                        expl_frac=expl_frac if expl_frac is not None else 0.72,
+                    ),
+                )
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+        if res is None:
+            raise last_exc or NestError("rev180 warm-start failed")
+
+        if mode == "one_way":
+            # Flip back 180 deg so every piece sits at exact 0 deg; drop mismatched bundle_k=0 spyrrow solution
+            back_pls = flip_180_placements(instance, res.placements)
+            bad = check_marker_strict(instance, ratio, "one_way", back_pls)
+            if bad:
+                raise NestError(f"rev180 one_way flip-back strict check failed: {bad[:2]}")
+            L_back = marker_length(back_pls)
+            area = instance.ratio_area(ratio)
+            meta = dict(res.meta or {})
+            meta.pop("solution", None)
+            meta["bundle_k"] = None
+            meta["rev180"] = True
+            meta["warm_continuable"] = True
+            return NestResult(
+                ratio=ratio,
+                mode="one_way",
+                length=L_back,
+                efficiency=area / (L_back * instance.W) if L_back > 0 else 0.0,
+                placements=back_pls,
+                feasible=self.table is None or L_back <= self.table,
+                time_s=res.time_s,
+                engine=res.engine,
+                meta=meta,
+            )
+        res.meta = dict(res.meta or {}, rev180=True, warm_continuable=True)
+        return res
 
     def nest(self, instance: Instance, key: tuple, time_s: float, seed: int, variant: str | None = None,
              bundle_k: dict[str, int] | None = None, parent: Layout | None = None,
-             workers: int | None = None) -> Any:
+             workers: int | None = None, rev_180: bool = False) -> Any:
         mode = {"free": "free_180", "bundle": "bundle_one_way", "one": "one_way"}[variant or self.variants()[0]]
         eff_bundle_k = None if mode == "one_way" else bundle_k
         expl_frac: float | None = None
@@ -726,15 +882,36 @@ class Search:
         # Use FIRST_SEP_MM (0.014 mm) when user kept default 0.02 mm; honor explicit custom --sep-mm overrides.
         user_sep = float(self.run.opts.sep_mm)
         eff_sep = FIRST_SEP_MM if abs(user_sep - DEFAULT_SEP_MM) <= 1e-9 else user_sep
+
+        # Ping-Pong 180-deg strip reversal warm-start (gracefully falls back to standard continuation on any error)
+        if parent is not None and rev_180 and self._patched and self.run.custom_check is None:
+            try:
+                return self._nest_rev180(instance, key, mode, time_s, seed, parent, eff_workers, expl_frac)
+            except Exception:  # noqa: BLE001 - fall back seamlessly to forward continuation
+                pass
+
+        # If a warm-only parent (e.g. one_way flip-back) has no native `solution`, forward-continue via `warm_start`
+        cont_from = None
+        warm_pls = None
+        if parent is not None:
+            pmeta = getattr(parent.result, "meta", None) or {}
+            if "solution" in pmeta:
+                cont_from = parent.result
+            elif self._patched and pmeta.get("warm_continuable") and getattr(parent.result, "placements", None):
+                seps_next = continue_seps(float(pmeta.get("sep_used", eff_sep)))
+                if seps_next:
+                    eff_sep = seps_next[0]
+                    warm_pls = parent.result.placements
+
         return nesting.nest_marker(instance, nesting.NestRequest(
             ratio=dict(key), mode=mode, time_s=max(1.0, time_s), seed=seed,
             sep_mm=eff_sep, workers=eff_workers, max_len=self.table,
             custom_piece_angles=self.run.custom_check if mode == "free_180" else None, bundle_k=eff_bundle_k,
-            continue_from=parent.result if parent else None, spyrrow_kwargs=eng_kw, expl_frac=expl_frac))
+            warm_start=warm_pls, continue_from=cont_from, spyrrow_kwargs=eng_kw, expl_frac=expl_frac))
 
     def execute(self, task: Task) -> Any:
         return self.nest(self.inst, task.key, task.time_s, task.seed, task.variant, task.bundle_k, task.parent,
-                         workers=task.workers)
+                         workers=task.workers, rev_180=task.rev_180)
 
     # ----- pool -----
     def entry(self, key: tuple) -> Entry:
@@ -779,7 +956,8 @@ class Search:
         elif result.length < task.parent.result.length * (1.0 - 1e-4):
             task.parent.tries = max(0, task.parent.tries - 1)
         basin_id = task.parent.basin_id if task.parent is not None else int(task.seed)
-        return self.learn(task.key, result, fresh=task.parent is None, basin_id=basin_id)
+        cont_steps = (task.parent.cont_steps + 1) if task.parent is not None else 0
+        return self.learn(task.key, result, fresh=task.parent is None, basin_id=basin_id, cont_steps=cont_steps)
 
     @staticmethod
     def _ratio_family(key: tuple) -> str:
@@ -809,7 +987,7 @@ class Search:
         adj = shrink * (overall - fam_mean) / max(0.5, overall)
         return min(1.012, max(0.988, 1.0 + adj))
 
-    def learn(self, key: tuple, result: Any, *, fresh: bool, basin_id: int = 0) -> bool:
+    def learn(self, key: tuple, result: Any, *, fresh: bool, basin_id: int = 0, cont_steps: int = 0) -> bool:
         """Add one engine layout to the pool. True when it is the new best of its ratio."""
         e = self.entry(key)
         e.runs += 1
@@ -821,7 +999,7 @@ class Search:
             # Diverse-basin survivor pool: keep at most 1 best layout per independent `basin_id` so 4 clones of
             # one saturated basin never evict fresh basins!
             bid = int(basin_id) if basin_id else int(e.runs)
-            new_lay = Layout(result, basin_id=bid)
+            new_lay = Layout(result, basin_id=bid, cont_steps=int(cont_steps))
             replaced = False
             next_alive: list[Layout] = []
             for a in e.alive:

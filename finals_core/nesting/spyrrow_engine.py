@@ -355,9 +355,38 @@ def continue_seps(had: float) -> list[float]:
     return out
 
 
+def flip_180_placements(instance: Instance, placements: list[Placement], *, marker_id: int = 0) -> list[Placement]:
+    """Rotate an entire strip layout 180 degrees around (L/2, W/2) and left-normalize.
+
+    Exact rigid transformation (angle -> (angle + 180) % 360) that converts the frozen left wall x=0
+    into the compressible right boundary x=L for Ping-Pong warm-start continuation.
+    """
+    if not placements:
+        return []
+    L0 = marker_length(placements)
+    W = float(instance.W)
+    flipped = [
+        make_placement(
+            instance.piece(p.size, p.piece_id),
+            (int(p.angle) + 180) % 360,
+            L0 - p.tx,
+            W - p.ty,
+            marker_id=marker_id,
+            set_id=p.set_id,
+            locked=p.locked,
+        )
+        for p in placements
+    ]
+    return normalize_left(flipped)
+
+
 def continuable(result: NestResult) -> bool:
-    """True when `NestRequest.continue_from` can take this result (engine layout with some clearance left)."""
-    if "solution" not in result.meta or "sep_used" not in result.meta:
+    """True when a layout can be continued (either via native `continue_from` solution or patched `warm_start`)."""
+    if "sep_used" not in result.meta:
+        return False
+    has_native = "solution" in result.meta
+    has_warm = bool(result.meta.get("warm_continuable")) and bool(result.placements)
+    if not (has_native or has_warm):
         return False
     return bool(continue_seps(float(result.meta["sep_used"])))
 
