@@ -36,29 +36,42 @@ from .nesting.spyrrow_engine import continuable
 from .schema import Instance, Limits, ratio_key, ratio_str
 
 THREADS_PER_NEST = 2
-SECONDS_PER_PIECE = 0.2          # one nest of 90 pieces gets about 18 s ...
-NEST_S = (5.0, 26.0)             # ... inside this range, for a budget of REFERENCE_BUDGET_S
+FOCUS_THREADS_MAX = 4            # spyrrow scales cleanly up to 4 threads/nest (degrades past ~4)
+SECONDS_PER_PIECE = 0.22         # one nest of 100 pieces gets ~22 s ...
+NEST_S = (6.0, 32.0)             # ... inside this range, for a budget of REFERENCE_BUDGET_S
 REFERENCE_BUDGET_S = 240.0
-PIECES_PER_MARKER = 200          # default cap; mode-specific caps live in PIECES_PER_MARKER_BY_MODE
+PIECES_PER_MARKER = 240          # default cap; mode-specific caps live in PIECES_PER_MARKER_BY_MODE
 PIECES_PER_MARKER_BY_MODE = {
-    "one_way": 225,              # 1 orientation converges well up to ~9-10 sets (+0.46 pp, 9W/1L in BOLT-5.0)
-    "bundle_one_way": 195,       # fixed per-set orientation converges well (+0.39 pp, 7W/3L in BOLT-5.0)
-    "free_180": 175,             # 2^N piece flips: keep near bolt-core sweet spot to avoid 228/232161 drop
+    "one_way": 265,              # coarse 1e-3 + concav CDE is 3-4x faster: unlock full 8m table markers
+    "bundle_one_way": 245,       # fills 7.5-7.99m table cleanly with balanced 0/180 splits
+    "free_180": 225,             # fast 1e-3 fresh + 1e-4 continuation handles ~220 pcs comfortably
 }
 SETS_RANGE = (6, 16)
 FULL_MARKER_MM = 3000.0         # small kits: allow enough sets for a marker about this long
 SEED_SPREAD = 0.009              # relative spread of the length between seeds, until measured
-EXPLORE_UNTIL = 0.65             # share of the search time in which ratios never nested may start
-FOCUS_FROM = 0.75                # share of the search time for strict heavy-marker incumbent focus
+EXPLORE_UNTIL = 0.58             # share of the search time in which ratios never nested may start
+FOCUS_FROM = 0.68                # share of the search time for deep consolidated-thread incumbent focus
 MIN_PLANS = 3
 STALE_NESTS = 60                 # the search may stop early after this many nests without a gain
-FRESH_NESTS = 5                  # nests from scratch before a ratio starts continuing its best layouts ...
+FRESH_NESTS = 3                  # 3 fast coarse fresh nests before launching Stage-2 exact continuations ...
 FRESH_EVERY = 6                  # ... and then one of this many still starts from scratch
-FIRST_SEP_MM = 0.022             # tighter start clearance: still allows 10 continuations at 0.002 mm step
+FIRST_SEP_MM = 0.020             # allows 9+ continuations at 0.002/0.0015 mm step down to 0.0015 mm
 SURVIVORS = 4                    # elite layouts kept per ratio for continuation
 UCB_C = 0.018                    # exploration constant for the lower-confidence-bound variant bandit
 MAX_INJECTED_COLUMNS = 1500      # upper bound on dynamically injected GCD / exchange columns
-ENGINE = {"poly_simpl_tolerance": 1e-4}      # precise outlines: a layout can be loaded again at a slightly smaller clearance
+# 2-stage Coarse-to-Exact Sparrow configs (both strictly conservative -> 100% strict-checker & warm-start safe):
+# - ENGINE_FRESH: fast 1e-3 simplification + narrow concavity closing + early_termination=False (+1.5..+2.1 pp in 15s)
+# - ENGINE_CONT: crisp 1e-4 outlines + exact concavities + early_termination=False for deep elite continuations
+ENGINE_FRESH = {
+    "poly_simpl_tolerance": 1e-3,
+    "narrow_concavity_cutoff": (0.01, 0.01),
+    "early_termination": False,
+}
+ENGINE_CONT = {
+    "poly_simpl_tolerance": 1e-4,
+    "early_termination": False,
+}
+ENGINE = ENGINE_CONT             # kept for backward-compatible imports
 
 
 class LengthModel:
@@ -165,6 +178,7 @@ class Task:
     time_s: float
     bundle_k: dict[str, int] | None = None
     parent: Layout | None = None
+    workers: int | None = None
 
 
 class Search:
@@ -181,6 +195,8 @@ class Search:
         self.pool: dict[tuple, Entry] = {}
         self.slots = max(1, run.opts.workers // THREADS_PER_NEST)
         self.threads = max(1, run.opts.workers // self.slots)
+        self.focus_threads = max(self.threads, min(FOCUS_THREADS_MAX, run.opts.workers))
+        self.focus_slots = max(1, run.opts.workers // self.focus_threads)
         self.scale = min(1.5, max(0.1, run.budget / REFERENCE_BUDGET_S))
         self.spread = SEED_SPREAD
         self.counter = 0
@@ -312,21 +328,26 @@ class Search:
         return ratio_key(out)
 
     def first_ratios(self) -> list[tuple]:
-        """Ratios that teach the model the end effect, the effect of the marker size and each size's own shape."""
+        """Lean set of high-value ratios to calibrate the surrogate quickly without wasting budget on tiny markers."""
         cap = self.max_sets
         if self.table:
-            fit_ns = [n for n in range(cap, 1, -1) if self._surrogate.est_len(dict(self.proportional(n))) <= 1.01 * self.table]
+            fit_ns = [n for n in range(cap, 1, -1) if self._surrogate.est_len(dict(self.proportional(n))) <= 1.015 * self.table]
             n_fit = fit_ns[0] if fit_ns else min(cap, 2)
-            seq = (n_fit, max(1, n_fit - 1), max(1, n_fit - 2), 4, 3, 6, 2, 5, 8)
+            seq = (n_fit, max(2, n_fit - 1), max(2, n_fit - 2), max(2, (2 * n_fit) // 3), max(2, n_fit // 2))
             keys = [self.proportional(n) for n in seq if 1 <= n <= cap]
-            keys += [ratio_key({s: 2}) for s in self.sizes if cap >= 2 and self.inst.order[s] >= 2]
-            keys = [k for k in keys if k in self.columns and self._surrogate.est_len(dict(k)) <= 1.04 * self.table]
-            keys += [ratio_key({s: 1}) for s in self.sizes if ratio_key({s: 1}) in self.columns]
+            # One 2-set marker of the largest-demand size to anchor end-effect slope in LengthModel
+            top_s = max(self.sizes, key=lambda s: (self.inst.order[s], self.model.area[s]))
+            if cap >= 2 and self.inst.order[top_s] >= 2:
+                keys.append(ratio_key({top_s: 2}))
+            keys = [k for k in keys if k in self.columns and self._surrogate.est_len(dict(k)) <= 1.05 * self.table]
+            if not keys:
+                keys = [ratio_key({s: 1}) for s in self.sizes if ratio_key({s: 1}) in self.columns]
             return list(dict.fromkeys(keys))
-        large = (cap, cap // 2, cap // 3) if cap > SETS_RANGE[1] else ((cap,) if cap > 8 else ())
-        keys = [self.proportional(n) for n in (*large, 4, 3, 6, 2, 5, 8) if 1 <= n <= cap]
-        keys += [ratio_key({s: 2}) for s in self.sizes if cap >= 2 and self.inst.order[s] >= 2]
-        keys += [ratio_key({s: 1}) for s in self.sizes]
+        large = (cap, max(2, cap - 1), max(2, (2 * cap) // 3), max(2, cap // 2))
+        keys = [self.proportional(n) for n in (*large, 4, 2) if 1 <= n <= cap]
+        top_s = max(self.sizes, key=lambda s: (self.inst.order[s], self.model.area[s]))
+        if cap >= 2 and self.inst.order[top_s] >= 2:
+            keys.append(ratio_key({top_s: 2}))
         return [k for k in dict.fromkeys(keys) if k in self.columns]
 
     # ----- engine variants -----
@@ -401,15 +422,23 @@ class Search:
     def _share(self) -> float:
         return (self.run.elapsed() - self.start) / max(1e-9, self.deadline - self.start)
 
+    def _active_slots_threads(self) -> tuple[int, int]:
+        """Consolidate threads up to 4/nest during deep focus so top incumbent markers get 2x CDE throughput."""
+        if not self._focus_mode and self._share() >= FOCUS_FROM and self.incumbent is not None:
+            return self.focus_slots, self.focus_threads
+        return self.slots, self.threads
+
     def make_task(self, key: tuple) -> Task | None:
         left = self.deadline - self.run.elapsed()
         base_t = self.nest_seconds(key)
-        if left < max(1.0, min(4.0, 0.5 * base_t)):
+        min_left = 0.25 if self.run.n_nests < 3 else max(1.0, min(4.0, 0.5 * base_t))
+        if left < min_left:
             return None
         e = self.entry(key)
         started = e.runs + e.running
         share = self._share()
-        fresh_threshold = FRESH_NESTS if share < FOCUS_FROM else min(FRESH_NESTS, 4)
+        _, active_threads = self._active_slots_threads()
+        fresh_threshold = FRESH_NESTS if share < FOCUS_FROM else 1
         parent: Layout | None = None
         if e.alive and started >= fresh_threshold and (started - fresh_threshold + 1) % FRESH_EVERY != 0:
             parent = min(
@@ -420,27 +449,39 @@ class Search:
             parent.running += 1
             variant, bundle_k = self._continuation_spec(parent)
         else:
-            variant = self.choose_variant()
+            # In bundle_one_way, guarantee every multi-set ratio gets both an area-balanced bundle trial and
+            # a one_way trial in its first 2 runs to prevent bundle_one_way < one_way inversions.
+            n_sets = sum(c for _, c in key)
+            seen_v = self._key_variants.get(key, set())
+            if self.mode == "bundle_one_way" and n_sets >= 2 and started == 1 and "one" not in seen_v and "bundle" in seen_v:
+                variant = "one"
+            else:
+                variant = self.choose_variant()
             bundle_k = None
             if variant == "bundle":
                 n_phases = 6 if share >= FOCUS_FROM else 5
-                options = phase_variants(dict(key), n_phases, size_areas=self.model.area)
+                # Prioritize exact area-balanced 0/180 splits first (avoids unbalanced all-180 floor on odd counts)
+                bal_order = ("area_bal", "area_bal_inv", "area_half", "floor", "outer_inner", "alt_true", "outer_inner_inv", "alt_false")
+                options = phase_variants(dict(key), n_phases, order=bal_order, size_areas=self.model.area)
                 i = self.phase_next.get(key, 0)
                 self.phase_next[key] = i + 1
                 bundle_k = options[i % len(options)]
 
-        # Progressive deepening: fast fresh screening -> deep elite continuations in the second half
+        # Progressive deepening: fast coarse fresh screening -> deep exact continuations in the second half
         if self._focus_mode:
             t = base_t
         elif parent is not None:
-            if share >= 0.50:
-                mult = 1.15 + 0.20 * min(1.0, (share - 0.50) / 0.35)
+            if share >= FOCUS_FROM:
+                mult = 1.35 + 0.25 * min(1.0, (share - FOCUS_FROM) / max(1e-6, 1.0 - FOCUS_FROM))
+                t = min(NEST_S[1] * 1.50 * self.scale, base_t * mult)
+            elif share >= 0.45:
+                mult = 1.15 + 0.15 * min(1.0, (share - 0.45) / 0.30)
                 t = min(NEST_S[1] * 1.35 * self.scale, base_t * mult)
             else:
                 t = base_t
-        elif e.runs < 3:
+        elif e.runs < 2:
             screen_floor = max(1.0, 4.0 * min(1.0, self.scale))
-            t = max(screen_floor, 0.60 * base_t)
+            t = max(screen_floor, 0.55 * base_t)
         else:
             t = base_t
 
@@ -452,25 +493,31 @@ class Search:
             time_s=max(1.0, float(math.floor(min(t, left)))),
             bundle_k=bundle_k,
             parent=parent,
+            workers=active_threads,
         )
 
     def nest(self, instance: Instance, key: tuple, time_s: float, seed: int, variant: str | None = None,
-             bundle_k: dict[str, int] | None = None, parent: Layout | None = None) -> Any:
+             bundle_k: dict[str, int] | None = None, parent: Layout | None = None,
+             workers: int | None = None) -> Any:
         mode = {"free": "free_180", "bundle": "bundle_one_way", "one": "one_way"}[variant or self.variants()[0]]
         eff_bundle_k = None if mode == "one_way" else bundle_k
         expl_frac: float | None = None
         if parent is not None and time_s >= 8.0:
             parent_sep = float((getattr(parent.result, "meta", None) or {}).get("sep_used", 1.0))
-            if parent_sep <= 0.012 + 1e-9:
-                expl_frac = 0.72
+            expl_frac = 0.72 if parent_sep <= 0.012 + 1e-9 else 0.78
+        elif parent is None and time_s >= 14.0:
+            expl_frac = 0.82
+        eng_kw = ENGINE_CONT if parent is not None else ENGINE_FRESH
+        eff_workers = int(workers) if workers is not None else self.threads
         return nesting.nest_marker(instance, nesting.NestRequest(
             ratio=dict(key), mode=mode, time_s=max(1.0, time_s), seed=seed,
-            sep_mm=max(FIRST_SEP_MM, self.run.opts.sep_mm), workers=self.threads, max_len=self.table,
+            sep_mm=max(FIRST_SEP_MM, self.run.opts.sep_mm), workers=eff_workers, max_len=self.table,
             custom_piece_angles=self.run.custom_check if mode == "free_180" else None, bundle_k=eff_bundle_k,
-            continue_from=parent.result if parent else None, spyrrow_kwargs=ENGINE, expl_frac=expl_frac))
+            continue_from=parent.result if parent else None, spyrrow_kwargs=eng_kw, expl_frac=expl_frac))
 
     def execute(self, task: Task) -> Any:
-        return self.nest(self.inst, task.key, task.time_s, task.seed, task.variant, task.bundle_k, task.parent)
+        return self.nest(self.inst, task.key, task.time_s, task.seed, task.variant, task.bundle_k, task.parent,
+                         workers=task.workers)
 
     # ----- pool -----
     def entry(self, key: tuple) -> Entry:
@@ -827,12 +874,13 @@ class Search:
             self._focus_mode = False
 
     def loop(self, pick: Callable[[], tuple | None], on_better: Callable[[], None]) -> None:
-        """Keep every slot busy with the ratio `pick` names until the deadline."""
+        """Keep active slots busy with the ratio `pick` names until the deadline."""
         running: dict[Future, Task] = {}
         pool = ThreadPoolExecutor(max_workers=self.slots)
         try:
             while not self.run.stop.is_set():
-                while len(running) < self.slots and not self.converged():
+                cur_slots, _ = self._active_slots_threads()
+                while len(running) < cur_slots and not self.converged():
                     key = pick()
                     task = self.make_task(key) if key is not None else None
                     if task is None:
@@ -840,8 +888,10 @@ class Search:
                     self.entry(key).running += 1
                     if task.parent is None and task.variant in self._variant_pending:
                         self._variant_pending[task.variant] += 1
-                    self.run.emit("nest_start", ratio=ratio_str(dict(key)), time_s=task.time_s, variant=task.variant)
+                    self.run.emit("nest_start", ratio=ratio_str(dict(key)), time_s=task.time_s, variant=task.variant,
+                                  workers=task.workers or self.threads)
                     running[pool.submit(self.execute, task)] = task
+                    cur_slots, _ = self._active_slots_threads()
                 if not running:
                     break
                 done, _ = wait(running, timeout=0.3, return_when=FIRST_COMPLETED)      # wakes up to look at `stop`

@@ -208,16 +208,16 @@ def test_length_model_features_fit_and_stability():
 
 
 def test_mode_aware_column_cap_and_gcd_complementary_columns():
-    # 22 pieces per set: one_way cap = 225 // 22 = 10, bundle_one_way = 195 // 22 = 8, free_180 = 175 // 22 = 7
+    # 22 pieces per set: one_way cap = 265 // 22 = 12, bundle_one_way = 245 // 22 = 11, free_180 = 225 // 22 = 10
     inst22 = order({"S": 100, "M": 100, "L": 100}, W=1500.0, quantity=21)
     assert inst22.kit_pieces("S") == 22
     s_one = _make_search(inst22, "one_way")
     s_bundle = _make_search(inst22, "bundle_one_way")
     s_free = _make_search(inst22, "free_180")
     s_capped = _make_search(inst22, "one_way", limits=Limits(max_sets=7))
-    assert s_one.max_sets == 10
-    assert s_bundle.max_sets == 8
-    assert s_free.max_sets == 7
+    assert s_one.max_sets == 12
+    assert s_bundle.max_sets == 11
+    assert s_free.max_sets == 10
     assert s_capped.max_sets == 7
 
     # Exact GCD complementary column injection: remove a target complement and verify re-injection
@@ -298,28 +298,28 @@ def test_subset_mode_variants_bandit_and_cross_mode_continuation():
 def test_progressive_deepening_and_final_quarter_focus():
     inst = order({"S": 60, "M": 60}, W=500.0, quantity=9)  # 10 pieces per set
     s = _make_search(inst, "free_180", budget=240.0, workers=4)
-    k = ratio_key({"S": 3, "M": 3})  # 60 pieces -> base nest_seconds = 12.0s
+    k = ratio_key({"S": 3, "M": 3})  # 60 pieces -> base nest_seconds = 13.2s
     base = s.nest_seconds(k)
-    assert math.isclose(base, 12.0, rel_tol=1e-6)
+    assert math.isclose(base, 13.2, rel_tol=1e-6)
 
-    # Fresh screening (e.runs < 3): ~0.60x base
+    # Fresh screening (e.runs < 2): ~0.55x base
     t_screen = s.make_task(k)
     assert t_screen is not None and t_screen.parent is None
-    assert 4.0 <= t_screen.time_s <= 0.65 * base
+    assert 4.0 <= t_screen.time_s <= 0.60 * base
 
-    # Populate SURVIVORS elite layouts and advance into the second half (share = 0.80)
+    # Populate SURVIVORS elite layouts and advance into deep focus (share = 0.80 >= 0.68)
     e = s.entry(k)
-    e.runs = 6
+    e.runs = 4
     for i in range(SURVIVORS + 2):
         res = NestResult(dict(k), "free_180", 900.0 - 5.0 * i, 0.84, [], True, 1.0, "mock",
                          {"solution": object(), "sep_used": FIRST_SEP_MM, "bundle_k": None})
         e.alive = sorted([*e.alive, Layout(res)], key=lambda a: a.result.length)[:SURVIVORS]
     assert len(e.alive) == SURVIVORS
 
-    s.run.elapsed = lambda: 192.0  # share = 0.80 >= 0.75
+    s.run.elapsed = lambda: 192.0  # share = 0.80 >= 0.68
     t_cont = s.make_task(k)
     assert t_cont is not None and t_cont.parent is not None
-    assert t_cont.time_s >= math.floor(1.15 * base)
+    assert t_cont.time_s >= math.floor(1.30 * base)
 
     # Final 25% focus: strictly picks incumbent's highest recoverable-waste marker
     k_lo_waste = ratio_key({"S": 2, "M": 2})
@@ -368,17 +368,18 @@ def test_bolt51_area_balanced_splits_expl_frac_and_dual_pricing(monkeypatch, dat
     inst = datasets["228"]
     s = _make_search(inst, "bundle_one_way", limits=Limits(max_sets=8), budget=240.0, workers=4)
 
-    # 1. Area-balanced bundle_k chosen immediately after floor for S1-M1-L1-XL1
+    # 1. Exact area-balanced bundle_k chosen FIRST for S1-M1-L1-XL1
     k4 = ratio_key({"S": 1, "M": 1, "L": 1, "XL": 1})
     s.variant_scores["bundle"] = [0.95, 0.95]
     s.variant_scores["one"] = [1.05, 1.05]
     t0 = s.make_task(k4)
     t1 = s.make_task(k4)
     assert t0 is not None and t1 is not None
-    assert t0.bundle_k == {"S": 0, "M": 0, "L": 0, "XL": 0}
+    assert t0.bundle_k in ({"S": 1, "M": 0, "L": 0, "XL": 1}, {"S": 0, "M": 1, "L": 1, "XL": 0})
     assert t1.bundle_k in ({"S": 1, "M": 0, "L": 0, "XL": 1}, {"S": 0, "M": 1, "L": 1, "XL": 0})
+    assert t0.bundle_k != t1.bundle_k
 
-    # 2. expl_frac=0.72 ONLY on fine-clearance continuations (sep_used <= 0.012, time_s >= 8.0)
+    # 2. Coarse-to-Exact Sparrow kwargs + expl_frac schedule (fresh 1e-3+concav -> cont 1e-4)
     seen_reqs = []
     monkeypatch.setattr(nesting, "nest_marker", lambda i, req: (seen_reqs.append(req), NestResult(req.ratio, req.mode, 1000.0, 0.85, [], True, 0.1, "mock"))[1])
     p_early = Layout(NestResult(dict(k4), "bundle_one_way", 1000.0, 0.85, [], True, 0.1, "mock", {"sep_used": 0.020, "solution": object()}))
@@ -387,7 +388,13 @@ def test_bolt51_area_balanced_splits_expl_frac_and_dual_pricing(monkeypatch, dat
     s.nest(inst, k4, 12.0, 2, "bundle", t1.bundle_k, parent=p_early)
     s.nest(inst, k4, 6.0, 3, "bundle", t1.bundle_k, parent=p_fine)
     s.nest(inst, k4, 12.0, 4, "bundle", t1.bundle_k, parent=p_fine)
-    assert [r.expl_frac for r in seen_reqs] == [None, None, None, 0.72]
+    assert [r.expl_frac for r in seen_reqs] == [None, 0.78, None, 0.72]
+    assert seen_reqs[0].spyrrow_kwargs["poly_simpl_tolerance"] == 1e-3
+    assert seen_reqs[0].spyrrow_kwargs["early_termination"] is False
+    assert seen_reqs[0].spyrrow_kwargs["narrow_concavity_cutoff"] == (0.01, 0.01)
+    assert seen_reqs[1].spyrrow_kwargs["poly_simpl_tolerance"] == 1e-4
+    assert seen_reqs[1].spyrrow_kwargs["early_termination"] is False
+    assert "narrow_concavity_cutoff" not in seen_reqs[1].spyrrow_kwargs
 
     # 3. Gilmore-Gomory LP dual pricing surfaces negative-reduced-cost unmeasured candidates
     s2 = _make_search(order({"S": 40, "M": 40}, W=500.0), "free_180", limits=Limits(max_sets=6), budget=240.0)

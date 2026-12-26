@@ -587,7 +587,7 @@ class _Run:
         self.reserve = max(1.0, 0.04 * self.budget)
         self.eff = Limits(self.user.max_plies or cop.strategies.PRACTICAL_PLIES, self.user.max_sets,
                           self.user.max_table_len)
-        slp = min(0.07 * self.budget, 16.0) if self.opts.slp else 0.0
+        slp = min(0.08 * self.budget, 18.0) if self.opts.slp else 0.0
         search = Search(self, self.budget - self.reserve - slp)
         search.optimise()
         for key, e in search.pool.items():
@@ -735,15 +735,18 @@ class _Run:
             best_first.append(pr)
         return self.pick(best_first) if best_first else []
 
-    def _call_finisher(self, fn: Callable[..., Marker], inst1: Instance, marker: Marker, time_s: float) -> Marker:
-        """Invoke a marker finisher, forwarding `custom_piece_angles` only when the callable accepts it."""
+    def _call_finisher(self, fn: Callable[..., Marker], inst1: Instance, marker: Marker, time_s: float,
+                       extra: Mapping[str, Any] | None = None) -> Marker:
+        """Invoke a marker finisher, forwarding optional kwargs only when the callable accepts them."""
         kwargs: dict[str, Any] = {"time_s": float(time_s)}
         try:
             params = inspect.signature(fn).parameters
-            if "custom_piece_angles" in params or any(
-                p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
-            ):
+            has_varkw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+            if "custom_piece_angles" in params or has_varkw:
                 kwargs["custom_piece_angles"] = self.custom_check
+            for k, v in (extra or {}).items():
+                if k in params or has_varkw:
+                    kwargs[k] = v
         except (TypeError, ValueError):
             if self.custom_check is not None:
                 kwargs["custom_piece_angles"] = self.custom_check
@@ -760,12 +763,13 @@ class _Run:
         cur = marker
         stages_won: list[str] = []
 
-        def _try_stage(stage_name: str, fn: Callable[..., Marker] | None, t_stage: float) -> None:
+        def _try_stage(stage_name: str, fn: Callable[..., Marker] | None, t_stage: float,
+                       extra: Mapping[str, Any] | None = None) -> None:
             nonlocal cur
             if fn is None or t_stage <= 0.0 or self.stop.is_set():
                 return
             try:
-                cand = self._call_finisher(fn, inst1, cur, t_stage)
+                cand = self._call_finisher(fn, inst1, cur, t_stage, extra=extra)
             except Exception as exc:  # noqa: BLE001
                 self.err(stage_name, exc)
                 return
@@ -781,17 +785,22 @@ class _Run:
         # Stage 1: Tail-shortening cavity repair
         left_m = min(m_deadline - time.perf_counter(), end - self.elapsed())
         if left_m >= 0.3 and not self.stop.is_set():
-            _try_stage("repair_marker_tail", getattr(nesting, "repair_marker_tail", None), min(4.0, 0.35 * left_m))
+            _try_stage("repair_marker_tail", getattr(nesting, "repair_marker_tail", None), min(4.5, 0.35 * left_m))
 
         # Stage 2: Zero-gap translation-only Homotopy L-BFGS-B (returns immediately if libfast_v2.so is absent)
         left_m = min(m_deadline - time.perf_counter(), end - self.elapsed())
         if left_m >= 0.3 and not self.stop.is_set():
-            _try_stage("compact_marker_lbfgs", getattr(nesting, "compact_marker_lbfgs", None), min(6.0, 0.55 * left_m))
+            _try_stage("compact_marker_lbfgs", getattr(nesting, "compact_marker_lbfgs", None), min(7.0, 0.55 * left_m))
 
-        # Stage 3: HiGHS SLP compaction (takes remaining per-marker budget)
+        # Stage 3: HiGHS SLP compaction (zero-gap compatible so low-sep / post-LBFGS layouts are actually compacted)
         left_m = min(m_deadline - time.perf_counter(), end - self.elapsed())
         if left_m >= 0.2 and not self.stop.is_set():
-            _try_stage("compact_marker_slp", getattr(nesting, "compact_marker_slp", None), min(6.0, left_m))
+            _try_stage(
+                "compact_marker_slp",
+                getattr(nesting, "compact_marker_slp", None),
+                min(7.0, left_m),
+                extra={"target_gap": 0.001, "min_accept_gap": 0.0},
+            )
 
         return key, (cur if stages_won else None), stages_won
 
