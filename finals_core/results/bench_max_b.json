@@ -1,0 +1,358 @@
+{
+ "meta": {
+  "tag": "max_b",
+  "profile": "max",
+  "preset": "base",
+  "modes": [
+   "one_way",
+   "bundle_one_way",
+   "free_180"
+  ],
+  "cases": [
+   "228"
+  ],
+  "options": {},
+  "limits": {
+   "max_plies": null,
+   "max_sets": null,
+   "max_table_len": null
+  },
+  "seed": 0,
+  "solver": "finals_core.pipeline",
+  "jobs": 1,
+  "git_sha": "e0bd6cae",
+  "python": "3.13.17",
+  "cpu_count": 12,
+  "started": "2026-12-26 13:47:02",
+  "complete": true,
+  "time_budget_s": 240.0,
+  "margin_s": 60.0,
+  "free_ram_gb_at_start": 3.67,
+  "sweep_wall_s": 705.7,
+  "max_parallel": 1
+ },
+ "rows": [
+  {
+   "case": "228",
+   "mode": "one_way",
+   "profile": "max",
+   "preset": "base",
+   "seed": 0,
+   "W": 1500.0,
+   "order_area_mm2": 899454903.65623,
+   "wall_s": 234.52,
+   "timeout": false,
+   "returncode": 0,
+   "timeout_s": 300.0,
+   "best_strategy": "max_efficiency+slp",
+   "n_plans": 5,
+   "proposed_limits": {
+    "max_plies": 61,
+    "max_sets": 7,
+    "max_table_len": 6930.0
+   },
+   "effective_limits": {
+    "max_plies": 61,
+    "max_sets": 7,
+    "max_table_len": 6930.0
+   },
+   "out": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__one_way.out.json",
+   "report": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__one_way.report.json",
+   "log": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__one_way.log",
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violations": [],
+   "n_markers": 6,
+   "n_spreads": 7,
+   "fabric_m": 742.70342,
+   "eta_pct": 80.737,
+   "fabric_area_mm2": 1114055129.8185,
+   "waste_m": 143.066817,
+   "processing_s": 232.513,
+   "markers": [
+    {
+     "marker_id": 1,
+     "ratio": "L1-M2-S2-XL1",
+     "efficiency_pct": 81.0133,
+     "length_m": 5.443565,
+     "plies": 122,
+     "fabric_m": 664.114973
+    },
+    {
+     "marker_id": 2,
+     "ratio": "L7",
+     "efficiency_pct": 79.1848,
+     "length_m": 6.924372,
+     "plies": 9,
+     "fabric_m": 62.319346
+    },
+    {
+     "marker_id": 3,
+     "ratio": "XL2",
+     "efficiency_pct": 75.3776,
+     "length_m": 2.312878,
+     "plies": 3,
+     "fabric_m": 6.938634
+    },
+    {
+     "marker_id": 4,
+     "ratio": "L2",
+     "efficiency_pct": 75.6821,
+     "length_m": 2.069955,
+     "plies": 2,
+     "fabric_m": 4.139911
+    },
+    {
+     "marker_id": 5,
+     "ratio": "L1-M1-S1-XL1",
+     "efficiency_pct": 77.0302,
+     "length_m": 3.936769,
+     "plies": 1,
+     "fabric_m": 3.936769
+    },
+    {
+     "marker_id": 6,
+     "ratio": "XL1",
+     "efficiency_pct": 69.525,
+     "length_m": 1.253787,
+     "plies": 1,
+     "fabric_m": 1.253787
+    }
+   ]
+  },
+  {
+   "case": "228",
+   "mode": "bundle_one_way",
+   "profile": "max",
+   "preset": "base",
+   "seed": 0,
+   "W": 1500.0,
+   "order_area_mm2": 899454903.65623,
+   "wall_s": 233.896,
+   "timeout": false,
+   "returncode": 0,
+   "timeout_s": 300.0,
+   "best_strategy": "max_efficiency+slp",
+   "n_plans": 5,
+   "proposed_limits": {
+    "max_plies": 65,
+    "max_sets": 7,
+    "max_table_len": 6460.0
+   },
+   "effective_limits": {
+    "max_plies": 65,
+    "max_sets": 7,
+    "max_table_len": 6460.0
+   },
+   "out": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__bundle_one_way.out.json",
+   "report": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__bundle_one_way.report.json",
+   "log": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__bundle_one_way.log",
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violations": [],
+   "n_markers": 5,
+   "n_spreads": 6,
+   "fabric_m": 717.902427,
+   "eta_pct": 83.5262,
+   "fabric_area_mm2": 1076853640.7789998,
+   "waste_m": 118.265825,
+   "processing_s": 229.203,
+   "markers": [
+    {
+     "marker_id": 1,
+     "ratio": "L2-M3-XL2",
+     "efficiency_pct": 84.2207,
+     "length_m": 6.452068,
+     "plies": 65,
+     "fabric_m": 419.384408
+    },
+    {
+     "marker_id": 2,
+     "ratio": "S2",
+     "efficiency_pct": 82.6597,
+     "length_m": 1.619924,
+     "plies": 121,
+     "fabric_m": 196.01077
+    },
+    {
+     "marker_id": 3,
+     "ratio": "L4-M3",
+     "efficiency_pct": 82.5643,
+     "length_m": 6.367372,
+     "plies": 14,
+     "fabric_m": 89.143202
+    },
+    {
+     "marker_id": 4,
+     "ratio": "L2-M4-S1",
+     "efficiency_pct": 81.8557,
+     "length_m": 6.191504,
+     "plies": 2,
+     "fabric_m": 12.383007
+    },
+    {
+     "marker_id": 5,
+     "ratio": "S1",
+     "efficiency_pct": 68.2451,
+     "length_m": 0.98104,
+     "plies": 1,
+     "fabric_m": 0.98104
+    }
+   ]
+  },
+  {
+   "case": "228",
+   "mode": "free_180",
+   "profile": "max",
+   "preset": "base",
+   "seed": 0,
+   "W": 1500.0,
+   "order_area_mm2": 899454903.65623,
+   "wall_s": 236.19,
+   "timeout": false,
+   "returncode": 0,
+   "timeout_s": 300.0,
+   "best_strategy": "max_efficiency+slp",
+   "n_plans": 5,
+   "proposed_limits": {
+    "max_plies": 95,
+    "max_sets": 7,
+    "max_table_len": 7120.0
+   },
+   "effective_limits": {
+    "max_plies": 95,
+    "max_sets": 7,
+    "max_table_len": 7120.0
+   },
+   "out": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__free_180.out.json",
+   "report": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__free_180.report.json",
+   "log": "C:\\Users\\tamtw\\Documents\\Hackerthon\\bolt-finals\\finals_core\\results\\work\\bench_max_b\\228__free_180.log",
+   "valid": true,
+   "strict_ok": true,
+   "official_ok": true,
+   "n_violations": 0,
+   "violations": [],
+   "n_markers": 6,
+   "n_spreads": 7,
+   "fabric_m": 704.339617,
+   "eta_pct": 85.1346,
+   "fabric_area_mm2": 1056509425.3305,
+   "waste_m": 104.703014,
+   "processing_s": 233.994,
+   "markers": [
+    {
+     "marker_id": 1,
+     "ratio": "L1-M1-S1",
+     "efficiency_pct": 85.6943,
+     "length_m": 2.521528,
+     "plies": 190,
+     "fabric_m": 479.0904
+    },
+    {
+     "marker_id": 2,
+     "ratio": "M1-S2-XL4",
+     "efficiency_pct": 84.3314,
+     "length_m": 6.561973,
+     "plies": 23,
+     "fabric_m": 150.925384
+    },
+    {
+     "marker_id": 3,
+     "ratio": "M3-S1-XL3",
+     "efficiency_pct": 83.337,
+     "length_m": 6.490039,
+     "plies": 9,
+     "fabric_m": 58.410348
+    },
+    {
+     "marker_id": 4,
+     "ratio": "M1-XL6",
+     "efficiency_pct": 83.4376,
+     "length_m": 7.116903,
+     "plies": 1,
+     "fabric_m": 7.116903
+    },
+    {
+     "marker_id": 5,
+     "ratio": "M2-XL5",
+     "efficiency_pct": 82.2144,
+     "length_m": 7.023686,
+     "plies": 1,
+     "fabric_m": 7.023686
+    },
+    {
+     "marker_id": 6,
+     "ratio": "M2",
+     "efficiency_pct": 79.8694,
+     "length_m": 1.772896,
+     "plies": 1,
+     "fabric_m": 1.772896
+    }
+   ]
+  }
+ ],
+ "aggregates": {
+  "overall": {
+   "n": 3,
+   "n_valid": 3,
+   "n_invalid": 0,
+   "n_timeout": 0,
+   "eta_all_pct": 83.0926,
+   "mean_eta_pct": 83.1326,
+   "min_eta_pct": 80.737,
+   "min_eta_at": "228/one_way",
+   "total_fabric_m": 2164.945,
+   "total_processing_s": 695.71,
+   "total_wall_s": 704.61,
+   "max_processing_s": 233.99
+  },
+  "by_mode": {
+   "one_way": {
+    "n": 1,
+    "n_valid": 1,
+    "n_invalid": 0,
+    "n_timeout": 0,
+    "eta_all_pct": 80.737,
+    "mean_eta_pct": 80.737,
+    "min_eta_pct": 80.737,
+    "min_eta_at": "228/one_way",
+    "total_fabric_m": 742.703,
+    "total_processing_s": 232.51,
+    "total_wall_s": 234.52,
+    "max_processing_s": 232.51
+   },
+   "bundle_one_way": {
+    "n": 1,
+    "n_valid": 1,
+    "n_invalid": 0,
+    "n_timeout": 0,
+    "eta_all_pct": 83.5262,
+    "mean_eta_pct": 83.5262,
+    "min_eta_pct": 83.5262,
+    "min_eta_at": "228/bundle_one_way",
+    "total_fabric_m": 717.902,
+    "total_processing_s": 229.2,
+    "total_wall_s": 233.9,
+    "max_processing_s": 229.2
+   },
+   "free_180": {
+    "n": 1,
+    "n_valid": 1,
+    "n_invalid": 0,
+    "n_timeout": 0,
+    "eta_all_pct": 85.1346,
+    "mean_eta_pct": 85.1346,
+    "min_eta_pct": 85.1346,
+    "min_eta_at": "228/free_180",
+    "total_fabric_m": 704.34,
+    "total_processing_s": 233.99,
+    "total_wall_s": 236.19,
+    "max_processing_s": 233.99
+   }
+  }
+ }
+}

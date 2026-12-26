@@ -1,0 +1,805 @@
+"""Optimistic plan-and-nest search used by the `max` profile.
+
+The fabric of an order is F = sum over markers of (plies x length), and a length is only known after nesting. So the
+planner and the nester work in one loop on a shared pool "size ratio -> shortest valid layout":
+
+1. Every ratio has a *potential* length. Never nested: a ridge regression learnt from this order (with size-mix
+   synergy, parity, and scale features), minus its own LOO-calibrated error. Nested k times: the best length minus
+   what one more seed can be expected to win, which shrinks with k.
+2. The exact MILP solved on the potential lengths names the ratios that could still improve the plan, augmented by
+   exact GCD residual complementary columns and periodic 2-for-2 pair exchanges (a + b = c + d). A free slot nests
+   the ratio with the most fabric at stake; in the final 25% of the budget, work focuses strictly on the incumbent's
+   highest-waste markers.
+3. The exact MILP solved on the measured lengths only is the incumbent. It is always a complete, checked plan.
+
+Nesting a ratio uses progressive deepening: fast fresh screening seeds (2 threads each) find winning ratios and elite
+layouts quickly, then longer continuations shrink the top survivors down from a tighter initial clearance while
+relaxing orientation rules when compatible (one -> free, bundle -> free). Subset modes are selected by an LCB bandit.
+Nothing here depends on a particular order.
+"""
+from __future__ import annotations
+
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from dataclasses import dataclass, field, replace
+import math
+import statistics
+from typing import Any, Callable
+
+import numpy as np
+
+from . import nesting
+from .cop.column_gen import Column, generate_columns
+from .cop.milp_planner import CutPlan, plan_signature, solve_cop_milp
+from .cop.surrogate import MODE_BASE_EFF, Surrogate
+from .nesting.bundle_split import phase_variants
+from .nesting.spyrrow_engine import continuable
+from .schema import Instance, Limits, ratio_key, ratio_str
+
+THREADS_PER_NEST = 2
+SECONDS_PER_PIECE = 0.2          # one nest of 90 pieces gets about 18 s ...
+NEST_S = (5.0, 26.0)             # ... inside this range, for a budget of REFERENCE_BUDGET_S
+REFERENCE_BUDGET_S = 240.0
+PIECES_PER_MARKER = 200          # default cap; mode-specific caps live in PIECES_PER_MARKER_BY_MODE
+PIECES_PER_MARKER_BY_MODE = {
+    "one_way": 225,              # 1 orientation converges well up to ~9-10 sets, cutting end waste
+    "bundle_one_way": 200,
+    "free_180": 200,
+}
+SETS_RANGE = (6, 16)
+FULL_MARKER_MM = 3000.0         # small kits: allow enough sets for a marker about this long
+SEED_SPREAD = 0.009              # relative spread of the length between seeds, until measured
+EXPLORE_UNTIL = 0.65             # share of the search time in which ratios never nested may start
+FOCUS_FROM = 0.75                # share of the search time for strict heavy-marker incumbent focus
+MIN_PLANS = 3
+STALE_NESTS = 60                 # the search may stop early after this many nests without a gain
+FRESH_NESTS = 5                  # nests from scratch before a ratio starts continuing its best layouts ...
+FRESH_EVERY = 6                  # ... and then one of this many still starts from scratch
+FIRST_SEP_MM = 0.022             # tighter start clearance: still allows 10 continuations at 0.002 mm step
+SURVIVORS = 4                    # elite layouts kept per ratio for continuation
+UCB_C = 0.018                    # exploration constant for the lower-confidence-bound variant bandit
+MAX_INJECTED_COLUMNS = 1500      # upper bound on dynamically injected GCD / exchange columns
+ENGINE = {"poly_simpl_tolerance": 1e-4}      # precise outlines: a layout can be loaded again at a slightly smaller clearance
+
+
+class LengthModel:
+    """W * length / area = 1 / efficiency, linear in (1, end effect, pieces, log(1+sets), mix synergy, parity,
+    and share of each size).
+
+    Ridge regression around a mode-aware prior, refitted on the pool after every nest with LOO error calibration."""
+
+    def __init__(self, instance: Instance, mode: str):
+        self.inst = instance
+        self.mode = mode
+        self.sizes = instance.sizes()
+        self.area = {s: instance.kit_area(s) for s in self.sizes}
+        self.pieces = {s: instance.kit_pieces(s) for s in self.sizes}
+        self._log_n_sizes = math.log(len(self.sizes)) if len(self.sizes) > 1 else 0.0
+        base_inv = 1.0 / MODE_BASE_EFF.get(mode, MODE_BASE_EFF["free_180"]) - 0.025
+        odd_prior = 0.006 if mode == "bundle_one_way" else 0.0
+        odd_ridge = 25.0 if mode == "bundle_one_way" else 60.0
+        # Features: [1, 1/(1+metres), pieces/100, log1p(sets), is_mixed, entropy, odd_sets_frac, *shares]
+        self.prior = np.array(
+            [base_inv, 0.10, 0.02, -0.005, -0.004, -0.004, odd_prior] + [0.0] * len(self.sizes),
+            dtype=float,
+        )
+        self.ridge = np.array(
+            [2.0, 20.0, 20.0, 30.0, 30.0, 30.0, odd_ridge] + [20.0] * len(self.sizes),
+            dtype=float,
+        ) * 1e-2
+        self.coef = self.prior.copy()
+        self.error = 0.02
+
+    def features(self, key: tuple) -> np.ndarray:
+        total_sets = sum(c for _, c in key)
+        area = sum(c * self.area[s] for s, c in key)
+        share = dict.fromkeys(self.sizes, 0.0)
+        if area > 0.0:
+            for s, c in key:
+                share[s] = c * self.area[s] / area
+        metres = area / self.inst.W / 1000.0
+        pieces = sum(c * self.pieces[s] for s, c in key)
+        log_sets = math.log1p(total_sets)
+        is_mixed = 1.0 if len(key) > 1 else 0.0
+        if len(key) > 1 and self._log_n_sizes > 0.0:
+            ent = -sum(p * math.log(p) for p in share.values() if p > 0.0) / self._log_n_sizes
+        else:
+            ent = 0.0
+        odd_sets_frac = sum(1 for _, c in key if c % 2 == 1) / max(1, total_sets)
+        return np.array(
+            [1.0, 1.0 / (1.0 + metres), pieces / 100.0, log_sets, is_mixed, ent, odd_sets_frac]
+            + [share[s] for s in self.sizes],
+            dtype=float,
+        )
+
+    def fit(self, lengths: dict[tuple, float]) -> None:
+        if not lengths:
+            return
+        X = np.array([self.features(k) for k in lengths], dtype=float)
+        y = np.array([L * self.inst.W / self.inst.ratio_area(dict(k)) for k, L in lengths.items()], dtype=float)
+        r = y - X @ self.prior
+        A = X.T @ X + np.diag(self.ridge)
+        self.coef = self.prior + np.linalg.solve(A, X.T @ r)
+        resid = y - X @ self.coef
+        # Exact leave-one-out residual scaling for ridge regression (guards against small-n optimism)
+        A_inv_Xt = np.linalg.solve(A, X.T)
+        hat_diag = np.sum(X * A_inv_Xt.T, axis=1)
+        loo_resid = resid / np.maximum(0.25, 1.0 - hat_diag)
+        rms = float(np.sqrt(np.mean(loo_resid ** 2)))
+        n = len(y)
+        self.error = min(0.03, max(0.004, (n * rms + 4 * 0.012) / (n + 4)))      # shrunk towards 1.2 %
+
+    def length(self, key: tuple) -> float:
+        inv_eff = float(self.features(key) @ self.coef)
+        inv_eff = min(4.0, max(1.01, inv_eff))
+        return inv_eff * self.inst.ratio_area(dict(key)) / self.inst.W
+
+
+@dataclass
+class Entry:
+    """What is known about one ratio. `best` is the shortest layout that passed the strict check."""
+
+    key: tuple
+    best: Any = None
+    length: float = math.inf
+    runs: int = 0                # finished engine nests
+    running: int = 0
+    failures: int = 0
+    fresh: list[float] = field(default_factory=list)         # lengths of the nests from scratch
+    alive: list["Layout"] = field(default_factory=list)      # shortest first
+
+
+@dataclass
+class Layout:
+    """A layout that can be continued. `tries` counts continuations that brought nothing."""
+
+    result: Any
+    tries: int = 0
+    running: int = 0
+
+
+@dataclass
+class Task:
+    key: tuple
+    variant: str                 # free | bundle | one: the orientation rule given to the engine
+    seed: int
+    time_s: float
+    bundle_k: dict[str, int] | None = None
+    parent: Layout | None = None
+
+
+class Search:
+    """One optimisation. `run` is the pipeline's _Run: clock, limits, events, strict marker check."""
+
+    def __init__(self, run: Any, deadline: float):
+        self.run, self.inst, self.mode = run, run.inst, run.mode
+        self.start, self.deadline = run.elapsed(), deadline
+        self.table = run.eff.max_table_len
+        self.sizes = self.inst.sizes()
+        self.ideal = self.inst.ideal_length_mm()
+        self.model = LengthModel(self.inst, self.mode)
+        self._surrogate = Surrogate(self.inst, self.mode)
+        self.pool: dict[tuple, Entry] = {}
+        self.slots = max(1, run.opts.workers // THREADS_PER_NEST)
+        self.threads = max(1, run.opts.workers // self.slots)
+        self.scale = min(1.5, max(0.1, run.budget / REFERENCE_BUDGET_S))
+        self.spread = SEED_SPREAD
+        self.counter = 0
+        self.phase_next: dict[tuple, int] = {}
+        self.variant_scores: dict[str, list[float]] = {v: [] for v in self.variants()}
+        self._variant_obs: dict[str, list[tuple[tuple, float]]] = {v: [] for v in self.variants()}
+        self._variant_pending: dict[str, int] = {v: 0 for v in self.variants()}
+        self.incumbent: CutPlan | None = None
+        self.incumbent_mm = math.inf
+        self.last_gain, self.nests_at_gain = self.start, 0
+        self._injected_count = 0
+        self._gcd_injected: set[tuple] = set()
+        self._exchange_tick = 0
+        self._focus_mode = False
+        self.columns = self._columns()
+        self.trace: list[dict[str, float]] = []
+        # Seed exact GCD residual complementary columns for key initial proportional ratios
+        for k in self.first_ratios()[:6]:
+            self.inject_complementary_columns(k, max_new=16)
+
+    # ----- ratios -----
+    def _columns(self) -> dict[tuple, Column]:
+        most_pieces = max(self.inst.kit_pieces(s) for s in self.sizes)
+        kit_area = self.inst.order_area / self.inst.total_products
+        pieces_cap = PIECES_PER_MARKER_BY_MODE.get(self.mode, PIECES_PER_MARKER)
+        wanted = max(SETS_RANGE[1], math.ceil(FULL_MARKER_MM * self.inst.W / kit_area))
+        cap = max(SETS_RANGE[0], min(wanted, pieces_cap // max(1, most_pieces)))
+        if self.run.user.max_sets:
+            cap = min(cap, int(self.run.user.max_sets))
+        opt_cap = getattr(self.run.opts, "max_sets_cap", None)
+        if opt_cap:
+            cap = min(cap, int(opt_cap))
+        cap = max(1, min(cap, self.inst.total_products))
+        cols = generate_columns(self.inst, Limits(None, cap, None), self._surrogate)
+        self.max_sets = cap
+        return {c.key: c for c in cols}
+
+    def _make_column(self, ratio: dict[str, int], *, tag: str = "") -> Column | None:
+        """Create and register a valid Column in `self.columns` when not already present."""
+        clean = {s: int(c) for s, c in ratio.items() if int(c) > 0}
+        if not clean:
+            return None
+        n = sum(clean.values())
+        if n < 1 or n > self.max_sets:
+            return None
+        for s, c in clean.items():
+            if c > int(self.inst.order.get(s, 0)):
+                return None
+        key = ratio_key(clean)
+        if key in self.columns:
+            return self.columns[key]
+        if self._injected_count >= MAX_INJECTED_COLUMNS:
+            return None
+        area = self.inst.ratio_area(clean)
+        est_len = self.model.length(key)
+        est_eff = area / (self.inst.W * est_len) if est_len > 0 else self._surrogate.est_eff(clean)
+        col = Column(clean, key, n, area, est_len, est_eff, None, {"tag": tag})
+        self.columns[key] = col
+        self._injected_count += 1
+        return col
+
+    def inject_complementary_columns(self, key: tuple, *, max_new: int = 24) -> list[tuple]:
+        """Inject exact GCD residual complementary columns b for ratio a so MILP can build 2-marker zero-tail plans
+        k*a + h*b = D. Given R = D - k*a, g = gcd(R), any b = q*(R/g) with q | g and sum(b) <= max_sets fits."""
+        if key in self._gcd_injected or self._injected_count >= MAX_INJECTED_COLUMNS:
+            return []
+        self._gcd_injected.add(key)
+        a = dict(key)
+        D = [int(self.inst.order[s]) for s in self.sizes]
+        a_vec = [int(a.get(s, 0)) for s in self.sizes]
+        U = min((d // c for d, c in zip(D, a_vec) if c > 0), default=0)
+        if U < 1:
+            return []
+        cap = self.max_sets
+        if U <= 400:
+            k_values = list(range(U, 0, -1))
+        else:
+            ks = set(range(U, max(0, U - 60), -1))
+            ks.update(range(1, min(U, 61)))
+            for denom in (2, 3, 4, 5, 6, 8, 10):
+                for num in range(1, denom):
+                    kv = (U * num) // denom
+                    if 1 <= kv <= U:
+                        ks.add(kv)
+            k_values = sorted(ks, reverse=True)
+        # Collect candidate complementary ratios prioritized by larger n_sets (less end waste) and larger k
+        found: dict[tuple, tuple[int, int, dict[str, int]]] = {}
+        for k in k_values:
+            R = [d - k * c for d, c in zip(D, a_vec)]
+            if not any(R):
+                continue
+            g = math.gcd(*R)
+            b0 = [r // g for r in R]
+            n0 = sum(b0)
+            if n0 < 1 or n0 > cap:
+                continue
+            q_max = min(g, cap // n0)
+            for q in range(q_max, 0, -1):
+                if g % q != 0:
+                    continue
+                ratio = {s: q * v for s, v in zip(self.sizes, b0) if v > 0}
+                b_key = ratio_key(ratio)
+                if b_key in self.columns or b_key in found:
+                    continue
+                found[b_key] = (q * n0, k, ratio)
+        added: list[tuple] = []
+        for b_key, (_n, _k, ratio) in sorted(found.items(), key=lambda it: (-it[1][0], -it[1][1], it[0]))[:max_new]:
+            if self._make_column(ratio, tag="gcd_comp") is not None:
+                added.append(b_key)
+        return added
+
+    def proportional(self, n: int) -> tuple:
+        """The ratio of n sets closest to the order."""
+        D = {s: self.inst.order[s] for s in self.sizes}
+        total = sum(D.values())
+        out = {s: min(D[s], n * D[s] // total) for s in self.sizes}
+        while sum(out.values()) < min(n, total):
+            s = max((s for s in self.sizes if out[s] < D[s]), key=lambda s: n * D[s] / total - out[s])
+            out[s] += 1
+        return ratio_key(out)
+
+    def first_ratios(self) -> list[tuple]:
+        """Ratios that teach the model the end effect, the effect of the marker size and each size's own shape."""
+        cap = self.max_sets
+        large = (cap, cap // 2, cap // 3) if cap > SETS_RANGE[1] else ((cap,) if cap > 8 else ())
+        keys = [self.proportional(n) for n in (*large, 4, 3, 6, 2, 5, 8) if 1 <= n <= cap]
+        keys += [ratio_key({s: 2}) for s in self.sizes if cap >= 2 and self.inst.order[s] >= 2]
+        keys += [ratio_key({s: 1}) for s in self.sizes]
+        return [k for k in dict.fromkeys(keys) if k in self.columns]
+
+    # ----- engine variants -----
+    def variants(self) -> tuple[str, ...]:
+        """A layout made under a stricter rule is valid in a looser mode and is sometimes shorter."""
+        if self.mode == "free_180":
+            return ("free",) if self.run.custom_check else ("free", "bundle", "one")
+        return ("bundle", "one") if self.mode == "bundle_one_way" else ("one",)
+
+    def choose_variant(self) -> str:
+        """Lower-confidence-bound (UCB1) bandit over model-normalized length ratios (lower is better)."""
+        names = list(self.variant_scores)
+        if len(names) == 1:
+            return names[0]
+        # Warm-up: give every variant 2 fresh samples (counting in-flight tasks so parallel slots diversify)
+        counts = {v: len(self._variant_obs[v]) or len(self.variant_scores[v]) for v in names}
+        totals_incl = {v: counts[v] + self._variant_pending.get(v, 0) for v in names}
+        under = [v for v in names if totals_incl[v] < 2]
+        if under:
+            return min(under, key=lambda v: (totals_incl[v], names.index(v)))
+        total_eff = sum(counts[v] + 0.5 * self._variant_pending.get(v, 0) for v in names)
+        log_n = math.log(max(2.0, total_eff))
+
+        def lcb(v: str) -> tuple[float, int]:
+            obs = self._variant_obs[v]
+            if obs:
+                vals = [L / self.model.length(k) for k, L in obs]
+            else:
+                vals = self.variant_scores[v] or [1.0]
+            mean_v = statistics.fmean(vals)
+            n_eff = max(1.0, counts[v] + 0.5 * self._variant_pending.get(v, 0))
+            return (mean_v - UCB_C * math.sqrt(log_n / n_eff), names.index(v))
+
+        return min(names, key=lcb)
+
+    def _continuation_spec(self, parent: Layout) -> tuple[str, dict[str, int] | None]:
+        """Choose the loosest compatible (variant, bundle_k) whose spyrrow item specs exactly match `parent`."""
+        pmode = getattr(parent.result, "mode", None)
+        pmeta = getattr(parent.result, "meta", None) or {}
+        pbk = pmeta.get("bundle_k")
+        if self.mode == "one_way":
+            return "one", None
+        if self.mode == "bundle_one_way":
+            # `one_way` uses item IDs "size:pid"; `bundle_one_way` uses "size:pid#s@0/#s@180".
+            # Only continue a `one_way` layout in `one_way` (still valid for `bundle_one_way`).
+            if pmode == "one_way":
+                return "one", None
+            return "bundle", pbk
+        # self.mode == "free_180"
+        if self.run.custom_check:
+            return "free", None
+        # `one_way` (no #s@ suffix) continues cleanly in `free_180` with bundle_k=None.
+        if pmode == "one_way":
+            return "free", None
+        # `bundle_one_way` (#s@0/#s@180) and prior `free_180` continue in `free_180` preserving bundle_k.
+        return "free", pbk
+
+    def nest_seconds(self, key: tuple) -> float:
+        pieces = sum(c * self.inst.kit_pieces(s) for s, c in key)
+        return max(1.0, min(NEST_S[1], max(NEST_S[0], SECONDS_PER_PIECE * pieces)) * self.scale)
+
+    def _share(self) -> float:
+        return (self.run.elapsed() - self.start) / max(1e-9, self.deadline - self.start)
+
+    def make_task(self, key: tuple) -> Task | None:
+        left = self.deadline - self.run.elapsed()
+        base_t = self.nest_seconds(key)
+        if left < max(1.0, min(4.0, 0.5 * base_t)):
+            return None
+        e = self.entry(key)
+        started = e.runs + e.running
+        share = self._share()
+        fresh_threshold = FRESH_NESTS if share < FOCUS_FROM else min(FRESH_NESTS, 4)
+        parent: Layout | None = None
+        if e.alive and started >= fresh_threshold and (started - fresh_threshold + 1) % FRESH_EVERY != 0:
+            parent = min(
+                e.alive,
+                key=lambda a: a.result.length * (1.0 + 0.002 * a.tries + 0.005 * a.running),
+            )
+            parent.tries += 1                           # taken back when the continuation helps
+            parent.running += 1
+            variant, bundle_k = self._continuation_spec(parent)
+        else:
+            variant = self.choose_variant()
+            bundle_k = None
+            if variant == "bundle":
+                n_phases = 6 if share >= FOCUS_FROM else 5
+                options = phase_variants(dict(key), n_phases)
+                i = self.phase_next.get(key, 0)
+                self.phase_next[key] = i + 1
+                bundle_k = options[i % len(options)]
+
+        # Progressive deepening: fast fresh screening -> deep elite continuations in the second half
+        if self._focus_mode:
+            t = base_t
+        elif parent is not None:
+            if share >= 0.50:
+                mult = 1.15 + 0.20 * min(1.0, (share - 0.50) / 0.35)
+                t = min(NEST_S[1] * 1.35 * self.scale, base_t * mult)
+            else:
+                t = base_t
+        elif e.runs < 3:
+            screen_floor = max(1.0, 4.0 * min(1.0, self.scale))
+            t = max(screen_floor, 0.60 * base_t)
+        else:
+            t = base_t
+
+        self.counter += 1
+        return Task(
+            key=key,
+            variant=variant,
+            seed=self.run.seed * 1000 + self.counter,
+            time_s=max(1.0, float(math.floor(min(t, left)))),
+            bundle_k=bundle_k,
+            parent=parent,
+        )
+
+    def nest(self, instance: Instance, key: tuple, time_s: float, seed: int, variant: str | None = None,
+             bundle_k: dict[str, int] | None = None, parent: Layout | None = None) -> Any:
+        mode = {"free": "free_180", "bundle": "bundle_one_way", "one": "one_way"}[variant or self.variants()[0]]
+        eff_bundle_k = None if mode == "one_way" else bundle_k
+        return nesting.nest_marker(instance, nesting.NestRequest(
+            ratio=dict(key), mode=mode, time_s=max(1.0, time_s), seed=seed,
+            sep_mm=max(FIRST_SEP_MM, self.run.opts.sep_mm), workers=self.threads, max_len=self.table,
+            custom_piece_angles=self.run.custom_check if mode == "free_180" else None, bundle_k=eff_bundle_k,
+            continue_from=parent.result if parent else None, spyrrow_kwargs=ENGINE))
+
+    def execute(self, task: Task) -> Any:
+        return self.nest(self.inst, task.key, task.time_s, task.seed, task.variant, task.bundle_k, task.parent)
+
+    # ----- pool -----
+    def entry(self, key: tuple) -> Entry:
+        return self.pool.setdefault(key, Entry(key))
+
+    def offer(self, key: tuple, result: Any) -> bool:
+        """Keep `result` when it is shorter and passes the strict check of this order's own mode."""
+        e = self.entry(key)
+        if not result.placements or result.length >= e.length:
+            return False
+        ok, _why, codes = self.run.check_marker(dict(key), result.placements)
+        if not ok and codes != {"limit_length"}:             # too long for the table: kept, a later seed may fit
+            return False
+        e.best, e.length = result, result.length
+        return True
+
+    def finished(self, task: Task, future: Future) -> bool:
+        e = self.entry(task.key)
+        e.running = max(0, e.running - 1)
+        if task.parent is not None:
+            task.parent.running = max(0, task.parent.running - 1)
+        else:
+            if task.variant in self._variant_pending:
+                self._variant_pending[task.variant] = max(0, self._variant_pending[task.variant] - 1)
+        try:
+            result = future.result()
+        except Exception as exc:  # noqa: BLE001 - one failed nest never stops the search
+            if task.parent is None:
+                e.failures += 1
+            else:
+                e.alive = [a for a in e.alive if a is not task.parent]
+            self.run.err(f"nest {ratio_str(dict(task.key))}", exc)
+            return False
+        self.run.n_nests += 1
+        if task.parent is None:
+            if task.variant in self.variant_scores:
+                self.variant_scores[task.variant].append(result.length / self.model.length(task.key))
+                self._variant_obs[task.variant].append((task.key, result.length))
+        elif result.length < task.parent.result.length * (1.0 - 1e-4):
+            task.parent.tries = max(0, task.parent.tries - 1)
+        return self.learn(task.key, result, fresh=task.parent is None)
+
+    def learn(self, key: tuple, result: Any, *, fresh: bool) -> bool:
+        """Add one engine layout to the pool. True when it is the new best of its ratio."""
+        e = self.entry(key)
+        e.runs += 1
+        if key not in self.columns:
+            self._make_column(dict(key), tag="learned")
+        if fresh:
+            e.fresh.append(result.length)
+        if continuable(result) and all(abs(a.result.length - result.length) > 1e-3 for a in e.alive):
+            e.alive = sorted([*e.alive, Layout(result)], key=lambda a: a.result.length)[:SURVIVORS]
+        better = self.offer(key, result)
+        self.model.fit({k: v.length for k, v in self.pool.items() if v.runs and math.isfinite(v.length)})
+        spreads = [statistics.stdev(v.fresh) / statistics.fmean(v.fresh) for v in self.pool.values() if len(v.fresh) > 2]
+        if spreads:
+            self.spread = min(0.02, max(0.003, (statistics.fmean(spreads) * len(spreads) + 3 * SEED_SPREAD) / (len(spreads) + 3)))
+        if better:
+            self.inject_complementary_columns(key, max_new=12)
+        return better
+
+    # ----- planning -----
+    def expected_gain(self, e: Entry | None) -> float:
+        """Relative shortening one more nest can be expected to bring."""
+        k = (e.runs + e.running) if e else 0
+        return 1.2 * self.spread / (1.0 + k / 3.0) if k else 1.6 * self.spread
+
+    def potential(self, key: tuple) -> float:
+        e = self.pool.get(key)
+        if e is None or not e.runs or not math.isfinite(e.length):
+            guess = self.model.length(key) * (1.0 - 0.7 * self.model.error)
+            if e and e.running:                              # already being nested: no extra optimism
+                guess = self.model.length(key)
+            return min(guess, e.length) if e else guess
+        return e.length * (1.0 - self.expected_gain(e))
+
+    def plan(self, lengths: dict[tuple, float], *, marker_cost: float = 0.0, name: str = "max_efficiency",
+             seconds: float = 0.6, gap: float = 1e-4) -> CutPlan | None:
+        cols = [replace(self.columns[k], real_len=L) for k, L in lengths.items() if k in self.columns]
+        if not cols:
+            return None
+        return solve_cop_milp(self.inst, cols, self.run.eff, marker_cost_mm=marker_cost, time_limit_s=seconds,
+                              strategy=name, mip_rel_gap=gap, prune=80)
+
+    def measured(self) -> dict[tuple, float]:
+        return {k: e.length for k, e in self.pool.items()
+                if e.best is not None and (self.table is None or e.length <= self.table)}
+
+    def update_incumbent(self) -> None:
+        plan = self.plan(self.measured())
+        if plan is None or plan.est_fabric_mm >= self.incumbent_mm - 1e-6:
+            return
+        if plan.est_fabric_mm < self.incumbent_mm * (1.0 - 2e-4):
+            self.last_gain, self.nests_at_gain = self.run.elapsed(), self.run.n_nests
+        self.incumbent, self.incumbent_mm = plan, plan.est_fabric_mm
+        for m in plan.markers:
+            if m.column is not None:
+                self.inject_complementary_columns(m.column.key, max_new=12)
+        self.trace.append({"t": round(self.run.elapsed(), 1), "fabric_m": round(plan.est_fabric_mm / 1000, 3)})
+        self.run.incumbent(plan, {k: self.pool[k].best for k in {m.column.key for m in plan.markers}})
+
+    def _pair_exchange_stakes(self) -> dict[tuple, float]:
+        """Explore 2-for-2 exchanges a + b = c + d around the incumbent's heaviest markers to uncover promising
+        unmeasured (c, d) pairs that LP reduced-cost pruning in `solve_cop_milp` might miss."""
+        if self.incumbent is None:
+            return {}
+        top = self.incumbent.markers[:5]
+        cap = self.max_sets
+        order = self.inst.order
+        pot_cache: dict[tuple, float] = {}
+
+        def pot(k: tuple) -> float:
+            v = pot_cache.get(k)
+            if v is None:
+                v = pot_cache[k] = self.potential(k)
+            return v
+
+        def valid_ratio(d: dict[str, int]) -> tuple | None:
+            n = 0
+            clean: dict[str, int] = {}
+            for s, c in d.items():
+                if c < 0 or c > order[s]:
+                    return None
+                if c > 0:
+                    clean[s] = c
+                    n += c
+            if n < 1 or n > cap:
+                return None
+            return ratio_key(clean)
+
+        stakes: dict[tuple, float] = {}
+        best_new_pairs: list[tuple[float, dict[str, int], dict[str, int]]] = []
+
+        for i, m1 in enumerate(top):
+            k1 = m1.column.key
+            e1 = self.pool.get(k1)
+            if e1 is None or not math.isfinite(e1.length):
+                continue
+            a = dict(k1)
+            for j in range(i, len(top)):
+                m2 = top[j]
+                k2 = m2.column.key
+                e2 = self.pool.get(k2)
+                if e2 is None or not math.isfinite(e2.length):
+                    continue
+                H = m1.plies // 2 if i == j else min(m1.plies, m2.plies)
+                if H < 1:
+                    continue
+                b = dict(k2)
+                cur_len = e1.length + e2.length
+                active = sorted({*a, *b})
+                S = {s: a.get(s, 0) + b.get(s, 0) for s in active}
+                cand_pairs: list[tuple[dict[str, int], dict[str, int]]] = []
+                # Balanced split of S = a + b
+                c_bal = {s: S[s] // 2 for s in active}
+                d_bal = {s: S[s] - c_bal[s] for s in active}
+                cand_pairs.append((c_bal, d_bal))
+                # 1-set transfers between a and b
+                for s in active:
+                    if a.get(s, 0) > 0:
+                        c1 = dict(a)
+                        d1 = dict(b)
+                        c1[s] = c1.get(s, 0) - 1
+                        d1[s] = d1.get(s, 0) + 1
+                        cand_pairs.append((c1, d1))
+                    if i != j and b.get(s, 0) > 0:
+                        c2 = dict(a)
+                        d2 = dict(b)
+                        c2[s] = c2.get(s, 0) + 1
+                        d2[s] = d2.get(s, 0) - 1
+                        cand_pairs.append((c2, d2))
+                # 1-for-1 size swaps between a and b (preserves set counts of both markers)
+                if i != j:
+                    for s1 in active:
+                        if a.get(s1, 0) <= 0:
+                            continue
+                        for s2 in active:
+                            if s1 == s2 or b.get(s2, 0) <= 0:
+                                continue
+                            c3 = dict(a)
+                            d3 = dict(b)
+                            c3[s1] = c3.get(s1, 0) - 1
+                            c3[s2] = c3.get(s2, 0) + 1
+                            d3[s2] = d3.get(s2, 0) - 1
+                            d3[s1] = d3.get(s1, 0) + 1
+                            cand_pairs.append((c3, d3))
+
+                seen_pairs: set[tuple[tuple, tuple]] = set()
+                for c_dict, d_dict in cand_pairs:
+                    ck = valid_ratio(c_dict)
+                    dk = valid_ratio(d_dict)
+                    if ck is None or dk is None:
+                        continue
+                    pair_id = (ck, dk) if ck <= dk else (dk, ck)
+                    orig_id = (k1, k2) if k1 <= k2 else (k2, k1)
+                    if pair_id == orig_id or pair_id in seen_pairs:
+                        continue
+                    seen_pairs.add(pair_id)
+                    ec, ed = self.pool.get(ck), self.pool.get(dk)
+                    if (ec and ec.failures > 2) or (ed and ed.failures > 2):
+                        continue
+                    c_unmeasured = not (ec and ec.runs)
+                    d_unmeasured = not (ed and ed.runs)
+                    if not (c_unmeasured or d_unmeasured):
+                        continue
+                    saving = H * (cur_len - (pot(ck) + pot(dk)))
+                    if saving <= 0.0:
+                        continue
+                    best_new_pairs.append((saving, dict(ck), dict(dk)))
+                    share_factor = 0.75 if (c_unmeasured and d_unmeasured) else 1.0
+                    if c_unmeasured and not (ec and ec.running):
+                        stakes[ck] = max(stakes.get(ck, 0.0), saving * share_factor)
+                    if d_unmeasured and not (ed and ed.running):
+                        stakes[dk] = max(stakes.get(dk, 0.0), saving * share_factor)
+
+        # Ensure the most promising exchange columns exist in `self.columns` for MILP
+        for _sav, cd, dd in sorted(best_new_pairs, key=lambda x: -x[0])[:8]:
+            self._make_column(cd, tag="pair_exch")
+            self._make_column(dd, tag="pair_exch")
+        return {k: v for k, v in stakes.items() if k in self.columns}
+
+    def next_key(self) -> tuple | None:
+        """The ratio with the most fabric at stake in the optimistic plan or in the incumbent."""
+        share = self._share()
+        stakes: dict[tuple, float] = {}
+
+        # Final 25% of search budget: concentrate strictly on the incumbent's heaviest-waste markers
+        if share >= FOCUS_FROM and self.incumbent is not None:
+            for m in self.incumbent.markers:
+                k = m.column.key
+                e = self.pool.get(k)
+                if e is None or e.failures > 2 or not math.isfinite(e.length):
+                    continue
+                ideal_len = self.inst.ratio_area(dict(k)) / self.inst.W
+                waste = max(1.0, e.length - ideal_len)
+                stakes[k] = m.plies * waste * self.expected_gain(e)
+            if stakes:
+                return max(stakes, key=lambda k: (stakes[k], k))
+
+        if self.incumbent is not None:
+            for m in self.incumbent.markers:
+                k = m.column.key
+                e = self.pool.get(k)
+                if e is None or e.failures > 2 or not math.isfinite(e.length):
+                    continue
+                stakes[k] = m.plies * e.length * self.expected_gain(e)
+        if share < EXPLORE_UNTIL or self.incumbent is None:
+            candidates = self.columns
+        else:
+            candidates = {k: c for k, c in self.columns.items() if k in self.pool and self.pool[k].runs}
+        plan = self.plan({k: self.potential(k) for k in candidates}, marker_cost=5e-4 * self.ideal, seconds=0.4, gap=5e-4)
+        for m in plan.markers if plan else ():
+            k = m.column.key
+            e = self.pool.get(k)
+            if e and e.failures > 2:
+                continue
+            if share < EXPLORE_UNTIL:
+                self.inject_complementary_columns(k, max_new=8)
+            gain = m.plies * m.est_len * self.expected_gain(e)
+            if not (e and (e.runs or e.running)):            # the plan cannot use a ratio before its first nest
+                gain *= 1.5
+            stakes[k] = max(stakes.get(k, 0.0), gain)
+
+        if share < EXPLORE_UNTIL and self.incumbent is not None:
+            self._exchange_tick += 1
+            if self._exchange_tick % 2 == 1:
+                for k, ex_gain in self._pair_exchange_stakes().items():
+                    stakes[k] = max(stakes.get(k, 0.0), ex_gain)
+
+        return max(stakes, key=lambda k: (stakes[k], k)) if stakes else None
+
+    # ----- main loop -----
+    def seed_pool(self) -> None:
+        """Shelf layouts of one set per size: an exact plan exists within the first seconds."""
+        for s in self.sizes:
+            key = ratio_key({s: 1})
+            if key in self.columns:
+                self.offer(key, self.run._shelf({s: 1}, "first plan"))
+        self.update_incumbent()
+
+    def optimise(self) -> None:
+        self.seed_pool()
+        for result in self.run.start:                        # layouts made while choosing the base angle
+            self.learn(ratio_key(result.ratio), result, fresh=True)
+        queue = [k for k in self.first_ratios() if not self.entry(k).runs]
+        self.update_incumbent()
+        self.loop(lambda: queue.pop(0) if queue else self.next_key(), self.update_incumbent)
+
+    def focus(self, key: tuple) -> Entry:
+        """All the time on one ratio (statement 1.3): two rounds of parallel seeds."""
+        self._focus_mode = True
+        try:
+            self.scale = 1.0
+            self.scale = max(0.05, min(1.5, 0.5 * (self.deadline - self.start) / self.nest_seconds(key)))
+            self.loop(lambda: key, lambda: None)
+            return self.entry(key)
+        finally:
+            self._focus_mode = False
+
+    def loop(self, pick: Callable[[], tuple | None], on_better: Callable[[], None]) -> None:
+        """Keep every slot busy with the ratio `pick` names until the deadline."""
+        running: dict[Future, Task] = {}
+        pool = ThreadPoolExecutor(max_workers=self.slots)
+        try:
+            while not self.run.stop.is_set():
+                while len(running) < self.slots and not self.converged():
+                    key = pick()
+                    task = self.make_task(key) if key is not None else None
+                    if task is None:
+                        break
+                    self.entry(key).running += 1
+                    if task.parent is None and task.variant in self._variant_pending:
+                        self._variant_pending[task.variant] += 1
+                    self.run.emit("nest_start", ratio=ratio_str(dict(key)), time_s=task.time_s, variant=task.variant)
+                    running[pool.submit(self.execute, task)] = task
+                if not running:
+                    break
+                done, _ = wait(running, timeout=0.3, return_when=FIRST_COMPLETED)      # wakes up to look at `stop`
+                improved = False
+                for f in done:
+                    task = running.pop(f)
+                    improved |= self.finished(task, f)
+                    e = self.pool[task.key]
+                    self.run.emit("nest_done", ratio=ratio_str(dict(task.key)), variant=task.variant, runs=e.runs,
+                                  length_mm=round(e.length, 1) if e.best else None,
+                                  efficiency=round(self.inst.ratio_area(dict(task.key)) / (e.length * self.inst.W), 4)
+                                  if e.best else None)
+                if improved:
+                    on_better()
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)   # after `stop` the engine's threads run out on their own
+
+    def converged(self) -> bool:
+        """Small orders are solved long before the time is up. "No gain for a while" only counts once many nests have
+        failed to bring one: on a slow machine a third of the time may hold just a handful of nests."""
+        stale_limit = max(STALE_NESTS, 15 * self.slots)
+        return (self.incumbent is not None and self.run.n_nests - self.nests_at_gain >= stale_limit
+                and self.run.elapsed() - self.last_gain > 0.35 * (self.deadline - self.start))
+
+    # ----- result -----
+    def plans(self) -> list[tuple[CutPlan, str]]:
+        """The incumbent first, then different plans from the same measured pool (at least three when they exist)."""
+        have = self.measured()
+        out: list[tuple[CutPlan, str]] = []
+        seen: set[tuple] = set()
+
+        def add(plan: CutPlan | None, name: str) -> None:
+            if plan is not None and plan_signature(plan) not in seen:
+                seen.add(plan_signature(plan))
+                plan.strategy = name
+                out.append((plan, name))
+
+        add(self.incumbent, "max_efficiency")
+        add(self.plan(have, marker_cost=0.012 * self.ideal, gap=2e-3), "min_markers")
+        add(self.plan({k: L for k, L in have.items() if sum(c for _, c in k) <= 4}, marker_cost=0.003 * self.ideal,
+                      gap=2e-3), "balanced_factory")
+        add(self.plan({k: L for k, L in have.items() if len(k) == 1}), "single_size_baseline")
+        rest = dict(have)
+        while len(out) < MIN_PLANS and self.incumbent is not None:
+            plan = self.plan(rest, name="alternative")
+            if plan is None:
+                break
+            add(plan, f"alternative_{len(out)}")
+            rest.pop(max(plan.markers, key=lambda m: m.plies * m.est_len).column.key, None)
+        return out

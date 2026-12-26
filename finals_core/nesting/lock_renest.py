@@ -1,0 +1,292 @@
+﻿"""Manual edit support: lock pieces, re-nest the rest (owner: SA-4).
+
+Path B (always works, computed first): bottom-left fill of the free pieces around the locked polygons with exact
+shapely clearance checks (fallback.BLPacker); the marker grows to the right as far as needed.
+Path A (only when the loaded spyrrow supports the `pin_first_n` override, detected by a tiny probe solve): the Path B
+layout is the warm start, the locked items come first in `initial_solution` and `pin_first_n = n_locked`, so the
+solver compresses the free pieces around fixed ones. Locked pieces are never taken from the solver: they are copied
+from the input marker, and every result goes through the strict checker before it is returned.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+import os
+from pathlib import Path
+import sys
+import time
+from typing import Any, Iterable
+
+from shapely.geometry import Polygon
+
+from ..schema import DEFAULT_SEP_MM, Instance, Marker, Placement, make_placement, marker_length
+from .fallback import BLPacker, check_one_marker, custom_angle, get_shape
+from .spyrrow_engine import NestError
+
+_PIN_CAP: dict[str, Any] = {}
+
+
+# ----------------------------------------------------------------------------------------- spyrrow capability
+def _import_spyrrow():
+    d = os.environ.get("FINALS_SPYRROW_DIR", "").strip()
+    if d and Path(d).is_dir() and d not in sys.path and "spyrrow" not in sys.modules:
+        sys.path.insert(0, d)
+    import spyrrow  # noqa: WPS433
+    return spyrrow
+
+
+def pin_supported() -> bool:
+    """True when the loaded spyrrow accepts overrides={"pin_first_n": n} (patched build). Cached."""
+    if "ok" in _PIN_CAP:
+        return bool(_PIN_CAP["ok"])
+    ok = False
+    try:
+        sp = _import_spyrrow()
+        if hasattr(sp, "set_tuning"):
+            it = sp.Item("probe", [(0, 0), (10, 0), (10, 5), (0, 5)], demand=2, allowed_orientations=[0.0])
+            inst = sp.StripPackingInstance("probe", 50.0, [it])
+            cfg = sp.StripPackingConfig(total_computation_time=None, exploration_time=1, compression_time=1,
+                                        num_workers=1, seed=1, early_termination=False, min_items_separation=0.02)
+            init = sp.StripPackingSolution(40.0, [sp.PlacedItem("probe", (1.0, 1.0), 0.0),
+                                                  sp.PlacedItem("probe", (15.0, 1.0), 0.0)])
+            inst.solve(cfg, initial_solution=init, overrides={"pin_first_n": 1.0})
+            ok = True
+    except Exception as exc:  # noqa: BLE001  ("Unknown override 'pin_first_n'" or no spyrrow at all)
+        _PIN_CAP["why"] = repr(exc)
+    _PIN_CAP["ok"] = ok
+    return ok
+
+
+# ------------------------------------------------------------------------------------------------- helpers
+def _free_angles(mode: str, pl: Placement, set_angle: dict[int, int], custom: dict[str, int] | None,
+                 instance: Instance) -> tuple[int, ...]:
+    if mode == "one_way":
+        return (0,)
+    if mode == "bundle_one_way":
+        return (set_angle.get(pl.set_id, 0),)
+    c = custom_angle(custom, instance.piece(pl.size, pl.piece_id))
+    return (c,) if c in (0, 180) else (0, 180)
+
+
+def _path_b(instance: Instance, marker: Marker, locked: set[int], mode: str, sep: float, deadline: float,
+            set_angle: dict[int, int], custom: dict[str, int] | None) -> list[Placement]:
+    pk = BLPacker(instance.W, sep, deadline=deadline)
+    for i in sorted(locked):
+        poly = Polygon(marker.placements[i].vertices)
+        pk.add(poly if poly.is_valid else poly.buffer(0))
+    out: list[Placement | None] = [marker.placements[i] if i in locked else None
+                                   for i in range(len(marker.placements))]
+    free = [i for i in range(len(out)) if i not in locked]
+    free.sort(key=lambda i: -instance.piece(marker.placements[i].size, marker.placements[i].piece_id).area)
+    for i in free:
+        old = marker.placements[i]
+        piece = instance.piece(old.size, old.piece_id)
+        cand = [get_shape(piece, a) for a in _free_angles(mode, old, set_angle, custom, instance)]
+        sh, x, y = pk.place(cand)
+        tx, ty = sh.tx_ty(x, y)
+        out[i] = make_placement(piece, sh.angle, tx, ty, marker_id=old.marker_id, set_id=old.set_id)
+    return out  # type: ignore[return-value]
+
+
+def _path_c(instance: Instance, marker: Marker, locked: set[int], mode: str, sep: float, deadline: float,
+            set_angle: dict[int, int], custom: dict[str, int] | None) -> list[Placement]:
+    """Re-insertion descent from the input layout: take the free piece with the largest right edge out and put it
+    back at its bottom-left slot among all other pieces; keep the move only if its right edge gets smaller. Valid by
+    construction (every position is exact-checked) and never longer than the input."""
+    pls = marker.placements
+    pk = BLPacker(instance.W, sep, deadline=deadline)
+    idx = [pk.add(Polygon(p.vertices) if Polygon(p.vertices).is_valid else Polygon(p.vertices).buffer(0))
+           for p in pls]
+    cur = list(pls)
+    free = [i for i in range(len(pls)) if i not in locked]
+    for _ in range(4):
+        improved = False
+        for i in sorted(free, key=lambda k: -max(x for x, _ in cur[k].vertices)):
+            if time.perf_counter() > deadline:
+                return cur
+            old = cur[i]
+            right = max(x for x, _ in old.vertices)
+            piece = instance.piece(old.size, old.piece_id)
+            pk.remove(idx[i])
+            cand = [get_shape(piece, a) for a in _free_angles(mode, old, set_angle, custom, instance)]
+            sh, x, y = pk.place(cand, add=False)
+            if x + sh.w < right - 1e-6:
+                tx, ty = sh.tx_ty(x, y)
+                cur[i] = make_placement(piece, sh.angle, tx, ty, marker_id=old.marker_id, set_id=old.set_id)
+                pk.set(idx[i], sh.poly_at(x, y))
+                improved = True
+            else:
+                p0 = Polygon(old.vertices)
+                pk.set(idx[i], p0 if p0.is_valid else p0.buffer(0))
+        if not improved:
+            break
+    return cur
+
+
+def _path_a(instance: Instance, marker: Marker, locked: set[int], mode: str, warm: list[Placement], sep: float,
+            time_s: float, seed: int, workers: int, set_angle: dict[int, int], custom: dict[str, int] | None,
+            *, pin: bool = True) -> list[Placement]:
+    """Spyrrow with the locked items pinned first. `pin=False` is a test hook for the plumbing (the solver may then
+    move locked items, so the caller must not treat the result as lock-preserving)."""
+    sp = _import_spyrrow()
+    n = len(marker.placements)
+    # item classes: (size, piece_id, angle or None for "either")
+    def cls(i: int, pl: Placement) -> tuple[str, str, int | None]:
+        if i in locked:
+            return (pl.size, pl.piece_id, int(pl.angle))
+        a = _free_angles(mode, pl, set_angle, custom, instance)
+        return (pl.size, pl.piece_id, a[0] if len(a) == 1 else None)
+
+    def cid(c: tuple[str, str, int | None]) -> str:
+        return f"{c[0]}:{c[1]}@{'x' if c[2] is None else c[2]}"
+
+    classes = [cls(i, marker.placements[i]) for i in range(n)]
+    demand: dict[tuple, int] = defaultdict(int)
+    for c in classes:
+        demand[c] += 1
+    items = []
+    for c, d in demand.items():
+        piece = instance.piece(c[0], c[1])
+        orient = [0.0, 180.0] if c[2] is None else [float(c[2])]
+        items.append(sp.Item(cid(c), [(x, y) for x, y in piece.vertices], demand=d, allowed_orientations=orient))
+    # sparrow keeps items >= min_items_separation away from the strip walls too, so an item touching x = 0 or
+    # y = 0 / W is "infeasible": work in a frame shifted by m (a hair more than the solver separation) and clamp
+    # the < 1 micron the solver may take back at the end.
+    s_c = 0.9 * sep
+    m = s_c + 0.001
+    inst = sp.StripPackingInstance(f"{instance.name}-renest", float(instance.W) + 2.0 * m, items)
+
+    order = sorted(locked) + [i for i in range(n) if i not in locked]  # locked items FIRST (pin_first_n)
+    placed = []
+    for i in order:
+        pl = warm[i]
+        placed.append(sp.PlacedItem(cid(classes[i]), (float(pl.tx) + m, float(pl.ty) + m), float(pl.angle)))
+    width0 = marker_length(warm) + 2.0 * m + s_c
+    init = sp.StripPackingSolution(float(width0), placed)
+    expl = max(1, int(round(0.3 * time_s)))
+    cmpr = max(1, int(round(time_s)) - expl)
+    cfg = sp.StripPackingConfig(total_computation_time=None, exploration_time=expl, compression_time=cmpr,
+                                min_items_separation=s_c, num_workers=max(1, min(int(workers), 2)),
+                                seed=int(seed), early_termination=False)
+    ov = {"pin_first_n": float(len(locked))} if pin else None
+    sol = inst.solve(cfg, initial_solution=init, overrides=ov)
+
+    pools: dict[tuple, list] = defaultdict(list)
+    for p in sol.placed_items:
+        pools[p.id].append(p)
+    out: list[Placement | None] = [marker.placements[i] if (pin and i in locked) else None for i in range(n)]
+    # locked items come back first-class too: drop the ones matching a locked position, hand out the rest
+    for i in (sorted(locked) if pin else []):
+        lp = marker.placements[i]
+        pool = pools[cid(classes[i])]
+        for k, p in enumerate(pool):
+            if abs(p.translation[0] - m - lp.tx) < 1e-6 and abs(p.translation[1] - m - lp.ty) < 1e-6:
+                pool.pop(k)
+                break
+        else:
+            if pin:
+                raise NestError("solver moved a pinned item")
+    for i in range(n):
+        if pin and i in locked:
+            continue
+        old = marker.placements[i]
+        pool = pools[cid(classes[i])]
+        if not pool:
+            raise NestError("solver returned too few items")
+        p = pool.pop()
+        ang = int(round(p.rotation)) % 360
+        if ang not in (0, 180):
+            raise NestError(f"solver returned angle {p.rotation}")
+        piece = instance.piece(old.size, old.piece_id)
+        tx, ty = p.translation[0] - m, p.translation[1] - m
+        q = make_placement(piece, ang, tx, ty, marker_id=old.marker_id, set_id=old.set_id)
+        xs = [v[0] for v in q.vertices]
+        ys = [v[1] for v in q.vertices]
+        dx = -min(xs) if min(xs) < 0 else 0.0
+        dy = -min(ys) if min(ys) < 0 else (instance.W - max(ys) if max(ys) > instance.W else 0.0)
+        if dx or dy:  # clamp the micron the solver took back from the fabric edge (clearance stays > 0.017)
+            q = make_placement(piece, ang, tx + dx, ty + dy, marker_id=old.marker_id, set_id=old.set_id)
+        out[i] = q
+    return out  # type: ignore[return-value]
+
+
+def _bundle_angles(marker: Marker, locked: set[int]) -> dict[int, int]:
+    """bundle_one_way: a set with a locked piece keeps that piece's angle for all of its pieces."""
+    out: dict[int, int] = {}
+    for i in sorted(locked):
+        pl = marker.placements[i]
+        out.setdefault(pl.set_id, int(pl.angle))
+    return out
+
+
+# --------------------------------------------------------------------------------------------- public API
+def renest_with_locks(instance: Instance, marker: Marker, locked: Iterable[int], mode: str, *, time_s: float = 10.0,
+                      sep_mm: float = DEFAULT_SEP_MM, seed: int = 0, workers: int = 2,
+                      custom_piece_angles: dict[str, int] | None = None) -> Marker:
+    """Keep marker.placements[i] for i in `locked` exactly (position and angle); re-place every other piece of the
+    marker (same sets) as short as possible. Uses spyrrow `pin_first_n` when the patched build is present, else a
+    guaranteed-valid polygon fallback. The result passes the strict checker (same marker_id, ratio, spreads).
+
+    Raises ValueError for an out-of-range lock index or when the locked pieces are not valid themselves (the
+    request cannot be met then). Diagnostics: result.meta["renest"] = {engine, length_b, length_a, locked, ...}."""
+    t0 = time.perf_counter()
+    n = len(marker.placements)
+    lk = {int(i) for i in locked}
+    if any(i < 0 or i >= n for i in lk):
+        raise ValueError(f"locked indices must be in 0..{n - 1}")
+    custom = custom_piece_angles if mode == "free_180" else None
+    meta = dict(marker.meta)
+    if len(lk) == n:
+        meta["renest"] = {"engine": "all-locked", "locked": n}
+        return Marker(marker.marker_id, dict(marker.ratio), list(marker.spreads), list(marker.placements), meta)
+    set_angle = _bundle_angles(marker, lk) if mode == "bundle_one_way" else {}
+    if mode == "bundle_one_way":  # a locked set must itself be one-angle
+        seen: dict[int, set[int]] = defaultdict(set)
+        for i in lk:
+            seen[marker.placements[i].set_id].add(int(marker.placements[i].angle))
+        if any(len(a) > 1 for a in seen.values()):
+            raise ValueError("bundle_one_way: locked pieces of one set have different angles")
+
+    sep = float(sep_mm)
+    budget = max(0.5, float(time_s))
+    out_b = _path_b(instance, marker, lk, mode, sep, t0 + 0.5 * budget, set_angle, custom)
+    rep = check_one_marker(instance, marker.ratio, out_b, mode, custom, marker_id=marker.marker_id,
+                           spreads=marker.spreads)
+    if not rep.ok:
+        raise ValueError("cannot honour the locks (locked pieces overlap or break a mode rule): "
+                         + "; ".join(v.message for v in rep.violations[:3]))
+    best, info = out_b, {"engine": "bottom-left", "length_b": marker_length(out_b), "locked": len(lk)}
+    # Path C: descent from the input layout (needs the input itself to be valid; never longer than the input)
+    if check_one_marker(instance, marker.ratio, list(marker.placements), mode, custom,
+                        marker_id=marker.marker_id, spreads=marker.spreads).ok:
+        out_c = _path_c(instance, marker, lk, mode, sep, t0 + 0.8 * budget, set_angle, custom)
+        rep_c = check_one_marker(instance, marker.ratio, out_c, mode, custom, marker_id=marker.marker_id,
+                                 spreads=marker.spreads)
+        info["length_c"] = marker_length(out_c)
+        info["length_in"] = marker_length(marker.placements)
+        if rep_c.ok and info["length_c"] < info["length_b"] - 1e-6:
+            best, info["engine"] = out_c, "reinsert"
+
+    if lk and pin_supported() and budget >= 3.0:
+        try:
+            left = max(2.0, budget - (time.perf_counter() - t0))
+            out_a = _path_a(instance, marker, lk, mode, best, sep, left, seed, workers, set_angle, custom)
+            ok = all(out_a[i] is marker.placements[i] for i in lk)
+            rep_a = check_one_marker(instance, marker.ratio, out_a, mode, custom, marker_id=marker.marker_id,
+                                     spreads=marker.spreads)
+            info["length_a"] = marker_length(out_a)
+            if ok and rep_a.ok and info["length_a"] < marker_length(best) - 1e-6:
+                best, info["engine"] = out_a, "spyrrow-pin"
+        except Exception as exc:  # noqa: BLE001  (path B stays the answer)
+            info["path_a_error"] = repr(exc)
+    elif lk:
+        info["path_a_skipped"] = _PIN_CAP.get("why", "pin_first_n unsupported or budget < 3 s")
+    best = list(best)
+    for i in lk:  # copies with locked=True: the input marker's objects stay untouched, values bit-identical
+        o = best[i]
+        best[i] = Placement(o.marker_id, o.set_id, o.size, o.piece_id, o.angle, o.tx, o.ty,
+                            [[x, y] for x, y in o.vertices], True)
+    meta["renest"] = {**info, "time_s": time.perf_counter() - t0}
+    return Marker(marker.marker_id, dict(marker.ratio), list(marker.spreads), best, meta)
+
+
+
